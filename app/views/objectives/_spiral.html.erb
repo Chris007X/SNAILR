@@ -144,6 +144,24 @@
         </button>
         <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>><%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %></p>
       </div>
+
+      <%# Offres partenaires (US17) : version B, accord donné, jamais mineur, seuil de points atteint, catalogue fourni par les partenaires %>
+      <% offres = Offre.pour(objective, objective.user) %>
+      <% if offres.any? %>
+        <section class="card offres" aria-labelledby="offres-title">
+          <h2 class="card-title" id="offres-title">Offres débloquées par vos étapes</h2>
+          <ul class="list">
+            <% offres.each do |offre| %>
+              <li class="list-row offre" data-offre-id="<%= offre.id %>">
+                <span class="list-text">
+                  <span class="list-title"><%= offre.partenaire %> · <%= offre.intitule %></span>
+                  <span class="list-meta"><%= offre.texte %></span>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
     <% end %>
 
     <%# Intention d'implémentation (US21) %>

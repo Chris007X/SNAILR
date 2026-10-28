@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_220000) do
     t.index ["partage"], name: "index_objectives_on_partage"
     t.index ["user_id"], name: "index_objectives_on_user_id"
     t.index ["user_id"], name: "index_objectives_on_user_id_principal", unique: true, where: "principal"
+  end
+
+  create_table "offres", force: :cascade do |t|
+    t.string "categorie"
+    t.datetime "created_at", null: false
+    t.date "debut"
+    t.date "fin"
+    t.string "intitule", null: false
+    t.string "partenaire", null: false
+    t.integer "seuil_points", default: 0, null: false
+    t.text "texte", null: false
+    t.datetime "updated_at", null: false
+    t.index ["categorie", "seuil_points"], name: "index_offres_on_categorie_and_seuil_points"
   end
 
   create_table "reponses", force: :cascade do |t|
@@ -241,6 +254,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_220000) do
     t.datetime "last_relance_at"
     t.bigint "last_relance_step_id"
     t.boolean "mineur", default: false, null: false
+    t.boolean "offres_ok", default: false, null: false
     t.boolean "relance_active", default: false, null: false
     t.integer "relance_heure"
     t.integer "relance_jour"

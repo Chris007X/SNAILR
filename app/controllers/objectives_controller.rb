@@ -53,6 +53,7 @@ class ObjectivesController < ApplicationController
 
   def show
     @steps = @objective.top_steps.sorted
+    track_offres_vues
   end
 
   # Changement de principal en un clic (US13).
@@ -67,6 +68,15 @@ class ObjectivesController < ApplicationController
 
   def set_objective
     @objective = current_user.objectives.find(params[:id])
+  end
+
+  # Une offre affichée sur la spirale est mesurée (US17), en version B seulement
+  def track_offres_vues
+    return unless current_user.variant_b?
+
+    Offre.pour(@objective, current_user).each do |offre|
+      Event.track(current_user, "offre_vue", offre_id: offre.id, objectif_id: @objective.id, seuil_points: offre.seuil_points)
+    end
   end
 
   # La catégorie n'est gardée que si elle vient de la liste recommandée (US22)

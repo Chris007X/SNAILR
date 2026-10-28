@@ -14,6 +14,9 @@ class AccountsController < ApplicationController
   private
 
   def account_params
-    params.expect(user: [:variante, :mineur])
+    permitted = params.expect(user: [:variante, :mineur, :offres_ok])
+    # Jamais d'offres pour une personne mineure (US17)
+    permitted[:offres_ok] = false if permitted[:mineur] == "1" || current_user.mineur?
+    permitted
   end
 end

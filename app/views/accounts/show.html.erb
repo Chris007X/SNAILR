@@ -32,6 +32,15 @@
       <span>J'ai moins de 18 ans</span>
     </label>
 
+    <%# Offres partenaires (US17) : accord explicite, jamais pour une personne mineure, aucune offre tant qu'aucun partenaire n'est signé %>
+    <% unless current_user.mineur? %>
+      <label class="choice">
+        <%= f.check_box :offres_ok %>
+        <span>Recevoir des offres de partenaires liées à mes objectifs, débloquées par mes étapes faites</span>
+      </label>
+      <p class="card-text">Aucun partenaire pour l'instant : rien ne s'affichera tant que le catalogue est vide. Les offres n'apparaissent qu'en version B, et ne sont jamais inventées.</p>
+    <% end %>
+
     <div style="height: 8px"></div>
     <%= f.button "Enregistrer", type: :submit, class: "btn-primary" %>
   <% end %>
