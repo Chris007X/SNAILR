@@ -7,6 +7,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable
 
   has_many :objectives, dependent: :destroy
+  has_one :principal_objective, -> { principal }, class_name: "Objective"
   has_many :chats, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false },

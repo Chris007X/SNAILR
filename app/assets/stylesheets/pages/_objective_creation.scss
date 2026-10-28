@@ -46,6 +46,14 @@
   margin: 0;
 }
 
+.completed-note {
+  font-family: $body-font;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: $accent;
+  margin: 0;
+}
+
 .hero-headline {
   font-family: $headers-font;
   font-size: 1.75rem;

@@ -39,6 +39,40 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#objective-title-error", text: "200 caractères au plus"
   end
 
+  test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
+    get root_path
+    assert_response :success
+    assert_select "h1", "Un objectif trop gros ? On commence petit."
+
+    objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    objective.make_principal!
+
+    get root_path
+    assert_redirected_to objective_path(objective)
+  end
+
+  test "quand le principal est terminé, la racine propose un autre objectif" do
+    get root_path
+    objective = User.last.objectives.create!(title: "Apprendre le piano", status: :completed)
+    objective.make_principal!
+
+    get root_path
+    assert_response :success
+    assert_select ".completed-note", "Objectif terminé. Un autre ?"
+  end
+
+  test "un nouvel objectif devient le principal à la place de l'ancien" do
+    get root_path
+    first = User.last.objectives.create!(title: "Courir", status: :in_progress)
+    first.make_principal!
+
+    post objectives_path, params: { objective: { title: "Apprendre le piano" } }
+
+    assert Objective.last.principal
+    assert_not first.reload.principal
+    assert_equal 1, User.last.objectives.principal.count
+  end
+
   test "un objectif valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }

@@ -1,6 +1,20 @@
 class ObjectivesController < ApplicationController
   before_action :set_objective, only: %i[show destroy]
 
+  # Au retour (US05, Q1) : la spirale de l'objectif principal s'il est ouvert,
+  # sinon la saisie, avec « Objectif terminé. Un autre ? » si le principal est fini.
+  def home
+    principal = current_user.principal_objective
+
+    if principal&.open?
+      redirect_to objective_path(principal)
+    else
+      @objective = current_user.objectives.new
+      @principal_completed = principal&.completed?
+      render :new
+    end
+  end
+
   def new
     @objective = current_user.objectives.new
   end
@@ -9,6 +23,7 @@ class ObjectivesController < ApplicationController
     @objective = current_user.objectives.new(objective_params)
 
     if @objective.save
+      @objective.make_principal!
       LlmResponseJob.perform_later(@objective.id)
       redirect_to objective_path(@objective)
     else

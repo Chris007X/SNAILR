@@ -18,6 +18,21 @@ class Objective < ApplicationRecord
                     length: { maximum: TITLE_MAX_LENGTH, message: "#{TITLE_MAX_LENGTH} caractères au plus" }
   validates :progress, numericality: { in: 0..100 }
 
+  scope :principal, -> { where(principal: true) }
+
+  # Le nouvel objectif devient le principal, l'ancien ne l'est plus (un seul par personne).
+  def make_principal!
+    transaction do
+      user.objectives.principal.where.not(id: id).update_all(principal: false)
+      update!(principal: true)
+    end
+  end
+
+  # Un objectif sur lequel la spirale peut s'ouvrir : découpage en cours ou étapes à faire.
+  def open?
+    in_creation? || in_progress?
+  end
+
   def current_step
     steps.where(done: false).order(:position).first
   end

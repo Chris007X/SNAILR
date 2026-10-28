@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
-  root to: "objectives#new"
+  root to: "objectives#home"
   get "settings", to: "pages#settings", as: :settings
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

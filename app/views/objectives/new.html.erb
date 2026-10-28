@@ -13,6 +13,10 @@
 
     <p class="brand-small">SnailR</p>
 
+    <% if @principal_completed %>
+      <p class="completed-note" role="status">Objectif terminé. Un autre ?</p>
+    <% end %>
+
     <h1 class="hero-headline">Un objectif trop gros ? On commence petit.</h1>
 
     <%= form_with model: @objective, url: objectives_path, class: "creation-form",
