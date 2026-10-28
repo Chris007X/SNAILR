@@ -94,6 +94,26 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, User.last.total_xp
   end
 
+  test "la vue « Tout le chemin » liste les cinq étapes avec leur état (US08)" do
+    @steps[0].complete!
+
+    get objective_path(@objective)
+
+    assert_select "button.btn-outline", "Voir tout le chemin"
+    assert_select ".spiral-bubble[hidden]", /Pincez la spirale/
+    assert_select "#overviewModal .overview-step", 5
+    assert_select "#overviewModal .overview-step.is-done [data-overview-state]", "faite"
+    assert_select "#overviewModal .overview-step.is-current .overview-title", "Jouer la gamme numéro 2"
+    assert_select "#overviewModal .overview-step:last-child [data-overview-state]", "à venir"
+  end
+
+  test "l'ouverture de la vue d'ensemble est mesurée" do
+    post events_path, params: { name: "vue_ensemble", properties: { declencheur: "pincement" } }
+
+    assert_response :no_content
+    assert_equal "pincement", Event.find_by(name: "vue_ensemble").properties["declencheur"]
+  end
+
   test "la spirale n'offre « C'est fait » que sur l'étape en cours" do
     @steps[0].complete!
 

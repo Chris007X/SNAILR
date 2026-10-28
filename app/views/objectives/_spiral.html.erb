@@ -28,6 +28,19 @@
     <div class="spiral-footer">
       <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
 
+      <%# Vue d'ensemble (US08) : bulle montrée une seule fois, bouton toujours visible, pincement équivalent %>
+      <div class="spiral-bubble" role="status" data-spiral-target="bubble" hidden>
+        <span>Pincez la spirale pour voir tout le chemin</span>
+        <button type="button" class="bubble-close" data-action="spiral#closeBubble" aria-label="Fermer">&times;</button>
+      </div>
+      <button type="button" class="btn-outline"
+              data-action="spiral#openOverview"
+              data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+      <%# Déclencheur caché pour le pincement : ouvre la même vue sans repasser par l'action du bouton %>
+      <button type="button" hidden tabindex="-1" aria-hidden="true"
+              data-spiral-target="overviewTrigger"
+              data-bs-toggle="modal" data-bs-target="#overviewModal"></button>
+
       <div class="progress-bar-wrapper" id="progress-bar-wrapper">
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" data-spiral-target="fill" style="width: <%= progress %>%"></div>
@@ -49,6 +62,35 @@
           </p>
         </div>
       <% end %>
+    </div>
+
+    <div class="modal fade" id="overviewModal" tabindex="-1" aria-hidden="true" aria-labelledby="overviewTitle">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <span class="modal-title" id="overviewTitle">Tout le chemin</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body">
+            <ol class="overview-list">
+              <% steps.each do |step| %>
+                <% state = step.done ? "faite" : (step == current ? "en cours" : "à venir") %>
+                <li class="overview-step<%= " is-done" if step.done %><%= " is-current" if step == current %>"
+                    data-spiral-target="overviewStep" data-step-id="<%= step.id %>">
+                  <span class="overview-number" aria-hidden="true"><%= step.position %></span>
+                  <span class="overview-text">
+                    <span class="overview-title"><%= step.title %></span>
+                    <span class="overview-meta"><%= "#{step.duration_min} min · " if step.duration_min %><span data-overview-state><%= state %></span></span>
+                  </span>
+                </li>
+              <% end %>
+            </ol>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <% steps.each do |step| %>

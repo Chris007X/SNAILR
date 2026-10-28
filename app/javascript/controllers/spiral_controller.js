@@ -4,12 +4,88 @@ import { Controller } from "@hotwired/stimulus"
 // jauge en 600 ms, mise en avant de l'étape suivante en 800 ms, message de clôture.
 export default class extends Controller {
   static targets = ["container", "fill", "label", "closing", "completeButton", "status",
-                    "score", "scoreTier", "scorePoints", "badges"]
+                    "score", "scoreTier", "scorePoints", "badges",
+                    "bubble", "overviewTrigger", "overviewStep"]
   static values = { currentId: Number }
+
+  static BUBBLE_KEY = "snailr_bulle_chemin"
 
   connect() {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
     this.renderSpiral()
+    this.listenForPinch()
+    if (this.steps.some(s => s.done)) this.maybeShowBubble()
+  }
+
+  disconnect() {
+    const c = this.containerTarget
+    c.removeEventListener("touchstart", this.onTouchStart)
+    c.removeEventListener("touchmove", this.onTouchMove)
+    c.removeEventListener("touchend", this.onTouchEnd)
+    c.removeEventListener("wheel", this.onWheel)
+  }
+
+  // Vue d'ensemble (US08) : le pincement sur la spirale équivaut au bouton « Voir tout le chemin »
+  listenForPinch() {
+    const distance = (touches) => Math.hypot(
+      touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY
+    )
+    this.onTouchStart = (e) => { if (e.touches.length === 2) this.pinchStart = distance(e.touches) }
+    this.onTouchMove = (e) => {
+      if (e.touches.length !== 2 || !this.pinchStart) return
+      if (distance(e.touches) < this.pinchStart * 0.8) {
+        this.pinchStart = null
+        this.openOverview({ trigger: "pincement" })
+      }
+    }
+    this.onTouchEnd = () => { this.pinchStart = null }
+    this.onWheel = (e) => {
+      if (!e.ctrlKey || e.deltaY <= 0) return
+      e.preventDefault()
+      if (this.wheelLock) return
+      this.wheelLock = setTimeout(() => { this.wheelLock = null }, 1000)
+      this.openOverview({ trigger: "pincement" })
+    }
+
+    const c = this.containerTarget
+    c.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    c.addEventListener("touchmove", this.onTouchMove, { passive: true })
+    c.addEventListener("touchend", this.onTouchEnd, { passive: true })
+    c.addEventListener("wheel", this.onWheel, { passive: false })
+  }
+
+  openOverview(event) {
+    const trigger = event?.trigger || "bouton"
+    if (trigger === "pincement") this.overviewTriggerTarget.click()
+    this.closeBubble()
+    this.track("vue_ensemble", { declencheur: trigger })
+  }
+
+  // La bulle « Pincez pour voir tout le chemin » : une seule fois, après la première étape faite
+  maybeShowBubble() {
+    if (!this.hasBubbleTarget || this.bubbleSeen()) return
+    this.bubbleTarget.hidden = false
+  }
+
+  closeBubble() {
+    if (!this.hasBubbleTarget) return
+    this.bubbleTarget.hidden = true
+    try { localStorage.setItem(this.constructor.BUBBLE_KEY, "1") } catch (_) {}
+  }
+
+  bubbleSeen() {
+    try { return localStorage.getItem(this.constructor.BUBBLE_KEY) === "1" } catch (_) { return true }
+  }
+
+  track(name, properties) {
+    const body = new FormData()
+    body.append("name", name)
+    Object.entries(properties).forEach(([k, v]) => body.append(`properties[${k}]`, v))
+    fetch("/events", {
+      method: "POST",
+      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
+      body
+    }).catch(() => {})
   }
 
   renderSpiral() {
@@ -134,9 +210,10 @@ export default class extends Controller {
     this.setCurrent(data.next_step_id)
     await this.wait(reduced ? 0 : 800)
 
-    // 3. Clôture, et le score en version B (US16)
+    // 3. Clôture, le score en version B (US16), puis la bulle de la vue d'ensemble (US08)
     this.closingTarget.hidden = false
     if (data.score) this.updateScore(data.score)
+    this.maybeShowBubble()
   }
 
   // Le score ne descend jamais : on ne fait que remplacer par un palier égal ou supérieur.
@@ -178,6 +255,7 @@ export default class extends Controller {
       status.innerHTML = "&#10003; Terminée"
     }
     this.buttonFor(stepId)?.remove()
+    this.setOverviewState(stepId, "faite", "is-done")
   }
 
   setCurrent(stepId) {
@@ -191,6 +269,16 @@ export default class extends Controller {
 
     const button = this.buttonFor(stepId)
     if (button) button.hidden = false
+    this.setOverviewState(stepId, "en cours", "is-current")
+  }
+
+  setOverviewState(stepId, state, className) {
+    const item = this.overviewStepTargets.find(el => Number(el.dataset.stepId) === stepId)
+    if (!item) return
+    item.classList.remove("is-current")
+    item.classList.add(className)
+    const label = item.querySelector("[data-overview-state]")
+    if (label) label.textContent = state
   }
 
   dot(stepId) {

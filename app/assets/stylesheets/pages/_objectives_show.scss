@@ -238,6 +238,92 @@
     text-align: center;
   }
 
+  // Vue d'ensemble (US08)
+  .btn-outline {
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid #1C1C1A;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    cursor: pointer;
+
+    &:hover { background: #F3F1EC; }
+  }
+
+  .spiral-bubble {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-radius: 12px;
+    background: #1C1C1A;
+    color: #FAFAF8;
+    font-size: 1rem;
+
+    .bubble-close {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #FAFAF8;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+
+      &:hover { background: rgba(255, 255, 255, 0.12); }
+    }
+  }
+
+  .overview-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .overview-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #4A4844;
+
+    .overview-number {
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: 1.5px solid #8C8272;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .overview-text { display: flex; flex-direction: column; gap: 0.15rem; }
+    .overview-title { color: #1C1C1A; }
+    .overview-meta { font-size: 0.9375rem; color: #6A6860; }
+
+    &.is-current {
+      .overview-number { border: 2px solid #1C1C1A; color: #1C1C1A; }
+      .overview-title { font-weight: 600; }
+    }
+
+    &.is-done .overview-number {
+      background: $accent;
+      border-color: $accent;
+      color: #FFFFFF;
+    }
+  }
+
   // Score en paliers nommés (US16) : une seule teinte chaude qui s'intensifie, jamais de rouge
   .score {
     display: flex;
