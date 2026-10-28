@@ -3,6 +3,7 @@ class Step < ApplicationRecord
   belongs_to :parent, class_name: "Step", optional: true
   has_many :substeps, class_name: "Step", foreign_key: :parent_id, dependent: :destroy
   has_one :intention, dependent: :destroy
+  has_many :reponses, dependent: :destroy
 
   validates :done, inclusion: { in: [false, true] }
   validates :position, numericality: { greater_than_or_equal_to: 1 }
@@ -37,6 +38,23 @@ class Step < ApplicationRecord
 
   def substeps_ready?
     substeps_status == "ready"
+  end
+
+  # Étape de type « réponse » (US24) : des champs à remplir plutôt qu'un « C'est fait »
+  def reponse?
+    kind == "reponse"
+  end
+
+  def champs_list
+    champs.is_a?(Array) && champs.any? ? champs : ["Votre réponse"]
+  end
+
+  def reponse_acceptee
+    reponses.acceptees.order(:created_at).last
+  end
+
+  def aides_count
+    reponses.where(verdict: "aidee").count
   end
 
   def complete!

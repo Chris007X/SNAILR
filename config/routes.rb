@@ -46,6 +46,7 @@ Rails.application.routes.draw do
       post :postpone
       post :intention
       post :split
+      post :reponse, action: :answer
     end
   end
 end

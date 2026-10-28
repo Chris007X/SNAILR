@@ -217,6 +217,42 @@
   .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 }
 
+// Répondre à une étape dans sa fenêtre (US24)
+.answer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+
+  .intention-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $ink-soft;
+
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid $line;
+      border-radius: $radius-s;
+      background: rgba(255, 255, 255, 0.85);
+      font-family: $font;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.4;
+      color: $ink;
+      resize: vertical;
+
+      &[readonly] { background: rgba(255, 255, 255, 0.5); }
+    }
+  }
+
+  .answer-help { font-size: 1rem; color: $ink; line-height: 1.45; }
+  .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+}
+
 // Bulle d'aide (une seule fois)
 .help-bubble {
   @include glass($radius-card);

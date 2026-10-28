@@ -34,6 +34,10 @@ Les requêtes sont dans `app/models/indicators.rb`.
 | `points_gagnes` | Après `etape_validee`, version B seulement | `points`, `total`, `objectif_id`, `objectif_principal` | `Scoring.award!` |
 | `intention_saisie` | Lieu ou moment saisi après une validation | `objectif_id`, `numero`, `lieu_rempli`, `moment_rempli` | `StepsController#intention` |
 | `objectif_principal_change` | « Rendre principal » | `objectif_id`, `objectifs_ouverts` | `ObjectivesController#make_principal` |
+| `objectif_recommande_choisi` | Objectif pris dans la liste de l'accueil (US22) | `objectif_id`, `categorie`, `source` | `ObjectivesController#create` |
+| `ordre_modifie` | « Monter » ou « Descendre » (US23) | `objectif_id`, `numero`, `sens` | `OrdersController#update` |
+| `reponse_envoyee`, `reponse_aidee`, `reponse_acceptee` | « Envoyer ma réponse » (US24), puis l'aide ou l'acceptation | `objectif_id`, `numero`, `champs` ou `essais` | `StepsController#answer` |
+| `relance_choisie`, `relance_envoyee`, `reparation_proposee`, `email_laisse` | Relance (US07, US19) et e-mail laissé (US09) | voir `RelanceScheduler` et `RelancesController` | — |
 | `session_fermee` | L'onglet passe en arrière-plan ou se ferme | `session_id`, `duree_s` | `session_controller.js` (navigateur) puis `EventsController` |
 
 `session_fermee` est envoyé par le navigateur à chaque passage en arrière-plan. Le serveur garde une seule ligne par session, avec la dernière durée connue.

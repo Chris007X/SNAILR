@@ -6,7 +6,8 @@ module ApplicationHelper
     "lecture" => "Lecture courte",
     "quiz" => "Quiz",
     "preuve" => "Preuve",
-    "pause" => "Pause"
+    "pause" => "Pause",
+    "reponse" => "Réponse"
   }.freeze
 
   def kind_label(kind)

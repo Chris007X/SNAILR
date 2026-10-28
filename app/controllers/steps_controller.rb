@@ -76,39 +76,74 @@ class StepsController < ApplicationController
   # En version B, l'étape validée rapporte des points (US16).
   # La dernière sous-étape faite valide aussi l'étape parente (US11).
   def mark_step_as_done
-    objective = @step.objective
-
     unless @step.done || @step.current?
       return render json: { error: "Seule l'étape en cours peut être validée" }, status: :unprocessable_entity
     end
 
+    render json: complete_step(@step)
+  end
+
+  # « Envoyer ma réponse » (US24) : un appel au LLM par envoi, trois au plus par étape.
+  # Réponse suffisante : l'étape est faite comme avec « C'est fait ». Sinon une aide, jamais un refus.
+  def answer
+    return render json: { error: "Seule l'étape en cours peut recevoir une réponse" }, status: :unprocessable_entity unless @step.current?
+    return render json: { error: "Cette étape n'attend pas de réponse" }, status: :unprocessable_entity unless @step.reponse?
+
+    contenus = Array(params[:contenus]).map { |c| c.to_s.strip.first(Reponse::MAX_LENGTH) }
+    if @step.reponses.count >= Reponse::MAX_PER_STEP
+      return render json: { error: "Vous pouvez passer à la suite", aides: @step.aides_count, skip: true }, status: :unprocessable_entity
+    end
+
+    Event.track(current_user, "reponse_envoyee", objectif_id: @step.objective_id, numero: @step.position, champs: contenus.count(&:present?))
+    result = ReponseHelper.new(@step, contenus).call
+
+    if result.sufficient
+      reponse = @step.reponses.create!(contenus: contenus, verdict: "acceptee")
+      Event.track(current_user, "reponse_acceptee", objectif_id: @step.objective_id, numero: @step.position, essais: @step.reponses.count)
+      render json: complete_step(@step).merge(accepted: true, reponse_id: reponse.id)
+    else
+      @step.reponses.create!(contenus: contenus, verdict: "aidee", aide: result.help)
+      aides = @step.aides_count
+      Event.track(current_user, "reponse_aidee", objectif_id: @step.objective_id, numero: @step.position, essais: @step.reponses.count)
+      render json: { accepted: false, aide: result.help, aides: aides, skip: aides >= 2 || @step.reponses.count >= Reponse::MAX_PER_STEP }
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.first }, status: :unprocessable_entity
+  end
+
+  private
+
+  # Valide une étape et renvoie l'état pour l'écran : jauge, étape suivante, score en B, parent fait (US04, US11, US16)
+  def complete_step(step)
+    objective = step.objective
     score = nil
     next_step = nil
     parent_done = false
-    unless @step.done
-      delay = Event.seconds_since_shown(@step)
-      @step.complete!
-      Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: @step.position, type: @step.kind,
-                                                 delai_s: delay, sous_etape: @step.sub?)
-      score = Scoring.award!(current_user, @step) if current_user.variant_b?
-      next_step = @step.siblings.where(done: false).order(:position).first
+
+    unless step.done
+      delay = Event.seconds_since_shown(step)
+      step.complete!
+      Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: step.position, type: step.kind,
+                                                 delai_s: delay, sous_etape: step.sub?)
+      score = Scoring.award!(current_user, step) if current_user.variant_b?
+      next_step = step.siblings.where(done: false).order(:position).first
       Event.track_step_shown(next_step)
 
-      if @step.sub? && next_step.nil?
-        @step.parent.complete!
-        Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: @step.parent.position,
-                                                   type: @step.parent.kind, sous_etapes: true)
+      if step.sub? && next_step.nil?
+        step.parent.complete!
+        Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: step.parent.position,
+                                                   type: step.parent.kind, sous_etapes: true)
         Event.track_step_shown(objective.current_step)
         parent_done = true
       end
     end
     objective.refresh_progress!
-    next_step ||= @step.siblings.where(done: false).order(:position).first
+    next_step ||= step.siblings.where(done: false).order(:position).first
 
-    siblings = @step.siblings
+    siblings = step.siblings
     total = siblings.count
     done_count = siblings.done.count
-    render json: {
+    {
       done_count: done_count,
       total_count: total,
       progress: total.positive? ? (done_count * 100.0 / total).round : 0,
@@ -119,8 +154,6 @@ class StepsController < ApplicationController
       parent_url: (objective_path(objective) if parent_done)
     }
   end
-
-  private
 
   def shrink_error(message)
     respond_to do |format|

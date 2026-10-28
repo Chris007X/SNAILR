@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,6 +64,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
     t.bigint "user_id", null: false
     t.index ["user_id"], name: "index_objectives_on_user_id"
     t.index ["user_id"], name: "index_objectives_on_user_id_principal", unique: true, where: "principal"
+  end
+
+  create_table "reponses", force: :cascade do |t|
+    t.text "aide"
+    t.jsonb "contenus", default: [], null: false
+    t.datetime "created_at", null: false
+    t.bigint "step_id", null: false
+    t.string "verdict", null: false
+    t.index ["step_id"], name: "index_reponses_on_step_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -198,6 +207,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
   end
 
   create_table "steps", force: :cascade do |t|
+    t.jsonb "champs"
     t.datetime "created_at", null: false
     t.boolean "done", default: false
     t.datetime "done_at"
@@ -251,6 +261,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_200000) do
   add_foreign_key "intentions", "steps"
   add_foreign_key "messages", "chats"
   add_foreign_key "objectives", "users"
+  add_foreign_key "reponses", "steps"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

@@ -44,7 +44,8 @@
   <% else %>
   <% progress = (done_count * 100.0 / steps.size).round %>
   <% steps_json = steps.map { |s|
-       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s),
+       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind,
+         aides: (s.reponse? ? s.aides_count : 0), essais: (s.reponse? ? s.reponses.count : 0),
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
 
@@ -86,10 +87,15 @@
     </div>
 
     <div class="actions" data-spiral-target="actions"<%= " hidden" unless current %>>
+      <%# Étape de type réponse (US24) : « Répondre » ouvre la fenêtre de l'étape à la place de « C'est fait » %>
+      <button type="button" class="btn-primary btn-answer"
+              data-spiral-target="answerButton"
+              data-bs-toggle="modal" data-bs-target="#stepModal-<%= current&.id %>"
+              data-step-id="<%= current&.id %>"<%= " hidden" unless current&.reponse? %>>Répondre</button>
       <button type="button" class="btn-primary btn-complete"
               data-spiral-target="completeButton"
               data-action="spiral#complete"
-              data-step-id="<%= current&.id %>">C'est fait</button>
+              data-step-id="<%= current&.id %>"<%= " hidden" if current&.reponse? && current.aides_count < 2 %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
       <div style="height: 10px"></div>
       <div class="btn-row">
         <button type="button" class="btn-secondary btn-shrink"
@@ -231,6 +237,27 @@
               </p>
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
+
+              <% if step.reponse? %>
+                <%# Répondre dans la fenêtre (US24) : un champ par libellé, 500 caractères, une aide jamais sèche %>
+                <% last = step.reponses.order(:created_at).last %>
+                <form class="answer-form" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
+                      data-action="submit->spiral#sendAnswer"<%= " data-done" if step.done %>>
+                  <% step.champs_list.each_with_index do |label, i| %>
+                    <label class="intention-field">
+                      <span><%= label %></span>
+                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if step.done %>><%= last&.contenus&.dig(i) %></textarea>
+                    </label>
+                  <% end %>
+                  <p class="feedback answer-help" role="status" data-spiral-target="answerHelp" data-step-id="<%= step.id %>"<%= " hidden" if last&.aide.blank? || step.done %>><%= last&.aide unless step.done %></p>
+                  <% unless step.done %>
+                    <div class="intention-actions">
+                      <button type="button" class="btn-text answer-skip" data-action="spiral#skipAnswer" data-step-id="<%= step.id %>"<%= " hidden" if step.aides_count < 2 %>>Passer à la suite</button>
+                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>>Envoyer ma réponse</button>
+                    </div>
+                  <% end %>
+                </form>
+              <% end %>
             </div>
             <div class="modal-footer">
               <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>

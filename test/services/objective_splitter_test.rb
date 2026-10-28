@@ -41,7 +41,7 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
     assert result.success?
     assert_equal 1, result.attempts
     assert_equal 5, result.steps.size
-    assert_equal({ position: 1, title: "Placer la main droite sur do-ré-mi et les jouer dix fois", duration_min: 15, kind: "action" }, result.steps.first)
+    assert_equal({ position: 1, title: "Placer la main droite sur do-ré-mi et les jouer dix fois", duration_min: 15, kind: "action", champs: nil }, result.steps.first)
   end
 
   test "les barrières markdown et un tableau nu sont acceptés" do
@@ -67,6 +67,24 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
     assert_not result.success?
     assert_equal 2, result.attempts
     assert_match "étape 1 de type pause", result.error
+  end
+
+  test "une étape de type réponse porte un à trois champs et une consigne sans papier (US24)" do
+    data = JSON.parse(VALID)
+    data["etapes"][1] = { "numero" => 2, "type" => "reponse", "intitule" => "Lister trois compétences que vous aimez utiliser", "duree_min" => 10,
+                          "champs" => ["Compétence 1", "Compétence 2", "Compétence 3"] }
+    result = ObjectiveSplitter.new("Changer de métier", chat: FakeChat.new(data.to_json)).call
+    assert result.success?, result.error
+    assert_equal ["Compétence 1", "Compétence 2", "Compétence 3"], result.steps[1][:champs]
+    assert_nil result.steps[0][:champs]
+
+    bad = data.deep_dup
+    bad["etapes"][1]["champs"] = []
+    assert_not ObjectiveSplitter.new("Changer de métier", chat: FakeChat.new(bad.to_json, bad.to_json)).call.success?
+
+    bad = data.deep_dup
+    bad["etapes"][1]["intitule"] = "Écrire sur une feuille de papier trois compétences"
+    assert_not ObjectiveSplitter.new("Changer de métier", chat: FakeChat.new(bad.to_json, bad.to_json)).call.success?
   end
 
   test "les contrôles de format sont appliqués" do

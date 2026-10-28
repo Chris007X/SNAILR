@@ -5,19 +5,24 @@ class ObjectiveSplitter
   MAX_ATTEMPTS = 2
   FIRST_STEP_MAX_MINUTES = 30
   TITLE_LENGTH = 8..120
-  KINDS = %w[action defi lecture quiz preuve pause].freeze
+  KINDS = %w[action defi lecture quiz preuve pause reponse].freeze
   FIRST_STEP_KINDS = %w[action quiz].freeze
+  CHAMPS_COUNT = 1..3
+  CHAMP_LENGTH = 2..60
   INFINITIVE = /\A(?:s'|se |s’)?\p{L}+(?:er|ir|re|oir)\b/i
 
   SYSTEM_PROMPT = <<~PROMPT
     Tu découpes un objectif personnel en exactement 5 étapes.
     L'étape 1 doit pouvoir se faire aujourd'hui, seul, en 30 minutes au plus, avec ce que la personne a chez elle.
     Chaque étape commence par un verbe à l'infinitif et contient une seule action.
-    Chaque étape a un type parmi : action, defi, lecture, quiz, preuve, pause.
+    Chaque étape a un type parmi : action, defi, lecture, quiz, preuve, pause, reponse.
+    Une étape de type reponse se fait dans l'application : la personne écrit sa réponse dans un à trois champs, jamais sur papier ;
+    son intitulé est une consigne (par exemple « Lister trois compétences que vous aimez utiliser ») et elle porte "champs",
+    la liste des libellés des champs attendus (par exemple ["Compétence 1","Compétence 2","Compétence 3"]), un à trois libellés de 2 à 60 caractères.
     Deux étapes consécutives n'ont jamais le même type. L'étape 1 est de type action ou quiz.
     Les étapes 2 à 5 peuvent être plus larges, mais restent concrètes.
     Chaque intitulé fait entre 8 et 120 caractères. Réponds en français, quelle que soit la langue de l'objectif.
-    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15}, …]}.
+    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15}, {"numero":2,"type":"reponse","intitule":"…","duree_min":10,"champs":["…","…"]}, …]}.
     Pas de texte avant ni après. Ton neutre, aucun jugement, aucun point d'exclamation.
   PROMPT
 
@@ -65,11 +70,13 @@ class ObjectiveSplitter
     data.map do |step|
       next unless step.is_a?(Hash)
 
+      kind = step["type"].to_s.strip.downcase
       {
         position: step["numero"],
         title: step["intitule"].to_s.squish,
         duration_min: step["duree_min"],
-        kind: step["type"].to_s.strip.downcase
+        kind: kind,
+        champs: (kind == "reponse" ? Array(step["champs"]).map { |c| c.to_s.squish } : nil)
       }
     end
   rescue JSON::ParserError
@@ -86,6 +93,13 @@ class ObjectiveSplitter
       return "pas de verbe à l'infinitif : #{step[:title]}" unless step[:title].match?(INFINITIVE)
       return "durée invalide : #{step[:duration_min].inspect}" unless step[:duration_min].is_a?(Integer) && step[:duration_min] >= 0
       return "type inconnu : #{step[:kind]}" unless KINDS.include?(step[:kind])
+
+      if step[:kind] == "reponse"
+        champs = step[:champs] || []
+        return "champs manquants : #{step[:title]}" unless CHAMPS_COUNT.cover?(champs.size)
+        return "libellé de champ hors longueur : #{champs.inspect}" unless champs.all? { |c| CHAMP_LENGTH.cover?(c.length) }
+        return "consigne sur papier : #{step[:title]}" if step[:title].match?(/papier|feuille|carnet|cahier/i)
+      end
     end
 
     first = steps.first

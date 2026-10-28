@@ -13,7 +13,8 @@ export default class extends Controller {
     "score", "scoreTier", "scorePoints", "badges",
     "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
     "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
-    "emailInvite", "emailInput", "emailFeedback"
+    "emailInvite", "emailInput", "emailFeedback",
+    "answerButton", "answerForm", "answerHelp", "answerSubmit"
   ]
   static values = { currentId: Number }
 
@@ -179,6 +180,66 @@ export default class extends Controller {
     if (!response.ok) { button.disabled = false; return }
 
     const data = await response.json()
+    await this.afterCompletion(data, stepId)
+    button.disabled = false
+  }
+
+  // --- Répondre à une étape (US24) : un envoi, une aide ou l'étape faite
+
+  async sendAnswer(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const stepId = Number(form.dataset.stepId)
+    const submit = this.forStep(this.answerSubmitTargets, stepId)
+    const help = this.forStep(this.answerHelpTargets, stepId)
+
+    if (submit) submit.disabled = true
+    if (help) { help.textContent = "Je lis votre réponse"; help.hidden = false }
+
+    const response = await fetch(`/steps/${stepId}/reponse`, { method: "POST", headers: this.headers(), body: new FormData(form) })
+    const data = await response.json().catch(() => ({}))
+    if (submit) submit.disabled = false
+
+    if (!response.ok) {
+      if (help) { help.textContent = data.error || "Je n'ai pas pu lire votre réponse"; help.hidden = false }
+      if (data.skip) this.showSkip(stepId)
+      return
+    }
+
+    if (data.accepted) {
+      if (help) { help.textContent = "C'est noté."; help.hidden = false }
+      form.querySelectorAll("textarea").forEach(t => { t.readOnly = true })
+      form.querySelector(".intention-actions")?.remove()
+      form.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+      const step = this.step(stepId)
+      await this.afterCompletion(data, stepId)
+      return
+    }
+
+    // Une aide, jamais un refus : le texte de la personne reste dans les champs
+    if (help) { help.textContent = data.aide; help.hidden = false }
+    const step = this.step(stepId)
+    if (step) { step.aides = data.aides; step.essais = (step.essais || 0) + 1 }
+    if (data.skip) this.showSkip(stepId)
+    if (step && step.essais >= 3 && submit) submit.hidden = true
+  }
+
+  // « Passer à la suite » après deux aides : l'utilisateur garde la main, c'est un « C'est fait »
+  showSkip(stepId) {
+    const form = this.forStep(this.answerFormTargets, stepId)
+    const skip = form?.querySelector(".answer-skip")
+    if (skip) skip.hidden = false
+    if (stepId === this.currentIdValue) { this.completeButtonTarget.hidden = false; this.completeButtonTarget.textContent = "Passer à la suite" }
+  }
+
+  skipAnswer(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    event.currentTarget.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+    this.completeButtonTarget.dataset.stepId = stepId
+    this.completeButtonTarget.click()
+  }
+
+  async afterCompletion(data, stepId) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const doneStep = this.step(stepId)
 
@@ -199,7 +260,6 @@ export default class extends Controller {
     this.maybeShowBubble()
     if (data.next_step_id) this.askIntention(data.next_step_id)
     this.maybeAskEmail()
-    button.disabled = false
 
     // 4. Dernière sous-étape faite : l'étape parente est faite, retour à la spirale (US11)
     if (data.parent_done && data.parent_url) {
@@ -244,6 +304,16 @@ export default class extends Controller {
       this.postponeInfoTarget.hidden = !step.info
     }
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+
+    // Étape de type réponse (US24) : « Répondre » à la place de « C'est fait »
+    if (this.hasAnswerButtonTarget) {
+      const isAnswer = step && step.kind === "reponse"
+      this.answerButtonTarget.hidden = !isAnswer
+      this.answerButtonTarget.dataset.stepId = stepId
+      this.answerButtonTarget.setAttribute("data-bs-target", `#stepModal-${stepId}`)
+      this.completeButtonTarget.textContent = isAnswer ? "Passer à la suite" : "C'est fait"
+      this.completeButtonTarget.hidden = isAnswer && (step.aides || 0) < 2
+    }
     // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
     if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
     this.postponePanelTarget.hidden = true
@@ -461,6 +531,10 @@ export default class extends Controller {
 
   step(stepId) {
     return this.steps.find(s => s.id === stepId)
+  }
+
+  forStep(targets, stepId) {
+    return targets.find(el => Number(el.dataset.stepId) === stepId)
   }
 
   dot(stepId) {

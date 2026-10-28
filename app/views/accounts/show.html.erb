@@ -38,6 +38,8 @@
 
   <p class="card-text account-current">Version servie aujourd'hui : <strong><%= current_user.variant %></strong></p>
 
+  <p class="card-text">Vos objectifs et vos réponses aux étapes sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, sans aucun identifiant.</p>
+
   <% if user_signed_in? %>
     <p class="note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
   <% end %>
