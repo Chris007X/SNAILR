@@ -7,6 +7,7 @@ class Event < ApplicationRecord
     vue_ensemble relance_choisie relance_envoyee email_laisse ressenti session_fermee
     objectif_principal_change objectif_recommande_choisi points_gagnes offre_vue
     pas_aujourdhui reparation_proposee quiz_repondu intention_saisie
+    ordre_modifie reponse_envoyee reponse_aidee reponse_acceptee
   ].freeze
 
   # Les seuls événements que le navigateur a le droit d'envoyer lui-même.

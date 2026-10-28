@@ -24,20 +24,24 @@ class StepsController < ApplicationController
   # « Trop gros » (US10) : une étape de 15 minutes au plus s'insère avant l'étape en cours.
   def shrink
     objective = @step.objective
-    return render json: { error: "Seule l'étape en cours peut être redécoupée" }, status: :unprocessable_entity unless @step.current?
-    return render json: { error: "Ce chemin a déjà #{Objective::MAX_STEPS} étapes" }, status: :unprocessable_entity if @step.siblings.count >= Objective::MAX_STEPS
+    return shrink_error("Seule l'étape en cours peut être redécoupée") unless @step.current?
+    return shrink_error("Ce chemin a déjà #{Objective::MAX_STEPS} étapes") if @step.siblings.count >= Objective::MAX_STEPS
 
     Event.track(current_user, "trop_gros", objectif_id: objective.id, numero: @step.position)
     result = shrinker_class.new(@step).call
 
     unless result.success?
       Rails.logger.error("Trop gros impossible pour l'étape #{@step.id} : #{result.error}")
-      return render json: { error: "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle." }, status: :unprocessable_entity
+      return shrink_error("Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle.")
     end
 
     new_step = objective.insert_step_before!(@step, result.step)
     Event.track_step_shown(new_step)
-    render json: { new_step_id: new_step.id, title: new_step.title, duration_min: new_step.duration_min }
+    respond_to do |format|
+      format.json { render json: { new_step_id: new_step.id, title: new_step.title, duration_min: new_step.duration_min } }
+      # Depuis l'écran Ordre des étapes (US23)
+      format.html { redirect_to ordre_objective_path(objective), notice: "Étape coupée : « #{new_step.title} », #{new_step.duration_min} min" }
+    end
   end
 
   # « Pas aujourd'hui » (US18) : repousse l'étape en cours au créneau choisi, sans pénalité.
@@ -117,6 +121,13 @@ class StepsController < ApplicationController
   end
 
   private
+
+  def shrink_error(message)
+    respond_to do |format|
+      format.json { render json: { error: message }, status: :unprocessable_entity }
+      format.html { redirect_to ordre_objective_path(@step.objective), alert: message }
+    end
+  end
 
   def set_step
     @step = Step.find(params[:id])

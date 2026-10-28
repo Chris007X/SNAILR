@@ -31,6 +31,9 @@ Rails.application.routes.draw do
   resources :objectives, only: [:new, :create, :index, :show] do
     member do
       patch :make_principal
+      # Ordre des étapes (US23)
+      get :ordre, to: "orders#show"
+      patch :ordre, to: "orders#update"
     end
   end
 

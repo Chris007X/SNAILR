@@ -203,6 +203,9 @@
             </ol>
           </div>
           <div class="modal-footer">
+            <% unless parent %>
+              <%= link_to "Changer l'ordre", ordre_objective_path(objective), class: "btn-secondary", style: "margin-right: auto" %>
+            <% end %>
             <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
           </div>
         </div>
