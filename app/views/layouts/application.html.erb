@@ -23,7 +23,10 @@
     <%= javascript_importmap_tags %>
   </head>
 
-<body>
+<body data-controller="session"
+      data-session-id-value="<%= tracking_session[:id] %>"
+      data-session-started-at-value="<%= tracking_session[:started_at] %>"
+      data-session-url-value="<%= events_path %>">
   <%= link_to "Aller au contenu principal", "#main-content", class: "visually-hidden-focusable" %>
   <%= render "shared/user_avatar" %>
   <header>

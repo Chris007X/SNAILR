@@ -24,6 +24,7 @@ class ObjectivesController < ApplicationController
 
     if @objective.save
       @objective.make_principal!
+      Event.track(current_user, "objectif_cree", objectif_id: @objective.id, longueur: @objective.title.length)
       LlmResponseJob.perform_later(@objective.id)
       redirect_to objective_path(@objective)
     else

@@ -4,12 +4,25 @@ class ApplicationController < ActionController::Base
 
   # Pas de compte obligatoire : chaque visiteur reçoit un identifiant anonyme à sa première visite.
   before_action :ensure_visitor, unless: :devise_controller?
+  before_action :track_session, unless: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  helper_method :tracking_session, :current_variant
+
   ANONYMOUS_COOKIE = :snailr_uid
+  SESSION_GAP = 30.minutes
+
+  # Variante A ou B du test (US12). Vendredi : A pour tout le monde tant que US12 n'est pas livrée.
+  def current_variant
+    "A"
+  end
+
+  def tracking_session
+    { id: session[:snailr_session_id], started_at: session[:snailr_session_started_at] }
+  end
 
   # Devise renvoie le compte connecté ; sinon le visiteur anonyme lié au cookie signé.
   def current_user
@@ -25,6 +38,20 @@ class ApplicationController < ActionController::Base
 
   def ensure_visitor
     current_user
+  end
+
+  # Une session s'ouvre à la première requête, ou après 30 minutes sans activité (US06).
+  def track_session
+    last_seen = session[:snailr_last_seen_at]
+    now = Time.current.to_i
+
+    if last_seen.nil? || Time.at(last_seen) < SESSION_GAP.ago
+      session[:snailr_session_id] = SecureRandom.hex(8)
+      session[:snailr_session_started_at] = now
+      Event.track(current_user, "session_ouverte", session_id: session[:snailr_session_id], variante: current_variant)
+    end
+
+    session[:snailr_last_seen_at] = now
   end
 
   def anonymous_user

@@ -9,7 +9,10 @@ class StepsController < ApplicationController
       return render json: { error: "Seule l'étape en cours peut être validée" }, status: :unprocessable_entity
     end
 
-    step.complete!
+    unless step.done
+      step.complete!
+      Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: step.position)
+    end
     objective.refresh_progress!
     next_step = objective.current_step
 

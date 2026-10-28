@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :objectives, dependent: :destroy
   has_one :principal_objective, -> { principal }, class_name: "Objective"
   has_many :chats, dependent: :destroy
+  has_many :events, dependent: :destroy
 
   validates :email, presence: true, uniqueness: { case_sensitive: false },
                     format: { with: Devise.email_regexp }, unless: :anonymous?

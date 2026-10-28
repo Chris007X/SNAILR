@@ -15,6 +15,9 @@ class LlmResponseJob < ApplicationJob
     duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round
 
     objective.assign_attributes(llm_attempts: result.attempts, llm_duration_ms: duration_ms, llm_response: result.raw)
+    Event.track(objective.user, "decoupage_recu",
+                objectif_id: objective.id, delai_ms: duration_ms, essais: result.attempts,
+                succes: result.success?, duree_etape1_min: result.steps&.first&.dig(:duration_min))
 
     if result.success?
       Objective.transaction do
