@@ -9,6 +9,10 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # PWA : manifeste et service worker, l'application s'installe depuis le navigateur
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+
   resources :objectives, only: [:new, :create, :index, :show, :destroy] do
     resources :steps, only: [:show, :create]
   end
