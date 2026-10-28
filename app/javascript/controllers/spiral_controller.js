@@ -1,19 +1,25 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Spirale : dessine la courbe et les points, puis gère « C'est fait » (US04) :
+// jauge en 600 ms, mise en avant de l'étape suivante en 800 ms, message de clôture.
 export default class extends Controller {
+  static targets = ["container", "fill", "label", "closing", "completeButton", "status"]
+  static values = { currentId: Number }
+
   connect() {
-    const steps = JSON.parse(this.element.dataset.steps || "[]")
-    this.renderSpiral(steps)
+    this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
+    this.renderSpiral()
   }
 
-  renderSpiral(steps) {
-    this.element.querySelectorAll(".fib-point").forEach(el => el.remove())
+  renderSpiral() {
+    const container = this.containerTarget
+    container.querySelectorAll(".fib-point").forEach(el => el.remove())
 
-    const canvas = this.element.querySelector("#spiral-canvas")
+    const canvas = container.querySelector("#spiral-canvas")
     if (!canvas) return
 
-    const W = this.element.offsetWidth
-    const H = this.element.offsetHeight
+    const W = container.offsetWidth
+    const H = container.offsetHeight
     canvas.width = W
     canvas.height = H
 
@@ -47,7 +53,7 @@ export default class extends Controller {
     drawSpiral(1, 0.35, 1.2)
     drawSpiral(0.85, 0.12, 0.6)
 
-    if (steps.length === 0) return
+    if (this.steps.length === 0) return
 
     const pathSamples = []
     for (let i = 0; i <= stepsCount; i++) {
@@ -63,9 +69,9 @@ export default class extends Controller {
       cumLen.push(cumLen[i - 1] + Math.sqrt(dx * dx + dy * dy))
     }
     const totalLen = cumLen[cumLen.length - 1]
-    const totalPoints = steps.length
+    const totalPoints = this.steps.length
 
-    steps.forEach((step, i) => {
+    this.steps.forEach((step, i) => {
       const target = totalPoints > 1
         ? ((totalPoints - 1 - i) / (totalPoints - 1)) * totalLen
         : totalLen / 2
@@ -78,7 +84,10 @@ export default class extends Controller {
       const { x, y } = pathSamples[hi]
 
       const dot = document.createElement("div")
-      dot.className = "fib-point" + (i === totalPoints - 1 ? " highlight" : "") + (step.done ? " done" : "")
+      dot.className = "fib-point"
+        + (step.id === this.currentIdValue ? " current" : "")
+        + (step.done ? " done" : "")
+      dot.dataset.stepId = step.id
       dot.style.left = x + "px"
       dot.style.top = y + "px"
       dot.setAttribute("data-bs-toggle", "modal")
@@ -87,7 +96,93 @@ export default class extends Controller {
         <div class="point-ring">${step.position}</div>
         <div class="point-label">${step.title}</div>
       `
-      this.element.appendChild(dot)
+      container.appendChild(dot)
     })
+  }
+
+  async complete(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    button.disabled = true
+
+    const response = await fetch(`/steps/${stepId}/mark_step_as_done`, {
+      method: "PATCH",
+      headers: {
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
+        "Accept": "application/json"
+      }
+    })
+
+    if (!response.ok) {
+      button.disabled = false
+      return
+    }
+
+    const data = await response.json()
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    this.closeModal(button)
+
+    // 1. La jauge se remplit (600 ms)
+    this.fillTarget.style.width = `${data.progress}%`
+    this.labelTarget.textContent = `${data.done_count} sur ${data.total_count} étapes`
+    await this.wait(reduced ? 0 : 600)
+
+    // 2. L'étape suivante devient la plus grande (800 ms)
+    this.markDone(stepId)
+    this.setCurrent(data.next_step_id)
+    await this.wait(reduced ? 0 : 800)
+
+    // 3. Clôture
+    this.closingTarget.hidden = false
+  }
+
+  closeModal(button) {
+    button.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+  }
+
+  markDone(stepId) {
+    const step = this.steps.find(s => s.id === stepId)
+    if (step) step.done = true
+
+    const dot = this.dot(stepId)
+    dot?.classList.remove("current")
+    dot?.classList.add("done")
+
+    const status = this.statusFor(stepId)
+    if (status) {
+      status.className = "status-done"
+      status.innerHTML = "&#10003; Terminée"
+    }
+    this.buttonFor(stepId)?.remove()
+  }
+
+  setCurrent(stepId) {
+    this.currentIdValue = stepId || 0
+    if (!stepId) return
+
+    this.dot(stepId)?.classList.add("current")
+
+    const status = this.statusFor(stepId)
+    if (status) status.innerHTML = "&#9675; En cours"
+
+    const button = this.buttonFor(stepId)
+    if (button) button.hidden = false
+  }
+
+  dot(stepId) {
+    return this.containerTarget.querySelector(`.fib-point[data-step-id="${stepId}"]`)
+  }
+
+  statusFor(stepId) {
+    return this.statusTargets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
+  buttonFor(stepId) {
+    return this.completeButtonTargets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
+  wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
   }
 }

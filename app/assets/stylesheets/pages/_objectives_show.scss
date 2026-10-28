@@ -145,7 +145,8 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, width 0.8s ease-out, height 0.8s ease-out,
+                  background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
       background: rgba(140, 130, 114, 0.1);
       backdrop-filter: blur(2px);
       font-family: 'Syncopate', sans-serif;
@@ -192,10 +193,39 @@
 
     &:hover .point-label { opacity: 1; }
 
-    &.highlight .point-ring::after {
-      opacity: 1;
-      animation: pulse-ring 2s ease-out infinite;
+    // L'étape en cours : le point le plus grand (US04)
+    &.current .point-ring {
+      width: 48px;
+      height: 48px;
+      font-size: 0.85rem;
+      border: 2px solid #1C1C1A;
+      background: #FFFFFF;
+      color: #1C1C1A;
+
+      &::after {
+        opacity: 1;
+        animation: pulse-ring 2s ease-out infinite;
+      }
     }
+
+    // Les étapes faites : remplies de la couleur d'accent, jamais retirées
+    &.done .point-ring {
+      background: $accent;
+      border-color: $accent;
+      color: #FFFFFF;
+    }
+  }
+
+  .spiral-closing {
+    position: fixed;
+    bottom: 7.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    margin: 0;
+    font-size: 1rem;
+    color: #1C1C1A;
+    white-space: nowrap;
   }
 
   @keyframes pulse-ring {
@@ -350,17 +380,14 @@
 
   .progress-fill {
     height: 100%;
-    background: #8C8272;
+    background: $accent;
     border-radius: 2px;
-    transition: width 0.5s ease;
+    transition: width 0.6s ease-out;
   }
 
   .progress-label {
-    font-family: 'Syncopate', sans-serif;
-    font-size: 0.45rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #8C8272;
+    font-size: 1rem;
+    color: #4A4844;
     white-space: nowrap;
   }
 
@@ -368,22 +395,15 @@
     background: #1C1C1A;
     border: 1px solid #1C1C1A;
     color: #FAFAF8;
-    font-family: 'Syncopate', sans-serif;
-    font-size: 0.5rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    padding: 0.6rem 1.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.6rem 1.6rem;
     cursor: pointer;
     transition: background 0.2s, transform 0.15s;
 
     &:hover { background: #2E2E2B; }
-
-    &.btn-completed {
-      background: transparent;
-      border: 1px solid #34c759;
-      color: #34c759;
-      cursor: default;
-    }
+    &:disabled { opacity: 0.6; cursor: wait; }
   }
 
   .export-btn {

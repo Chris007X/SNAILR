@@ -1,20 +1,24 @@
 class StepsController < ApplicationController
+  # « C'est fait » (US04) : seule l'étape en cours se valide, et jamais dans l'autre sens.
   def mark_step_as_done
-    @step = Step.find(params[:id])
-    objective = @step.objective
-
+    step = Step.find(params[:id])
+    objective = step.objective
     return head :forbidden unless objective.user == current_user
 
-    @step.update!(done: true)
+    unless step.done || step.current?
+      return render json: { error: "Seule l'étape en cours peut être validée" }, status: :unprocessable_entity
+    end
 
-    total_xp = objective.steps.sum(:xp_reward)
-    done_xp = objective.steps.done.sum(:xp_reward)
-    new_progress = total_xp.positive? ? (done_xp * 100.0 / total_xp).round : 0
-    objective.update!(progress: new_progress)
+    step.complete!
+    objective.refresh_progress!
+    next_step = objective.current_step
 
-    done_count = objective.steps.done.count
-    total_count = objective.steps.count
-
-    render json: { done_count: done_count, total_count: total_count, progress: new_progress }
+    render json: {
+      done_count: objective.steps.done.count,
+      total_count: objective.steps.count,
+      progress: objective.progress,
+      next_step_id: next_step&.id,
+      completed: objective.completed?
+    }
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -180,6 +180,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_110000) do
   create_table "steps", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "done", default: false
+    t.datetime "done_at"
     t.integer "duration_min"
     t.text "goal"
     t.string "kind"

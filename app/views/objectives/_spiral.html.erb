@@ -14,89 +14,66 @@
       <p class="loading-text">Je cherche votre première étape</p>
     </div>
   <% else %>
-  <div id="spiral-container"
-       data-controller="spiral"
-       data-steps="<%= steps.map { |s| { id: s.id, position: s.position, title: s.title, done: s.done, xp_reward: s.xp_reward } }.to_json %>">
-    <canvas id="spiral-canvas"></canvas>
-  </div>
-
+  <% current = objective.current_step %>
   <% done_count = steps.count(&:done) %>
   <% progress = steps.any? ? (done_count * 100.0 / steps.size).round : 0 %>
-  <div class="progress-bar-wrapper" id="progress-bar-wrapper">
-    <div class="progress-track">
-      <div class="progress-fill" style="width: <%= progress %>%"></div>
-    </div>
-    <span class="progress-label"><%= done_count %>/<%= steps.size %> étapes</span>
-  </div>
 
-  <% steps.each do |step| %>
-    <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-corner"><%= step.position %></div>
-          <div class="modal-header">
-            <div class="modal-title-wrapper flex-column">
-              <span class="modal-index">Étape <%= step.position %></span>
-              <span class="modal-title"><%= step.title %></span>
+  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>">
+    <div id="spiral-container"
+         data-spiral-target="container"
+         data-steps="<%= steps.map { |s| { id: s.id, position: s.position, title: s.title, done: s.done } }.to_json %>">
+      <canvas id="spiral-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
+
+    <div class="progress-bar-wrapper" id="progress-bar-wrapper">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" data-spiral-target="fill" style="width: <%= progress %>%"></div>
+      </div>
+      <span class="progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
+    </div>
+
+    <% steps.each do |step| %>
+      <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true" aria-labelledby="stepModalTitle-<%= step.id %>">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-corner" aria-hidden="true"><%= step.position %></div>
+            <div class="modal-header">
+              <div class="modal-title-wrapper flex-column">
+                <span class="modal-index">Étape <%= step.position %></span>
+                <span class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></span>
+              </div>
+              <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body">
-            <div class="fib-status">
-              <% if step.done %>
-                <span class="status-done">&#10003; Terminée</span>
-              <% else %>
-                <span class="status-pending">&#9675; En cours</span>
-              <% end %>
-              <% if step.duration_min %>
-                <div class="fib-ratio"><strong><%= step.duration_min %> min</strong></div>
+            <div class="modal-body">
+              <div class="fib-status">
+                <% if step.done %>
+                  <span class="status-done" data-spiral-target="status" data-step-id="<%= step.id %>">&#10003; Terminée</span>
+                <% elsif step == current %>
+                  <span class="status-pending" data-spiral-target="status" data-step-id="<%= step.id %>">&#9675; En cours</span>
+                <% else %>
+                  <span class="status-pending" data-spiral-target="status" data-step-id="<%= step.id %>">&#9675; À venir</span>
+                <% end %>
+                <% if step.duration_min %>
+                  <div class="fib-ratio"><strong><%= step.duration_min %> min</strong></div>
+                <% end %>
+              </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+              <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
+              <% unless step.done %>
+                <button type="button" class="btn-complete"
+                        data-spiral-target="completeButton"
+                        data-action="spiral#complete"
+                        data-step-id="<%= step.id %>"
+                        <%= "hidden" unless step == current %>>C'est fait</button>
               <% end %>
             </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
-            <% unless step.done %>
-              <button type="button" class="btn-complete" data-step-id="<%= step.id %>">
-                <i class="fa-solid fa-check"></i> Marquer comme terminée
-              </button>
-            <% end %>
           </div>
         </div>
       </div>
-    </div>
-  <% end %>
-
-  <script>
-    document.querySelectorAll('.btn-complete').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var stepId = this.dataset.stepId;
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Terminée';
-        btn.classList.add('btn-completed');
-
-        fetch('/steps/' + stepId + '/mark_step_as_done', {
-          method: 'PATCH',
-          headers: {
-            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json'
-          }
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          var fill = document.querySelector('.progress-fill');
-          var label = document.querySelector('.progress-label');
-          if (fill) fill.style.width = data.progress + '%';
-          if (label) label.textContent = data.done_count + '/' + data.total_count + ' étapes';
-
-          var modal = btn.closest('.modal');
-          if (modal) {
-            var status = modal.querySelector('.fib-status');
-            if (status) {
-              var span = status.querySelector('.status-pending');
-              if (span) { span.className = 'status-done'; span.innerHTML = '&#10003; Terminée'; }
-            }
-          }
-        });
-      });
-    });
-  </script>
+    <% end %>
+  </div>
   <% end %>
 </div>
