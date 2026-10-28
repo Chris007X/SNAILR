@@ -185,6 +185,61 @@
   a { color: inherit; }
 }
 
+// Barre de recherche de l'accueil (US22) : combobox en verre, résultats en liste, catégories en puces
+.search {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+
+  .search-label { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
+
+  .search-input {
+    @include glass($radius-l);
+    width: 100%;
+    min-height: $touch;
+    padding: 0 20px;
+    font-family: $font;
+    font-size: 1.0625rem;
+    color: $ink;
+    -webkit-appearance: none;
+    appearance: none;
+
+    &::placeholder { color: rgba(75, 71, 99, 0.6); }
+    &::-webkit-search-cancel-button { -webkit-appearance: none; }
+  }
+
+  .search-results {
+    @include glass($radius-card);
+    box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.92);
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  .search-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 1rem;
+    color: $ink;
+    cursor: pointer;
+
+    &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
+    &--categorie .search-option-label { font-weight: 600; }
+    .search-option-meta { font-size: 0.875rem; color: $ink-soft; flex-shrink: 0; }
+  }
+
+  .search-empty { text-align: left; }
+}
+
 // Jauge : 14 px, bord filet, remplissage ambre
 .gauge {
   display: flex;

@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   root to: "objectives#home"
   # Accueil (US26) : saisie, recherche et accès à Mes objectifs, depuis le mot SnailR sur chaque écran
   get "accueil", to: "objectives#new", as: :accueil
+  get "recherche", to: "recherches#index", as: :recherche
   get "compte", to: "accounts#show", as: :compte
   patch "compte", to: "accounts#update"
 

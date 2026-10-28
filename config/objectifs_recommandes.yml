@@ -1,0 +1,45 @@
+# Objectifs recommandés par l'app (US22, F41). Premier jet par Claude Code, à relire et réécrire
+# par Christophe avant mise en ligne (règle du lot 5). Six catégories, trois objectifs chacune.
+# Chaque objectif passe par le découpage normal : une phrase, 200 caractères au plus.
+categories:
+  - slug: apprendre
+    nom: Apprendre
+    objectifs:
+      - Apprendre le piano
+      - Parler espagnol en voyage
+      - Apprendre à coder un petit site
+
+  - slug: bouger
+    nom: Bouger
+    objectifs:
+      - Reprendre le sport en douceur
+      - Courir 5 kilomètres sans m'arrêter
+      - Marcher trente minutes chaque jour
+
+  - slug: creer
+    nom: Créer
+    objectifs:
+      - Écrire l'histoire de ma famille pour mes petits-enfants
+      - Tenir un carnet de dessin
+      - Composer une chanson simple
+
+  - slug: avenir
+    nom: Avenir
+    objectifs:
+      - Savoir ce que je veux faire après le bac
+      - Changer de métier
+      - Préparer un entretien d'embauche
+
+  - slug: chez-soi
+    nom: Chez soi
+    objectifs:
+      - Ranger une pièce que je repousse depuis des mois
+      - Cuisiner un vrai repas par semaine
+      - Faire pousser des herbes aromatiques sur mon balcon
+
+  - slug: lien
+    nom: Lien
+    objectifs:
+      - Reprendre contact avec un ami perdu de vue
+      - Donner un peu de temps à une association
+      - Transmettre une recette ou un savoir-faire à mes enfants

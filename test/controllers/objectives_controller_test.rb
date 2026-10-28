@@ -163,6 +163,32 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, objective.steps.count
   end
 
+  test "la recherche de l'accueil répond en JSON et un objectif recommandé garde sa catégorie (US22)" do
+    get accueil_path
+    assert_select "input#objective-search[role=combobox][aria-controls=search-results]"
+    assert_select "label[for=objective-search]", "Chercher un objectif"
+    assert_select ".search-categories .chip", 6
+    assert_select ".search-empty[hidden]", "Aucun objectif trouvé. Écrivez le vôtre."
+
+    get recherche_path(q: "sport"), headers: { "Accept" => "application/json" }
+    assert_response :success
+    body = response.parsed_body
+    assert_includes body["objectifs"].map { |o| o["texte"] }, "Reprendre le sport en douceur"
+
+    get recherche_path(q: "", categorie: "avenir"), headers: { "Accept" => "application/json" }
+    assert_equal 3, response.parsed_body["objectifs"].size
+
+    post objectives_path, params: { objective: { title: "Reprendre le sport en douceur", categorie: "bouger" }, source: "app" }
+    objective = Objective.last
+    assert_equal "bouger", objective.categorie
+    event = Event.find_by(name: "objectif_recommande_choisi")
+    assert_equal "bouger", event.properties["categorie"]
+    assert_equal "app", event.properties["source"]
+
+    post objectives_path, params: { objective: { title: "Un objectif à moi", categorie: "inventee" } }
+    assert_nil Objective.last.categorie, "une catégorie inconnue n'est pas gardée"
+  end
+
   test "un objectif valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }

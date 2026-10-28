@@ -24,7 +24,12 @@ class ObjectivesController < ApplicationController
 
     if @objective.save
       @objective.make_principal!
-      Event.track(current_user, "objectif_cree", objectif_id: @objective.id, longueur: @objective.title.length)
+      Event.track(current_user, "objectif_cree", objectif_id: @objective.id, longueur: @objective.title.length,
+                                                 categorie: @objective.categorie)
+      if @objective.categorie.present?
+        Event.track(current_user, "objectif_recommande_choisi", objectif_id: @objective.id,
+                                                                 categorie: @objective.categorie, source: params[:source].presence || "app")
+      end
       LlmResponseJob.perform_later(@objective.id)
       redirect_to objective_path(@objective)
     else
@@ -56,7 +61,10 @@ class ObjectivesController < ApplicationController
     @objective = current_user.objectives.find(params[:id])
   end
 
+  # La catégorie n'est gardée que si elle vient de la liste recommandée (US22)
   def objective_params
-    params.expect(objective: [:title])
+    permitted = params.expect(objective: [:title, :categorie])
+    permitted[:categorie] = nil unless ObjectifRecommande.categorie(permitted[:categorie].to_s)
+    permitted
   end
 end

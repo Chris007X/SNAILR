@@ -1,0 +1,132 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Barre de recherche de l'accueil (US22) : combobox accessible sur les catégories
+// et les objectifs recommandés. Choisir un objectif remplit la saisie et lance le découpage.
+export default class extends Controller {
+  static targets = ["root", "input", "results", "empty", "categorie"]
+  static values = { url: String }
+
+  connect() {
+    this.activeIndex = -1
+    this.selectedCategory = null
+    this.onClickOutside = (e) => { if (!this.rootTarget.contains(e.target)) this.close() }
+    document.addEventListener("click", this.onClickOutside)
+  }
+
+  disconnect() {
+    document.removeEventListener("click", this.onClickOutside)
+  }
+
+  async query() {
+    const q = this.inputTarget.value.trim()
+    if (q === "" && !this.selectedCategory) { this.close(); return }
+    await this.load(q)
+  }
+
+  async category(event) {
+    const slug = event.currentTarget.dataset.slug
+    this.selectedCategory = this.selectedCategory === slug ? null : slug
+    this.rootTarget.querySelectorAll(".search-categories .chip").forEach(chip => {
+      const on = chip.dataset.slug === this.selectedCategory
+      chip.classList.toggle("is-selected", on)
+      chip.setAttribute("aria-pressed", String(on))
+    })
+    if (!this.selectedCategory) { this.close(); return }
+    await this.load(this.inputTarget.value.trim())
+    this.inputTarget.focus()
+  }
+
+  async load(q) {
+    const params = new URLSearchParams({ q })
+    if (this.selectedCategory) params.set("categorie", this.selectedCategory)
+    const response = await fetch(`${this.urlValue}?${params}`, { headers: { "Accept": "application/json" } })
+    if (!response.ok) return
+    const data = await response.json()
+    this.render(data)
+  }
+
+  render({ categories, objectifs }) {
+    const items = [
+      ...categories.map(c => ({ kind: "categorie", label: c.nom, slug: c.slug })),
+      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom }))
+    ]
+    this.items = items
+    this.activeIndex = -1
+
+    this.resultsTarget.innerHTML = ""
+    items.forEach((item, i) => {
+      const li = document.createElement("li")
+      li.id = `search-option-${i}`
+      li.setAttribute("role", "option")
+      li.setAttribute("aria-selected", "false")
+      li.className = `search-option search-option--${item.kind}`
+      li.innerHTML = item.kind === "categorie"
+        ? `<span class="search-option-label">${this.escape(item.label)}</span><span class="search-option-meta">Catégorie</span>`
+        : `<span class="search-option-label">${this.escape(item.label)}</span><span class="search-option-meta">${this.escape(item.meta)}</span>`
+      li.addEventListener("mousedown", (e) => { e.preventDefault(); this.choose(i) })
+      this.resultsTarget.appendChild(li)
+    })
+
+    const any = items.length > 0
+    this.resultsTarget.hidden = !any
+    this.emptyTarget.hidden = any
+    this.inputTarget.setAttribute("aria-expanded", String(any))
+    this.inputTarget.removeAttribute("aria-activedescendant")
+  }
+
+  keydown(event) {
+    if (this.resultsTarget.hidden && event.key !== "ArrowDown") return
+    switch (event.key) {
+      case "ArrowDown": event.preventDefault(); this.move(1); break
+      case "ArrowUp": event.preventDefault(); this.move(-1); break
+      case "Enter": if (this.activeIndex >= 0) { event.preventDefault(); this.choose(this.activeIndex) } break
+      case "Escape": event.preventDefault(); this.close(); break
+    }
+  }
+
+  move(delta) {
+    if (!this.items || this.items.length === 0) { this.query(); return }
+    this.activeIndex = (this.activeIndex + delta + this.items.length) % this.items.length
+    this.resultsTarget.querySelectorAll("[role=option]").forEach((li, i) => {
+      const on = i === this.activeIndex
+      li.classList.toggle("is-active", on)
+      li.setAttribute("aria-selected", String(on))
+      if (on) { this.inputTarget.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }) }
+    })
+  }
+
+  choose(index) {
+    const item = this.items[index]
+    if (!item) return
+    if (item.kind === "categorie") {
+      this.selectedCategory = item.slug
+      this.rootTarget.querySelectorAll(".search-categories .chip").forEach(chip => {
+        const on = chip.dataset.slug === item.slug
+        chip.classList.toggle("is-selected", on)
+        chip.setAttribute("aria-pressed", String(on))
+      })
+      this.inputTarget.value = ""
+      this.load("")
+      return
+    }
+    // Un objectif recommandé : la saisie se remplit et le découpage normal part, un seul appel
+    const textarea = this.element.querySelector("textarea")
+    textarea.value = item.label
+    textarea.dispatchEvent(new Event("input", { bubbles: true }))
+    this.categorieTarget.value = item.categorie
+    this.close()
+    this.element.requestSubmit()
+  }
+
+  close() {
+    this.resultsTarget.hidden = true
+    this.emptyTarget.hidden = true
+    this.inputTarget.setAttribute("aria-expanded", "false")
+    this.inputTarget.removeAttribute("aria-activedescendant")
+    this.activeIndex = -1
+  }
+
+  escape(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+  }
+}

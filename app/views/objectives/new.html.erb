@@ -21,7 +21,28 @@
   <h1 class="screen-title">Un objectif trop gros ? On commence petit.</h1>
 
   <%= form_with model: @objective, url: objectives_path,
-                data: { controller: "objective-form", action: "submit->objective-form#validate" } do |f| %>
+                data: { controller: "objective-form search", search_url_value: recherche_path,
+                        action: "submit->objective-form#validate" } do |f| %>
+    <%# Recherche et catégories (US22) : choisir un objectif remplit la saisie et lance le découpage normal %>
+    <div class="search" data-search-target="root">
+      <label for="objective-search" class="field-label search-label">Chercher un objectif</label>
+      <div class="search-box">
+        <input id="objective-search" type="search" class="search-input"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
+               autocomplete="off" placeholder="Piano, sport, orientation…"
+               data-search-target="input"
+               data-action="input->search#query focus->search#query keydown->search#keydown">
+      </div>
+      <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
+      <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre.</p>
+      <div class="chips search-categories" aria-label="Catégories">
+        <% ObjectifRecommande.categories.each do |c| %>
+          <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
+        <% end %>
+      </div>
+    </div>
+    <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
+
     <div class="field-card">
       <%= f.label :title, "Mon objectif, en une phrase", class: "field-label" %>
       <%= f.text_area :title,
