@@ -99,6 +99,27 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to objective_path(newer)
   end
 
+  test "« Mes objectifs » montre l'avancée en texte et en jauge, et la date de la dernière étape (US14)" do
+    get root_path
+    user = User.last
+    started = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    (1..5).each { |n| started.steps.create!(position: n, title: "Jouer la gamme numéro #{n}") }
+    started.steps.sorted.first(2).each { |s| s.update!(done: true, done_at: Time.zone.parse("2026-10-27 18:00")) }
+    untouched = user.objectives.create!(title: "Courir", status: :in_progress)
+    untouched.steps.create!(position: 1, title: "Marcher dix minutes")
+
+    get objectives_path
+
+    assert_select ".objective-card", 2
+    assert_select ".objective-progress", "2 sur 5 étapes faites"
+    assert_select ".objective-fill[style=?]", "width: 40%"
+    assert_select ".objective-status", /Dernière étape faite le mardi 27 octobre/
+    assert_select ".objective-progress", "0 sur 1 étapes faites"
+    assert_select ".objective-status", /Aucune étape faite/
+    assert_select ".objective-track[aria-hidden=true]", 2
+    assert_no_match(/\d+ %/, response.body)
+  end
+
   test "au plus cinq objectifs ouverts (US13)" do
     get root_path
     user = User.last

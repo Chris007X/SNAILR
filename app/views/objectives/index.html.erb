@@ -21,10 +21,22 @@
     <% else %>
       <ul class="objective-list">
         <% @objectives.each do |objective| %>
+          <% steps = objective.steps %>
+          <% done_count = steps.count(&:done) %>
+          <% last_done = steps.filter_map(&:done_at).max %>
           <li class="objective-card<%= " is-principal" if objective.principal? %>">
             <%= link_to objective_path(objective), class: "objective-link" do %>
               <span class="objective-title"><%= objective.title %></span>
-              <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
+              <% if steps.any? %>
+                <%# Avancée en texte et en jauge (US14) : étapes faites sur étapes totales, jamais un pourcentage %>
+                <span class="objective-progress"><%= done_count %> sur <%= steps.size %> étapes faites</span>
+                <span class="objective-track" aria-hidden="true"><span class="objective-fill" style="width: <%= (done_count * 100.0 / steps.size).round %>%"></span></span>
+                <span class="objective-status">
+                  <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %><%= " · principal" if objective.principal? %>
+                </span>
+              <% else %>
+                <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
+              <% end %>
             <% end %>
             <% if !objective.principal? && objective.open? %>
               <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
