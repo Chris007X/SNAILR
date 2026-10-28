@@ -39,6 +39,26 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#objective-title-error", text: "200 caractères au plus"
   end
 
+  test "la spirale affiche cinq carrés, l'étape en cours en grand, et une liste pour les lecteurs d'écran" do
+    get new_objective_path
+    objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    (1..5).each do |n|
+      objective.steps.create!(position: n, title: "Jouer la gamme numéro #{n}", duration_min: 10 * n, kind: "action", done: n == 1)
+    end
+
+    get objective_path(objective)
+
+    assert_response :success
+    assert_select "h1", "Apprendre le piano"
+    assert_select ".spiral-position", "Étape 2 sur 5"
+    assert_select "button.spiral-square", 5
+    assert_select "button.spiral-square--5.is-current[aria-label=?]", "Étape 2, Jouer la gamme numéro 2, 20 min, en cours"
+    assert_select "button.spiral-square--1.is-done", 1
+    assert_select "svg.spiral-curve title", "Spirale de Fibonacci"
+    assert_select "ol.visually-hidden li", 5
+    assert_select ".spiral-progress", "1 sur 5 étapes faites"
+  end
+
   test "un objectif valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }

@@ -14,89 +14,52 @@
       <p class="loading-text">Je cherche votre première étape</p>
     </div>
   <% else %>
-  <div id="spiral-container"
-       data-controller="spiral"
-       data-steps="<%= steps.map { |s| { id: s.id, position: s.position, title: s.title, done: s.done, xp_reward: s.xp_reward } }.to_json %>">
-    <canvas id="spiral-canvas"></canvas>
-  </div>
+    <% layout = SpiralLayout.new(steps) %>
+    <% current = layout.current %>
+    <% done_count = steps.count(&:done) %>
 
-  <% done_count = steps.count(&:done) %>
-  <% progress = steps.any? ? (done_count * 100.0 / steps.size).round : 0 %>
-  <div class="progress-bar-wrapper" id="progress-bar-wrapper">
-    <div class="progress-track">
-      <div class="progress-fill" style="width: <%= progress %>%"></div>
-    </div>
-    <span class="progress-label"><%= done_count %>/<%= steps.size %> étapes</span>
-  </div>
+    <section class="spiral" aria-labelledby="spiral-heading" data-controller="spiral">
+      <h2 id="spiral-heading" class="visually-hidden">Votre chemin en <%= steps.size %> étapes</h2>
+      <p class="spiral-position">
+        <%= current ? "Étape #{current.position} sur #{steps.size}" : "Objectif terminé" %>
+      </p>
 
-  <% steps.each do |step| %>
-    <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-corner"><%= step.position %></div>
-          <div class="modal-header">
-            <div class="modal-title-wrapper flex-column">
-              <span class="modal-index">Étape <%= step.position %></span>
-              <span class="modal-title"><%= step.title %></span>
-            </div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body">
-            <div class="fib-status">
-              <% if step.done %>
-                <span class="status-done">&#10003; Terminée</span>
-              <% else %>
-                <span class="status-pending">&#9675; En cours</span>
-              <% end %>
-              <% if step.duration_min %>
-                <div class="fib-ratio"><strong><%= step.duration_min %> min</strong></div>
-              <% end %>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
-            <% unless step.done %>
-              <button type="button" class="btn-complete" data-step-id="<%= step.id %>">
-                <i class="fa-solid fa-check"></i> Marquer comme terminée
-              </button>
-            <% end %>
-          </div>
-        </div>
+      <div class="spiral-grid">
+        <svg class="spiral-curve" viewBox="0 0 5 8" role="img" aria-labelledby="spiral-curve-title spiral-curve-desc">
+          <title id="spiral-curve-title">Spirale de Fibonacci</title>
+          <desc id="spiral-curve-desc">Cinq carrés emboîtés. Le plus grand porte l'étape en cours, les suivants les étapes à venir, puis celles déjà faites.</desc>
+          <path d="<%= SpiralLayout::CURVE %>" />
+        </svg>
+
+        <% layout.placements.each do |step, slot| %>
+          <% state = layout.state_of(step) %>
+          <% duration = step.duration_min ? "#{step.duration_min} min" : "" %>
+          <button type="button"
+                  class="spiral-square spiral-square--<%= slot.size %><%= " is-current" if step == current %><%= " is-done" if step.done %>"
+                  style="grid-area: <%= slot.area %>"
+                  aria-label="Étape <%= step.position %>, <%= step.title %><%= ", #{duration}" if duration.present? %>, <%= state %>"
+                  data-spiral-target="square"
+                  data-action="spiral#select"
+                  data-position="<%= step.position %>"
+                  data-title="<%= step.title %>"
+                  data-duration="<%= duration %>"
+                  data-state="<%= state %>">
+            <span class="spiral-square-number" aria-hidden="true"><%= step.position %></span>
+            <span class="spiral-square-title" aria-hidden="true"><%= step.title %></span>
+            <span class="spiral-square-duration" aria-hidden="true"><%= duration %></span>
+          </button>
+        <% end %>
       </div>
-    </div>
-  <% end %>
 
-  <script>
-    document.querySelectorAll('.btn-complete').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var stepId = this.dataset.stepId;
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Terminée';
-        btn.classList.add('btn-completed');
+      <p class="spiral-caption" data-spiral-target="caption" aria-live="polite"></p>
 
-        fetch('/steps/' + stepId + '/mark_step_as_done', {
-          method: 'PATCH',
-          headers: {
-            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json'
-          }
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          var fill = document.querySelector('.progress-fill');
-          var label = document.querySelector('.progress-label');
-          if (fill) fill.style.width = data.progress + '%';
-          if (label) label.textContent = data.done_count + '/' + data.total_count + ' étapes';
+      <p class="spiral-progress"><%= done_count %> sur <%= steps.size %> étapes faites</p>
 
-          var modal = btn.closest('.modal');
-          if (modal) {
-            var status = modal.querySelector('.fib-status');
-            if (status) {
-              var span = status.querySelector('.status-pending');
-              if (span) { span.className = 'status-done'; span.innerHTML = '&#10003; Terminée'; }
-            }
-          }
-        });
-      });
-    });
-  </script>
+      <ol class="visually-hidden">
+        <% steps.each do |step| %>
+          <li>Étape <%= step.position %> : <%= step.title %><%= ", #{step.duration_min} minutes" if step.duration_min %>, <%= layout.state_of(step) %></li>
+        <% end %>
+      </ol>
+    </section>
   <% end %>
 </div>
