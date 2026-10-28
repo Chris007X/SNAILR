@@ -25,13 +25,30 @@
       <canvas id="spiral-canvas" aria-hidden="true"></canvas>
     </div>
 
-    <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
+    <div class="spiral-footer">
+      <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
 
-    <div class="progress-bar-wrapper" id="progress-bar-wrapper">
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill" data-spiral-target="fill" style="width: <%= progress %>%"></div>
+      <div class="progress-bar-wrapper" id="progress-bar-wrapper">
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" data-spiral-target="fill" style="width: <%= progress %>%"></div>
+        </div>
+        <span class="progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
       </div>
-      <span class="progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
+
+      <%# Rendu aussi hors requête (diffusion Turbo du job) : la variante vient du propriétaire de l'objectif %>
+      <% if objective.user.variant_b? %>
+        <% score = Scoring.summary(objective.user, done_count) %>
+        <div class="score" data-spiral-target="score" data-tier="<%= score[:palier] %>">
+          <button type="button" class="score-tier"
+                  data-spiral-target="scoreTier"
+                  data-action="spiral#toggleScore"
+                  aria-expanded="false" aria-controls="score-points"><%= score[:palier_label] %></button>
+          <p id="score-points" class="score-points" data-spiral-target="scorePoints" hidden><%= score[:points_label] %></p>
+          <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>>
+            <%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %>
+          </p>
+        </div>
+      <% end %>
     </div>
 
     <% steps.each do |step| %>

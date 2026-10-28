@@ -56,6 +56,44 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "en version A, aucun point et aucun score à l'écran" do
+    complete(@steps[0])
+
+    assert_nil response.parsed_body["score"]
+    assert_equal 0, User.last.total_xp
+    assert_nil Event.find_by(name: "points_gagnes")
+
+    get objective_path(@objective)
+    assert_select ".score", 0
+  end
+
+  test "en version B, « C'est fait » rapporte des points, un palier et un badge" do
+    User.last.update!(variante: "B")
+    @objective.make_principal!
+
+    complete(@steps[0])
+
+    score = response.parsed_body["score"]
+    assert_equal 20, score["gagnes"]
+    assert_equal "Palier 1 : premier pas", score["palier_label"]
+    assert_equal ["Première étape faite"], score["badges"]
+    assert_equal 20, User.last.total_xp
+
+    get objective_path(@objective)
+    assert_select ".score[data-tier=1] .score-tier", "Palier 1 : premier pas"
+    assert_select "#score-points[hidden]", "20 points"
+    assert_select ".score-badges", /Badge : première étape faite/
+  end
+
+  test "une personne mineure ne gagne jamais de points, même réglée en B" do
+    User.last.update!(variante: "B", mineur: true)
+
+    complete(@steps[0])
+
+    assert_nil response.parsed_body["score"]
+    assert_equal 0, User.last.total_xp
+  end
+
   test "la spirale n'offre « C'est fait » que sur l'étape en cours" do
     @steps[0].complete!
 

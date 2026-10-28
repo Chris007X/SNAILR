@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Spirale : dessine la courbe et les points, puis gère « C'est fait » (US04) :
 // jauge en 600 ms, mise en avant de l'étape suivante en 800 ms, message de clôture.
 export default class extends Controller {
-  static targets = ["container", "fill", "label", "closing", "completeButton", "status"]
+  static targets = ["container", "fill", "label", "closing", "completeButton", "status",
+                    "score", "scoreTier", "scorePoints", "badges"]
   static values = { currentId: Number }
 
   connect() {
@@ -133,8 +134,30 @@ export default class extends Controller {
     this.setCurrent(data.next_step_id)
     await this.wait(reduced ? 0 : 800)
 
-    // 3. Clôture
+    // 3. Clôture, et le score en version B (US16)
     this.closingTarget.hidden = false
+    if (data.score) this.updateScore(data.score)
+  }
+
+  // Le score ne descend jamais : on ne fait que remplacer par un palier égal ou supérieur.
+  updateScore(score) {
+    if (!this.hasScoreTarget) return
+
+    this.scoreTarget.dataset.tier = score.palier
+    this.scoreTierTarget.textContent = score.palier_label
+    this.scorePointsTarget.textContent = score.points_label
+
+    if (score.badges.length > 0) {
+      this.badgesTarget.textContent = score.badges.map(b => `Badge : ${b.toLowerCase()}`).join(" · ")
+      this.badgesTarget.hidden = false
+    }
+  }
+
+  // Le nombre de points s'affiche au toucher du palier.
+  toggleScore() {
+    const shown = this.scorePointsTarget.hidden
+    this.scorePointsTarget.hidden = !shown
+    this.scoreTierTarget.setAttribute("aria-expanded", String(shown))
   }
 
   closeModal(button) {
