@@ -78,6 +78,18 @@ a { color: $ink; }
 .screen-sub { font-size: 0.9375rem; color: $ink-soft; }
 .screen-brand { font-size: 0.9375rem; font-weight: 600; color: $ink; }
 
+// Le mot SnailR, lien vers l'accueil, à la même place sur chaque écran (US26)
+.brand-link {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: $ink;
+  text-decoration: none;
+  margin-bottom: 2px;
+
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
 .screen-title {
   font-size: 2.125rem;
   font-weight: 700;

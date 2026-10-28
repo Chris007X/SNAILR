@@ -61,7 +61,7 @@ class Objective < ApplicationRecord
   def open_limit
     return unless open? && user && user.objectives.open.count >= MAX_OPEN
 
-    errors.add(:base, "Vous avez déjà #{MAX_OPEN} objectifs en cours. Terminez-en un avant d'en ouvrir un autre")
+    errors.add(:base, "Vous avez #{MAX_OPEN} objectifs ouverts. Terminez-en un ou changez d'objectif principal")
   end
 
   public

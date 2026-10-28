@@ -3,8 +3,8 @@
 <div class="screen objectives-page">
   <header class="screen-header">
     <div>
+      <%= render "shared/brand" %>
       <p class="screen-kicker">Mes objectifs</p>
-      <p class="screen-sub">SnailR</p>
     </div>
     <%= render "shared/menu" %>
   </header>
@@ -43,9 +43,9 @@
   <% end %>
 
   <% if @open_count >= Objective::MAX_OPEN %>
-    <p class="note">Vous avez <%= Objective::MAX_OPEN %> objectifs en cours, c'est le maximum. Terminez-en un avant d'en ouvrir un autre.</p>
+    <p class="note">Vous avez <%= Objective::MAX_OPEN %> objectifs ouverts. Terminez-en un ou changez d'objectif principal.</p>
   <% else %>
-    <%= link_to "Nouvel objectif", new_objective_path, class: "btn-primary" %>
+    <%= link_to "Nouvel objectif", accueil_path, class: "btn-primary" %>
   <% end %>
 
   <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>

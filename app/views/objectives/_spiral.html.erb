@@ -9,6 +9,7 @@
 
   <header class="screen-header">
     <div>
+      <%= render "shared/brand" %>
       <p class="screen-kicker">
         <% if failed || steps.empty? %><%= parent ? "Étape #{parent.position}" : "Votre objectif" %><% elsif current %><%= level %> <%= current.position %> sur <%= steps.size %><% else %><%= parent ? "Étape #{parent.position} terminée" : "Objectif terminé" %><% end %>
       </p>
@@ -28,7 +29,7 @@
         <%= link_to "Retour à la spirale", objective_path(objective), class: "btn-primary" %>
       <% else %>
         <p class="spiral-failed-text">Je n'ai pas réussi à découper cet objectif. Essayez de le formuler autrement.</p>
-        <%= link_to "Reformuler mon objectif", new_objective_path, class: "btn-primary" %>
+        <%= link_to "Reformuler mon objectif", accueil_path, class: "btn-primary" %>
       <% end %>
     </div>
   <% elsif steps.empty? %>

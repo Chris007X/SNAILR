@@ -128,12 +128,39 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     post objectives_path, params: { objective: { title: "Un de trop" } }
     assert_response :unprocessable_entity
-    assert_select ".field-error", /déjà 5 objectifs en cours/
+    assert_select ".field-error", /5 objectifs ouverts. Terminez-en un ou changez d'objectif principal/
     assert_equal 6, user.objectives.count
 
     get objectives_path
     assert_select "a.btn-primary", 0
-    assert_select ".note", /c'est le maximum/
+    assert_select ".note", /changez d'objectif principal/
+  end
+
+  test "le mot SnailR mène à l'accueil depuis tout écran, et l'accueil réunit saisie et Mes objectifs (US26)" do
+    get root_path
+    objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    objective.make_principal!
+    objective.steps.create!(position: 1, title: "Jouer la gamme de do")
+
+    [objective_path(objective), objectives_path, compte_path, relance_path].each do |path|
+      get path
+      assert_select "a.brand-link[href=?]", accueil_path, { count: 1 }, "lien SnailR absent sur #{path}"
+    end
+
+    get accueil_path
+    assert_response :success
+    assert_select ".screen-title", "Un objectif trop gros ? On commence petit."
+    assert_select "a.btn-secondary[href=?]", objectives_path, text: "Mes objectifs"
+    assert_select ".menu-item[href=?]", accueil_path, text: "Nouvel objectif"
+
+    # La racine garde la règle Q1 : au retour, la spirale du principal
+    get root_path
+    assert_redirected_to objective_path(objective)
+
+    # Créer un autre objectif ne touche pas au premier
+    post objectives_path, params: { objective: { title: "Courir" } }
+    assert_equal "in_progress", objective.reload.status
+    assert_equal 1, objective.steps.count
   end
 
   test "un objectif valide est créé puis découpé en tâche de fond" do

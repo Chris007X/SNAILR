@@ -3,9 +3,10 @@
 <% base_error = @objective.errors[:base].first %>
 
 <div class="screen">
+  <% has_objectives = current_user.objectives.exists? %>
   <header class="screen-header">
-    <p class="screen-brand">SnailR</p>
-    <% if current_user.objectives.exists? %>
+    <%= render "shared/brand" %>
+    <% if has_objectives %>
       <%= render "shared/menu" %>
     <% end %>
   </header>
@@ -49,4 +50,8 @@
   <% end %>
 
   <p class="note">Pas de compte, pas d'inscription. Vous pourrez laisser votre e-mail plus tard.</p>
+
+  <% if has_objectives %>
+    <%= link_to "Mes objectifs", objectives_path, class: "btn-secondary" %>
+  <% end %>
 </div>
