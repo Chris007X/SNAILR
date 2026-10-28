@@ -65,14 +65,46 @@ class RelanceSchedulerTest < ActiveSupport::TestCase
     assert_equal 1, RelanceScheduler.run(@now + 1.day + 9.hours + 20.minutes)
   end
 
-  test "après dix jours sans session, l'e-mail passe en mode reprise" do
+  class FakeShrinker
+    class << self
+      attr_accessor :result, :max_minutes
+    end
+
+    def initialize(_step, max_minutes: 15)
+      self.class.max_minutes = max_minutes
+    end
+
+    def call = self.class.result
+  end
+
+  test "après dix jours sans session, une étape de cinq minutes s'insère et l'e-mail passe en mode reprise (US19)" do
     Event.where(user: @user, name: "session_ouverte").update_all(created_at: @now - 12.days)
+    FakeShrinker.result = StepShrinker::Result.new(step: { title: "Lire une minute sur la clé de sol", duration_min: 5, kind: "action" }, attempts: 1, raw: "{}")
+    RelanceScheduler.shrinker_class = FakeShrinker
 
     RelanceScheduler.run(@now)
 
+    assert_equal 5, FakeShrinker.max_minutes
+    assert_equal ["Lire une minute sur la clé de sol", "Lire la clé de sol"], @objective.top_steps.sorted.pluck(:title)
     mail = ActionMailer::Base.deliveries.last
     assert_equal "Une étape de cinq minutes vous attend", mail.subject
     assert_match "rentrer dans le bain", mail.body.to_s
+    assert_match "« Lire une minute sur la clé de sol »", mail.body.to_s
+    assert_no_match(/absen|retard|abandon/i, mail.body.to_s)
     assert_equal true, Event.find_by(name: "reparation_proposee").properties["mode_reprise"]
+  ensure
+    RelanceScheduler.shrinker_class = StepShrinker
+  end
+
+  test "en mode reprise, si l'IA ne trouve pas, l'étape en cours est relancée telle quelle" do
+    Event.where(user: @user, name: "session_ouverte").update_all(created_at: @now - 12.days)
+    FakeShrinker.result = StepShrinker::Result.new(step: nil, attempts: 2, raw: "?", error: "réponse illisible")
+    RelanceScheduler.shrinker_class = FakeShrinker
+
+    assert_equal 1, RelanceScheduler.run(@now)
+    assert_equal 1, @objective.top_steps.count
+    assert_match "« Lire la clé de sol »", ActionMailer::Base.deliveries.last.body.to_s
+  ensure
+    RelanceScheduler.shrinker_class = StepShrinker
   end
 end

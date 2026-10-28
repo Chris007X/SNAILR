@@ -18,9 +18,11 @@ class StepShrinker
     def success? = error.nil?
   end
 
-  def initialize(step, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS)
+  # max_minutes : 15 pour « Trop gros », 5 pour le mode reprise (US19)
+  def initialize(step, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS, max_minutes: MAX_MINUTES)
     @step = step
-    @chat = chat.with_instructions(SYSTEM_PROMPT)
+    @max_minutes = max_minutes
+    @chat = chat.with_instructions(SYSTEM_PROMPT.gsub("15 minutes", "#{max_minutes} minutes"))
     @max_attempts = max_attempts
   end
 
@@ -71,7 +73,7 @@ class StepShrinker
     return "intitulé hors longueur : #{step[:title]}" unless ObjectiveSplitter::TITLE_LENGTH.cover?(step[:title].length)
     return "pas de verbe à l'infinitif : #{step[:title]}" unless step[:title].match?(ObjectiveSplitter::INFINITIVE)
     return "durée invalide : #{step[:duration_min].inspect}" unless step[:duration_min].is_a?(Integer) && step[:duration_min].positive?
-    return "étape encore trop longue : #{step[:duration_min]} min" if step[:duration_min] > MAX_MINUTES
+    return "étape encore trop longue : #{step[:duration_min]} min" if step[:duration_min] > @max_minutes
     return "type #{step[:kind]}" unless KINDS.include?(step[:kind])
 
     nil

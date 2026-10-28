@@ -47,6 +47,15 @@ class RelancesTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_redirected_to objective_path(objective), "la racine rouvre la spirale de ce visiteur"
 
+    # « Trop gros » depuis l'e-mail coupe l'étape en cours tout de suite (US19)
+    StepsControllerTest::FakeShrinker.result = StepShrinker::Result.new(step: { title: "Ouvrir le livre à la page de la clé de sol", duration_min: 5, kind: "action" }, attempts: 1, raw: "{}")
+    StepsController.shrinker_class = StepsControllerTest::FakeShrinker
+    get relance_link_path(token: token, action_name: "trop_gros")
+    assert_redirected_to root_path
+    assert_equal "Ouvrir le livre à la page de la clé de sol", objective.reload.current_step.title
+    assert_equal 3, objective.top_steps.count
+    StepsController.shrinker_class = StepShrinker
+
     get relance_link_path(token: token, action_name: "stop")
     assert_response :success
     assert_select ".card-title", "Vous ne recevrez plus de relance."

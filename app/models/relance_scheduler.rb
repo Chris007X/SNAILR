@@ -14,10 +14,30 @@ module RelanceScheduler
       next unless step && due?(user, step, now) && !already_sent_without_action?(user, step)
 
       reprise = reprise?(user, now)
+      step = reprise_step(step) if reprise
       deliver(user, step, now, reprise: reprise)
       sent += 1
     end
     sent
+  end
+
+  # Remplaçable dans les tests
+  mattr_accessor :shrinker_class, default: StepShrinker
+
+  # Mode reprise (US19) : une étape de cinq minutes s'insère avant l'étape en cours,
+  # sans mention de l'absence. Si l'IA ne trouve pas, on relance l'étape telle quelle.
+  def self.reprise_step(step)
+    return step if step.duration_min.to_i.between?(1, 5)
+
+    result = shrinker_class.new(step, max_minutes: 5).call
+    return step unless result.success?
+
+    new_step = step.objective.insert_step_before!(step, result.step)
+    Event.track_step_shown(new_step)
+    new_step
+  rescue StandardError => e
+    Rails.logger.error("Mode reprise impossible pour l'étape #{step.id} : #{e.class} #{e.message}")
+    step
   end
 
   def self.step_for(user)

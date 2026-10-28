@@ -19,7 +19,7 @@ class RelanceLinksController < ApplicationController
       end
       redirect_to root_path, notice: step ? "Étape #{step.position} faite. Rien d'autre à faire aujourd'hui." : nil
     when "trop_gros"
-      redirect_to root_path, notice: "Touchez « Trop gros » pour la couper en deux"
+      redirect_to root_path, notice: shrink_current_step
     when "stop"
       @user.update!(relance_active: false)
       render :stopped
@@ -29,6 +29,21 @@ class RelanceLinksController < ApplicationController
   end
 
   private
+
+  # « Trop gros » depuis l'e-mail (US19) : la coupe se fait tout de suite, comme depuis l'écran
+  def shrink_current_step
+    step = @user.principal_objective&.current_step
+    return nil unless step
+    return "Ce chemin a déjà #{Objective::MAX_STEPS} étapes" if step.siblings.count >= Objective::MAX_STEPS
+
+    Event.track(@user, "trop_gros", objectif_id: step.objective_id, numero: step.position, depuis: "relance")
+    result = StepsController.shrinker_class.new(step).call
+    return "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle." unless result.success?
+
+    new_step = step.objective.insert_step_before!(step, result.step)
+    Event.track_step_shown(new_step)
+    "Étape coupée : « #{new_step.title} », #{new_step.duration_min} min"
+  end
 
   def set_user_from_token
     @user = User.find_by(relance_token: params[:token])
