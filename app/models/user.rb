@@ -17,9 +17,19 @@ class User < ApplicationRecord
                        length: { in: Devise.password_length }, if: :password_required?
   validates :display_name, presence: true, unless: :anonymous?
   validates :total_xp, numericality: { greater_than_or_equal_to: 0 }
+  validates :variante, inclusion: { in: VARIANTS = %w[A B].freeze }
 
   def anonymous?
     anonymous_token.present?
+  end
+
+  # La version réellement servie : jamais B pour une personne mineure (US12).
+  def variant
+    mineur? ? "A" : variante
+  end
+
+  def variant_b?
+    variant == "B"
   end
 
   protected

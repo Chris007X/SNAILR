@@ -1,7 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users
   root to: "objectives#home"
-  get "settings", to: "pages#settings", as: :settings
+  get "compte", to: "accounts#show", as: :compte
+  patch "compte", to: "accounts#update"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

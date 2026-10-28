@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
 
   # Pas de compte obligatoire : chaque visiteur reçoit un identifiant anonyme à sa première visite.
   before_action :ensure_visitor, unless: :devise_controller?
+  before_action :apply_variant_param, unless: :devise_controller?
   before_action :track_session, unless: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
 
@@ -15,9 +16,9 @@ class ApplicationController < ActionController::Base
   ANONYMOUS_COOKIE = :snailr_uid
   SESSION_GAP = 30.minutes
 
-  # Variante A ou B du test (US12). Vendredi : A pour tout le monde tant que US12 n'est pas livrée.
+  # Variante A ou B du test (US12), lue une fois par requête.
   def current_variant
-    "A"
+    current_user.variant
   end
 
   def tracking_session
@@ -38,6 +39,14 @@ class ApplicationController < ActionController::Base
 
   def ensure_visitor
     current_user
+  end
+
+  # Bascule manuelle de vendredi : ?version=B ou ?version=A dans l'adresse (US12).
+  def apply_variant_param
+    wanted = params[:version].to_s.upcase
+    return unless User::VARIANTS.include?(wanted) && wanted != current_user.variante
+
+    current_user.update(variante: wanted)
   end
 
   # Une session s'ouvre à la première requête, ou après 30 minutes sans activité (US06).

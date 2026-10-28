@@ -7,7 +7,7 @@
 
 <%= turbo_stream_from @objective %>
 
-<div class="objectives-show"
+<div class="objectives-show" data-variant="<%= current_variant %>"
      data-objective-title="<%= @objective.title %>"
      data-objective-steps="<%= @steps.map { |s| { position: s.position, title: s.title, xp_reward: s.xp_reward, goal: s.goal, obstacle: s.obstacle, quick_fix: s.quick_fix, done: s.done } }.to_json %>">
   <div class="show-header">
