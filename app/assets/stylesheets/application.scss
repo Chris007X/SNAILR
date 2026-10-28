@@ -12,3 +12,17 @@
 @import "pages/index";
 @import "pages/objectives_index";
 @import "pages/settings";
+
+// Accessibilité commune (A01, A08)
+:focus-visible {
+  outline: 3px solid #1C1C1A;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

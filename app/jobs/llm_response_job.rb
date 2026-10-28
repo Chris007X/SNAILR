@@ -1,15 +1,6 @@
 class LlmResponseJob < ApplicationJob
   queue_as :default
 
-  TITLE_PROMPT = <<~PROMPT
-    Generate a short, clear title in French (max 6 words) that captures the user's goal.
-    Reply with ONLY the title, nothing else. No quotes, no punctuation at the end.
-    Examples:
-    - User: "Je veux apprendre à coder" → Apprendre à coder
-    - User: "I want to run a marathon" → Courir un marathon
-    - User: "Perdre 10kg avant l'été" → Perdre 10kg avant l'été
-  PROMPT
-
   SYSTEM_PROMPT = <<~PROMPT
     You are an elite Performance Coach. Transform the user's objective into exactly 5 concrete steps.
 
@@ -34,31 +25,14 @@ class LlmResponseJob < ApplicationJob
     - Output ONLY the JSON array, no other text
   PROMPT
 
-  def perform(chat_id, user_message_id)
-    chat = Chat.find(chat_id)
-    objective = chat.objective
-    user_message = Message.find(user_message_id)
+  # Un seul appel à l'IA par objectif : la phrase saisie sert de titre (Q5).
+  def perform(objective_id)
+    objective = Objective.find(objective_id)
+    return if objective.steps.exists?
 
-    if objective.title.blank?
-      title_response = RubyLLM.chat(model: "gemini-3.5-flash").with_instructions(TITLE_PROMPT).ask(user_message.content)
-      objective.update!(title: title_response.content.strip.delete('"'))
-      Turbo::StreamsChannel.broadcast_replace_to(
-        objective,
-        target: "objective-title",
-        html: "<h1 id=\"objective-title\">#{ERB::Util.html_escape(objective.title)}</h1>"
-      )
-    end
-
-    ruby_llm_chat = RubyLLM.chat(model: "gemini-3.5-flash").with_instructions(SYSTEM_PROMPT)
-
-    chat.messages.order(:created_at).where.not(id: user_message.id).each do |msg|
-      ruby_llm_chat.ask(msg.content) if msg.role == "user"
-    end
-
-    response = ruby_llm_chat.ask(user_message.content)
+    response = RubyLLM.chat.with_instructions(SYSTEM_PROMPT).ask(objective.title)
     steps_json = JSON.parse(response.content.strip)
 
-    objective.steps.destroy_all
     steps_json.each do |step_data|
       objective.steps.create!(
         position:  step_data["position"],
@@ -79,7 +53,5 @@ class LlmResponseJob < ApplicationJob
       partial: "objectives/spiral",
       locals: { objective: objective, steps: objective.steps.sorted }
     )
-
-    Message.create!(role: "assistant", content: response.content, chat: chat)
   end
 end

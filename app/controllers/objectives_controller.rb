@@ -2,6 +2,18 @@ class ObjectivesController < ApplicationController
   before_action :set_objective, only: %i[show destroy]
 
   def new
+    @objective = current_user.objectives.new
+  end
+
+  def create
+    @objective = current_user.objectives.new(objective_params)
+
+    if @objective.save
+      LlmResponseJob.perform_later(@objective.id)
+      redirect_to objective_path(@objective)
+    else
+      render :new, status: :unprocessable_entity
+    end
   end
 
   def index
@@ -10,20 +22,8 @@ class ObjectivesController < ApplicationController
   end
 
   def show
-    @chat = @objective.chat
     @steps = @objective.steps.sorted
   end
-
-  # def edit
-  # end
-
-  # def update
-  #   if @objective.update(objective_params)
-  #     redirect_to objective_path(@objective), notice: "Objective updated."
-  #   else
-  #     render :edit, status: :unprocessable_content
-  #   end
-  # end
 
   def destroy
     @objective.destroy
@@ -34,6 +34,10 @@ class ObjectivesController < ApplicationController
 
   def set_objective
     @objective = current_user.objectives.find(params[:id])
+  end
+
+  def objective_params
+    params.expect(objective: [:title])
   end
 
   def build_youtube_links(objectives)
@@ -47,8 +51,4 @@ class ObjectivesController < ApplicationController
       hash[objective.id] = urls if urls.any?
     end
   end
-
-  # def objective_params
-  #   params.expect(objective: %i[title description])
-  # end
 end

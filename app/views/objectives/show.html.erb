@@ -5,7 +5,6 @@
   </style>
 <% end %>
 
-<%= turbo_stream_from @chat if @chat %>
 <%= turbo_stream_from @objective %>
 
 <div class="objectives-show"
@@ -21,22 +20,6 @@
   </button>
 
   <%= render "spiral", objective: @objective, steps: @steps %>
-
-  <% if @chat %>
-    <div id="chat-section">
-      <%= form_with scope: :message, url: chat_messages_path(@chat), method: :post do |f| %>
-        <div class="snail-input-box">
-          <%= f.text_field :content, placeholder: "Demandez à Snail-R d'affiner vos étapes...", class: "snail-input-field", id: "chat-input-show" %>
-          <button type="button" class="voice-btn" id="voice-btn-show" title="Dicter votre message">
-            <i class="fa-solid fa-microphone"></i>
-          </button>
-          <button type="submit" class="snail-submit-btn" id="submit-btn-show" disabled title="Envoyer le message">
-            <i class="fa-solid fa-arrow-up"></i>
-          </button>
-        </div>
-      <% end %>
-    </div>
-  <% end %>
 </div>
 
 <script>
@@ -74,13 +57,4 @@
     a.click();
     URL.revokeObjectURL(url);
   });
-
-  (function() {
-    var input = document.getElementById('chat-input-show');
-    var submitBtn = document.getElementById('submit-btn-show');
-    if (!input || !submitBtn) return;
-    input.addEventListener('input', function() {
-      submitBtn.disabled = !input.value.trim();
-    });
-  })();
 </script>

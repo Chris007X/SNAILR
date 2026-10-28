@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
-  root to: "pages#home"
+  root to: "objectives#new"
   get "settings", to: "pages#settings", as: :settings
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  resources :objectives, only: [:new, :index, :show, :destroy] do
+  resources :objectives, only: [:new, :create, :index, :show, :destroy] do
     resources :steps, only: [:show, :create]
   end
 
@@ -16,9 +16,5 @@ Rails.application.routes.draw do
     member do
       patch :mark_step_as_done
     end
-  end
-
-  resources :chats, only: [:create] do
-    resources :messages, only: [:create]
   end
 end
