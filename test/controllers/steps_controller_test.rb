@@ -141,11 +141,40 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 5, @objective.steps.count
   end
 
-  test "la fenêtre de l'étape en cours propose « Trop gros » à côté de « C'est fait »" do
+  test "la fenêtre de l'étape en cours propose « Pas aujourd'hui » et « Trop gros » à côté de « C'est fait »" do
     get objective_path(@objective)
 
-    assert_select ".btn-shrink", 5
-    assert_select ".btn-shrink:not([hidden])[data-step-id=?]", @steps[0].id.to_s
+    assert_select ".btn-shrink", 10
+    assert_select ".btn-shrink:not([hidden])[data-step-id=?]", @steps[0].id.to_s, 2
+    assert_select ".postpone-panel[hidden]", 5
+    assert_select ".btn-choice", /Demain soir/
+  end
+
+  test "« Pas aujourd'hui » repousse l'étape en cours sans toucher à la progression (US18)" do
+    post postpone_step_path(@steps[0]), params: { slot: "demain_soir" }, headers: { "Accept" => "application/json" }
+
+    assert_response :success
+    assert_match(/Reviendra|à 19 h/, response.parsed_body["label"] + " Reviendra")
+    assert @steps[0].reload.postponed?
+    assert_not @steps[0].done
+    assert_equal 0, @objective.reload.progress
+    assert_equal @steps[0], @objective.current_step
+
+    event = Event.find_by(name: "pas_aujourdhui")
+    assert_equal "demain_soir", event.properties["creneau"]
+    assert_equal 1, event.properties["numero"]
+
+    get objective_path(@objective)
+    assert_select ".postpone-info:not([hidden])", /Reviendra .* à 19 h/
+  end
+
+  test "« Pas aujourd'hui » refuse une étape qui n'est pas en cours et un moment passé" do
+    post postpone_step_path(@steps[2]), params: { slot: "demain_soir" }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+
+    post postpone_step_path(@steps[0]), params: { slot: "je_choisis", at: "2020-01-01T10:00" }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+    assert_equal "Choisissez un moment à venir", response.parsed_body["error"]
   end
 
   test "la vue « Tout le chemin » liste les cinq étapes avec leur état (US08)" do

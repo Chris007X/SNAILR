@@ -21,6 +21,29 @@ class Step < ApplicationRecord
     update!(done: true, done_at: Time.current)
   end
 
+  # « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur, la progression ne bouge pas.
+  SLOTS = %w[demain_soir samedi_matin je_choisis].freeze
+
+  def self.slot_time(slot, chosen = nil, now: Time.current)
+    case slot
+    when "demain_soir" then now.tomorrow.change(hour: 19, min: 0)
+    when "samedi_matin" then (now.to_date + ((6 - now.wday) % 7).then { |d| d.zero? ? 7 : d }).in_time_zone.change(hour: 10, min: 0)
+    when "je_choisis" then chosen.present? ? Time.zone.parse(chosen.to_s) : nil
+    end
+  end
+
+  def postpone!(slot, chosen = nil)
+    at = Step.slot_time(slot, chosen)
+    raise ArgumentError, "créneau invalide" if at.nil? || at <= Time.current
+
+    update!(postponed_until: at)
+    at
+  end
+
+  def postponed?
+    postponed_until.present? && postponed_until > Time.current
+  end
+
   private
 
   # Jamais de recul : une étape faite reste faite (F05).

@@ -121,11 +121,34 @@
             </div>
             <% unless step.done %>
               <p class="shrink-feedback" role="status" data-spiral-target="shrinkFeedback" data-step-id="<%= step.id %>" hidden></p>
+
+              <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
+              <p class="postpone-info" data-spiral-target="postponeInfo" data-step-id="<%= step.id %>"<%= " hidden" unless step.postponed? %>>
+                <%= "Reviendra #{slot_label(step.postponed_until)}" if step.postponed? %>
+              </p>
+              <div class="postpone-panel" data-spiral-target="postponePanel" data-step-id="<%= step.id %>" hidden>
+                <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
+                <div class="postpone-choices">
+                  <button type="button" class="btn-choice" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="demain_soir">Demain soir</button>
+                  <button type="button" class="btn-choice" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="samedi_matin">Samedi matin</button>
+                  <label class="btn-choice postpone-custom">
+                    <span>Je choisis</span>
+                    <input type="datetime-local" data-spiral-target="postponeInput" data-step-id="<%= step.id %>" aria-label="Date et heure choisies">
+                  </label>
+                  <button type="button" class="btn-choice btn-choice--confirm" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+                </div>
+              </div>
             <% end %>
             <div class="modal-footer justify-content-between">
               <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
               <% unless step.done %>
                 <div class="modal-actions">
+                  <button type="button" class="btn-shrink"
+                          data-spiral-target="postponeButton"
+                          data-action="spiral#togglePostpone"
+                          data-step-id="<%= step.id %>"
+                          aria-expanded="false"
+                          <%= "hidden" unless step == current %>>Pas aujourd'hui</button>
                   <button type="button" class="btn-shrink"
                           data-spiral-target="shrinkButton"
                           data-action="spiral#shrink"

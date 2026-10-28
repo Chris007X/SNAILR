@@ -6,7 +6,8 @@ export default class extends Controller {
   static targets = ["container", "fill", "label", "closing", "completeButton", "status",
                     "score", "scoreTier", "scorePoints", "badges",
                     "bubble", "overviewTrigger", "overviewStep",
-                    "shrinkButton", "shrinkFeedback"]
+                    "shrinkButton", "shrinkFeedback",
+                    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeInfo"]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
@@ -268,6 +269,60 @@ export default class extends Controller {
     if (complete) complete.disabled = false
   }
 
+  // « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur, la progression ne bouge pas
+  togglePostpone(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    const panel = this.forStep(this.postponePanelTargets, stepId)
+    if (!panel) return
+    panel.hidden = !panel.hidden
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
+
+    const input = this.forStep(this.postponeInputTargets, stepId)
+    const confirm = this.forStep(this.postponeConfirmTargets, stepId)
+    if (input && confirm && !input.dataset.bound) {
+      input.dataset.bound = "1"
+      input.addEventListener("input", () => { confirm.hidden = input.value === "" })
+    }
+  }
+
+  async postpone(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const slot = button.dataset.slot
+    const input = this.forStep(this.postponeInputTargets, stepId)
+
+    const body = new FormData()
+    body.append("slot", slot)
+    if (slot === "je_choisis" && input) body.append("at", input.value)
+
+    const response = await fetch(`/steps/${stepId}/postpone`, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
+        "Accept": "application/json"
+      },
+      body
+    })
+
+    const data = await response.json().catch(() => ({}))
+    const info = this.forStep(this.postponeInfoTargets, stepId)
+    if (!info) return
+
+    info.textContent = response.ok ? `Reviendra ${data.label}` : (data.error || "Choisissez un moment à venir")
+    info.hidden = false
+    if (!response.ok) return
+
+    const panel = this.forStep(this.postponePanelTargets, stepId)
+    if (panel) panel.hidden = true
+    this.forStep(this.postponeButtonTargets, stepId)?.setAttribute("aria-expanded", "false")
+    await this.wait(900)
+    this.closeModal(button)
+  }
+
+  forStep(targets, stepId) {
+    return targets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
   closeModal(button) {
     button.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
   }
@@ -287,6 +342,8 @@ export default class extends Controller {
     }
     this.buttonFor(stepId)?.remove()
     this.shrinkButtonFor(stepId)?.remove()
+    this.forStep(this.postponeButtonTargets, stepId)?.remove()
+    this.forStep(this.postponePanelTargets, stepId)?.remove()
     this.setOverviewState(stepId, "faite", "is-done")
   }
 
@@ -307,6 +364,8 @@ export default class extends Controller {
     if (button) button.hidden = false
     const shrink = this.shrinkButtonFor(stepId)
     if (shrink) shrink.hidden = false
+    const postpone = this.forStep(this.postponeButtonTargets, stepId)
+    if (postpone) postpone.hidden = false
     this.setOverviewState(stepId, "en cours", "is-current")
   }
 

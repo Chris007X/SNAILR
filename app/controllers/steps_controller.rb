@@ -22,6 +22,20 @@ class StepsController < ApplicationController
     render json: { new_step_id: new_step.id, title: new_step.title, duration_min: new_step.duration_min }
   end
 
+  # « Pas aujourd'hui » (US18) : repousse l'étape en cours au créneau choisi, sans pénalité.
+  def postpone
+    step = Step.find(params[:id])
+    return head :forbidden unless step.objective.user == current_user
+    return render json: { error: "Seule l'étape en cours peut être repoussée" }, status: :unprocessable_entity unless step.current?
+
+    at = step.postpone!(params[:slot].to_s, params[:at])
+    Event.track(current_user, "pas_aujourdhui", objectif_id: step.objective_id, numero: step.position, creneau: params[:slot].to_s, date: at.iso8601)
+
+    render json: { postponed_until: at.iso8601, label: helpers.slot_label(at) }
+  rescue ArgumentError
+    render json: { error: "Choisissez un moment à venir" }, status: :unprocessable_entity
+  end
+
   # « C'est fait » (US04) : seule l'étape en cours se valide, et jamais dans l'autre sens.
   # En version B, l'étape validée rapporte des points (US16).
   def mark_step_as_done

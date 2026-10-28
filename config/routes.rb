@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     member do
       patch :mark_step_as_done
       post :shrink
+      post :postpone
     end
   end
 end
