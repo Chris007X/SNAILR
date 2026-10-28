@@ -1,52 +1,42 @@
+# Découpe un objectif en tâche de fond (US02) : un seul appel à l'IA par objectif,
+# résultat gardé en base, spirale mise à jour en direct par Turbo.
 class LlmResponseJob < ApplicationJob
   queue_as :default
 
-  SYSTEM_PROMPT = <<~PROMPT
-    You are an elite Performance Coach. Transform the user's objective into exactly 5 concrete steps.
+  # Remplaçable dans les tests par un faux découpeur.
+  class_attribute :splitter_class, default: ObjectiveSplitter
 
-    Reply with ONLY a valid JSON array — no markdown, no explanation, nothing else.
-    Format:
-    [
-      {
-        "position": 1,
-        "title": "Short step title",
-        "xp_reward": 20,
-        "goal": "Clear, measurable definition of success",
-        "obstacle": "One potential blocker",
-        "quick_fix": "Strategy to overcome the obstacle"
-      }
-    ]
-
-    Rules:
-    - xp_reward across all 5 steps must total exactly 100
-    - Each step needs a measurable goal, one obstacle, and a quick_fix
-    - Steps must be actionable and time-bound
-    - Always answer in French, regardless of the language used by the user
-    - Output ONLY the JSON array, no other text
-  PROMPT
-
-  # Un seul appel à l'IA par objectif : la phrase saisie sert de titre (Q5).
   def perform(objective_id)
     objective = Objective.find(objective_id)
     return if objective.steps.exists?
 
-    response = RubyLLM.chat.with_instructions(SYSTEM_PROMPT).ask(objective.title)
-    steps_json = JSON.parse(response.content.strip)
+    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    result = splitter_class.new(objective.title).call
+    duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round
 
-    steps_json.each do |step_data|
-      objective.steps.create!(
-        position:  step_data["position"],
-        title:     step_data["title"],
-        xp_reward: step_data["xp_reward"],
-        goal:      step_data["goal"],
-        obstacle:  step_data["obstacle"],
-        quick_fix: step_data["quick_fix"],
-        done:      false
-      )
+    objective.assign_attributes(llm_attempts: result.attempts, llm_duration_ms: duration_ms, llm_response: result.raw)
+
+    if result.success?
+      Objective.transaction do
+        result.steps.each { |step| objective.steps.create!(step.merge(done: false)) }
+        objective.update!(status: :in_progress)
+      end
+    else
+      Rails.logger.error("Découpage impossible pour l'objectif #{objective.id} : #{result.error}")
+      objective.update!(status: :failed)
     end
 
-    objective.update!(status: :in_progress) if objective.in_creation?
+    broadcast(objective)
+  rescue StandardError => e
+    Rails.logger.error("LlmResponseJob objectif #{objective_id} : #{e.class} #{e.message}")
+    objective&.update(status: :failed)
+    broadcast(objective) if objective
+    raise
+  end
 
+  private
+
+  def broadcast(objective)
     Turbo::StreamsChannel.broadcast_replace_to(
       objective,
       target: "spiral-section",

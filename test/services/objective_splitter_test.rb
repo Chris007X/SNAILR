@@ -1,0 +1,86 @@
+require "test_helper"
+
+class ObjectiveSplitterTest < ActiveSupport::TestCase
+  # Faux chat RubyLLM : renvoie les réponses dans l'ordre et garde les questions posées.
+  class FakeChat
+    Reply = Struct.new(:content)
+    attr_reader :asked
+
+    def initialize(*replies)
+      @replies = replies
+      @asked = []
+    end
+
+    def with_instructions(_) = self
+
+    def ask(prompt)
+      @asked << prompt
+      Reply.new(@replies.shift)
+    end
+  end
+
+  VALID = {
+    etapes: [
+      { numero: 1, type: "action", intitule: "Placer la main droite sur do-ré-mi et les jouer dix fois", duree_min: 15 },
+      { numero: 2, type: "lecture", intitule: "Lire trois minutes sur la clé de sol", duree_min: 5 },
+      { numero: 3, type: "action", intitule: "Jouer la gamme de do à deux mains", duree_min: 20 },
+      { numero: 4, type: "quiz", intitule: "Répondre à trois questions sur les notes", duree_min: 2 },
+      { numero: 5, type: "defi", intitule: "Jouer une mélodie simple en dix minutes", duree_min: 10 }
+    ]
+  }.to_json
+
+  def with_step_one(changes)
+    data = JSON.parse(VALID)
+    data["etapes"][0].merge!(changes)
+    data.to_json
+  end
+
+  test "une réponse valide donne 5 étapes au premier essai" do
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new(VALID)).call
+
+    assert result.success?
+    assert_equal 1, result.attempts
+    assert_equal 5, result.steps.size
+    assert_equal({ position: 1, title: "Placer la main droite sur do-ré-mi et les jouer dix fois", duration_min: 15, kind: "action" }, result.steps.first)
+  end
+
+  test "les barrières markdown et un tableau nu sont acceptés" do
+    fenced = "```json\n#{JSON.parse(VALID)["etapes"].to_json}\n```"
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new(fenced)).call
+
+    assert result.success?
+  end
+
+  test "une étape 1 de plus de 30 minutes déclenche un second essai" do
+    chat = FakeChat.new(with_step_one("duree_min" => 45), VALID)
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: chat).call
+
+    assert result.success?
+    assert_equal 2, result.attempts
+    assert_equal ObjectiveSplitter::RETRY_PROMPT, chat.asked.last
+  end
+
+  test "deux réponses fausses donnent une erreur" do
+    chat = FakeChat.new("pas du json", with_step_one("type" => "pause"))
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: chat).call
+
+    assert_not result.success?
+    assert_equal 2, result.attempts
+    assert_match "étape 1 de type pause", result.error
+  end
+
+  test "les contrôles de format sont appliqués" do
+    bad = {
+      "4 étapes" => { etapes: JSON.parse(VALID)["etapes"].first(4) }.to_json,
+      "sans verbe à l'infinitif" => with_step_one("intitule" => "La main droite sur le clavier"),
+      "intitulé trop court" => with_step_one("intitule" => "Jouer"),
+      "type inconnu" => with_step_one("type" => "sport"),
+      "deux types de suite" => with_step_one("type" => "lecture")
+    }
+
+    bad.each do |label, reply|
+      result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new(reply, reply)).call
+      assert_not result.success?, "#{label} aurait dû être refusé"
+    end
+  end
+end

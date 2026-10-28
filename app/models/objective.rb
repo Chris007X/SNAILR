@@ -6,7 +6,8 @@ class Objective < ApplicationRecord
   enum :status, {
     in_creation: "in_creation",
     in_progress: "in_progress",
-    completed: "completed"
+    completed: "completed",
+    failed: "failed"
   }
 
   TITLE_MAX_LENGTH = 200

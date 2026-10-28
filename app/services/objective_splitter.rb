@@ -1,0 +1,101 @@
+# Découpe un objectif en 5 étapes avec l'IA (US02, prompt de la partie 15.4 du dossier).
+# Contrôle le format côté serveur et refait un essai au plus si la réponse est mauvaise.
+class ObjectiveSplitter
+  STEP_COUNT = 5
+  MAX_ATTEMPTS = 2
+  FIRST_STEP_MAX_MINUTES = 30
+  TITLE_LENGTH = 8..120
+  KINDS = %w[action defi lecture quiz preuve pause].freeze
+  FIRST_STEP_KINDS = %w[action quiz].freeze
+  INFINITIVE = /\A(?:s'|se |s’)?\p{L}+(?:er|ir|re|oir)\b/i
+
+  SYSTEM_PROMPT = <<~PROMPT
+    Tu découpes un objectif personnel en exactement 5 étapes.
+    L'étape 1 doit pouvoir se faire aujourd'hui, seul, en 30 minutes au plus, avec ce que la personne a chez elle.
+    Chaque étape commence par un verbe à l'infinitif et contient une seule action.
+    Chaque étape a un type parmi : action, defi, lecture, quiz, preuve, pause.
+    Deux étapes consécutives n'ont jamais le même type. L'étape 1 est de type action ou quiz.
+    Les étapes 2 à 5 peuvent être plus larges, mais restent concrètes.
+    Chaque intitulé fait entre 8 et 120 caractères. Réponds en français, quelle que soit la langue de l'objectif.
+    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15}, …]}.
+    Pas de texte avant ni après. Ton neutre, aucun jugement, aucun point d'exclamation.
+  PROMPT
+
+  RETRY_PROMPT = "Ta réponse ne respectait pas le format. Recommence."
+
+  Result = Struct.new(:steps, :attempts, :raw, :error, keyword_init: true) do
+    def success? = error.nil?
+  end
+
+  def initialize(title, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS)
+    @title = title
+    @chat = chat.with_instructions(SYSTEM_PROMPT)
+    @max_attempts = max_attempts
+  end
+
+  def call
+    prompt = @title
+    attempts = 0
+    raw = nil
+    error = nil
+
+    while attempts < @max_attempts
+      attempts += 1
+      raw = @chat.ask(prompt).content.to_s
+      steps = parse(raw)
+      error = validate(steps)
+      return Result.new(steps: steps, attempts: attempts, raw: raw) if error.nil?
+
+      Rails.logger.warn("ObjectiveSplitter essai #{attempts} refusé : #{error}")
+      prompt = RETRY_PROMPT
+    end
+
+    Result.new(steps: nil, attempts: attempts, raw: raw, error: error)
+  end
+
+  private
+
+  def parse(raw)
+    json = raw.strip.sub(/\A```(?:json)?\s*/i, "").sub(/\s*```\z/, "")
+    data = JSON.parse(json)
+    data = data["etapes"] if data.is_a?(Hash)
+    return nil unless data.is_a?(Array)
+
+    data.map do |step|
+      next unless step.is_a?(Hash)
+
+      {
+        position: step["numero"],
+        title: step["intitule"].to_s.squish,
+        duration_min: step["duree_min"],
+        kind: step["type"].to_s.strip.downcase
+      }
+    end
+  rescue JSON::ParserError
+    nil
+  end
+
+  def validate(steps)
+    return "réponse illisible" if steps.nil? || steps.any?(&:nil?)
+    return "#{steps.size} étapes au lieu de #{STEP_COUNT}" unless steps.size == STEP_COUNT
+    return "numéros non consécutifs" unless steps.map { |s| s[:position] } == (1..STEP_COUNT).to_a
+
+    steps.each do |step|
+      return "intitulé hors longueur : #{step[:title]}" unless TITLE_LENGTH.cover?(step[:title].length)
+      return "pas de verbe à l'infinitif : #{step[:title]}" unless step[:title].match?(INFINITIVE)
+      return "durée invalide : #{step[:duration_min].inspect}" unless step[:duration_min].is_a?(Integer) && step[:duration_min] >= 0
+      return "type inconnu : #{step[:kind]}" unless KINDS.include?(step[:kind])
+    end
+
+    first = steps.first
+    return "étape 1 trop longue : #{first[:duration_min]} min" if first[:duration_min] > FIRST_STEP_MAX_MINUTES
+    return "étape 1 sans durée" if first[:duration_min].zero?
+    return "étape 1 de type #{first[:kind]}" unless FIRST_STEP_KINDS.include?(first[:kind])
+
+    steps.each_cons(2) do |a, b|
+      return "deux types identiques de suite : #{a[:kind]}" if a[:kind] == b[:kind]
+    end
+
+    nil
+  end
+end

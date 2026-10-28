@@ -1,12 +1,17 @@
 <div id="spiral-section">
-  <% if steps.empty? %>
-    <div class="spiral-loading">
-      <div class="loading-rings">
+  <% if objective.failed? %>
+    <div class="spiral-failed" role="alert">
+      <p class="spiral-failed-text">Je n'ai pas réussi à découper cet objectif. Essayez de le formuler autrement.</p>
+      <%= link_to "Reformuler mon objectif", new_objective_path, class: "btn-primary" %>
+    </div>
+  <% elsif steps.empty? %>
+    <div class="spiral-loading" role="status" aria-live="polite">
+      <div class="loading-rings" aria-hidden="true">
         <div class="loading-ring"></div>
         <div class="loading-ring"></div>
         <div class="loading-ring"></div>
       </div>
-      <p class="loading-text">Élaboration de votre chemin...</p>
+      <p class="loading-text">Je cherche votre première étape</p>
     </div>
   <% else %>
   <div id="spiral-container"
@@ -43,21 +48,9 @@
               <% else %>
                 <span class="status-pending">&#9675; En cours</span>
               <% end %>
-              <div class="fib-ratio">&#10022; <strong><%= step.xp_reward %> XP</strong> de récompense</div>
-            </div>
-            <div class="step-details mt-3">
-              <div class="step-detail-item">
-                <div class="step-detail-label">Objectif</div>
-                <div class="step-detail-value"><%= step.goal %></div>
-              </div>
-              <div class="step-detail-item mt-2">
-                <div class="step-detail-label">Obstacle</div>
-                <div class="step-detail-value"><%= step.obstacle %></div>
-              </div>
-              <div class="step-detail-item mt-2">
-                <div class="step-detail-label">Solution rapide</div>
-                <div class="step-detail-value"><%= step.quick_fix %></div>
-              </div>
+              <% if step.duration_min %>
+                <div class="fib-ratio"><strong><%= step.duration_min %> min</strong></div>
+              <% end %>
             </div>
           </div>
           <div class="modal-footer justify-content-between">

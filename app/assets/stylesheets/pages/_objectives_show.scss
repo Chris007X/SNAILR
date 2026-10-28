@@ -81,13 +81,30 @@
     }
 
     .loading-text {
-      font-family: 'Syncopate', sans-serif;
-      font-size: 0.5rem;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: #8C8272;
-      opacity: 0.7;
+      font-family: $body-font;
+      font-size: 1rem;
+      color: #6A6860;
+      margin: 0;
       animation: pulse-text 2s ease-in-out infinite;
+    }
+  }
+
+  // Découpage impossible après deux essais (US02)
+  .spiral-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem 1rem;
+    max-width: 420px;
+
+    .spiral-failed-text {
+      font-family: $body-font;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      color: #1C1C1A;
+      text-align: center;
+      margin: 0;
     }
   }
 

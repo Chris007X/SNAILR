@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,6 +35,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_100000) do
   create_table "objectives", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
+    t.integer "llm_attempts", default: 0, null: false
+    t.integer "llm_duration_ms"
+    t.jsonb "llm_response"
     t.integer "progress", default: 0
     t.string "status", default: "in_creation"
     t.string "title"
@@ -177,7 +180,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_100000) do
   create_table "steps", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "done", default: false
+    t.integer "duration_min"
     t.text "goal"
+    t.string "kind"
     t.bigint "objective_id", null: false
     t.text "obstacle"
     t.integer "position", default: 1
