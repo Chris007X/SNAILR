@@ -13,13 +13,15 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  resources :objectives, only: [:new, :create, :index, :show, :destroy] do
-    resources :steps, only: [:show, :create]
+  resources :objectives, only: [:new, :create, :index, :show] do
+    member do
+      patch :make_principal
+    end
   end
 
   resources :events, only: [:create]
 
-  resources :steps, only: [:update, :destroy] do
+  resources :steps, only: [] do
     member do
       patch :mark_step_as_done
       post :shrink

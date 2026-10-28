@@ -1,5 +1,5 @@
 class ObjectivesController < ApplicationController
-  before_action :set_objective, only: %i[show destroy]
+  before_action :set_objective, only: %i[show make_principal]
 
   # Au retour (US05, Q1) : la spirale de l'objectif principal s'il est ouvert,
   # sinon la saisie, avec « Objectif terminé. Un autre ? » si le principal est fini.
@@ -32,18 +32,22 @@ class ObjectivesController < ApplicationController
     end
   end
 
+  # « Mes objectifs » (US13) : le principal en premier, puis du plus récent au plus ancien.
   def index
-    @objectives = current_user.objectives.order(created_at: :desc).includes(chat: :messages)
-    @youtube_links = build_youtube_links(@objectives)
+    @objectives = current_user.objectives.order(principal: :desc, created_at: :desc).includes(:steps)
+    @open_count = current_user.objectives.open.count
   end
 
   def show
     @steps = @objective.steps.sorted
   end
 
-  def destroy
-    @objective.destroy
-    redirect_to objectives_path
+  # Changement de principal en un clic (US13).
+  def make_principal
+    @objective.make_principal!
+    Event.track(current_user, "objectif_principal_change",
+                objectif_id: @objective.id, objectifs_ouverts: current_user.objectives.open.count)
+    redirect_to objectives_path, notice: "« #{@objective.title.truncate(40)} » est votre objectif principal"
   end
 
   private
@@ -54,17 +58,5 @@ class ObjectivesController < ApplicationController
 
   def objective_params
     params.expect(objective: [:title])
-  end
-
-  def build_youtube_links(objectives)
-    objectives.each_with_object({}) do |objective, hash|
-      next unless objective.chat
-
-      last_msg = objective.chat.messages.select { |m| m.role == "assistant" }.last
-      next unless last_msg
-
-      urls = last_msg.content.scan(%r{https?://(?:www\.)?youtube\.com/watch\?v=[\w-]+})
-      hash[objective.id] = urls if urls.any?
-    end
   end
 end

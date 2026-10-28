@@ -118,6 +118,78 @@
   }
 }
 
+// Écran Mes objectifs (US13)
+.objectives-page {
+  .objective-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .objective-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+    border-radius: 16px;
+    background: #FFFFFF;
+
+    &.is-principal { border-color: #1C1C1A; border-width: 2px; }
+  }
+
+  .objective-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1;
+    text-decoration: none;
+    color: #1C1C1A;
+  }
+
+  .objective-title {
+    font-family: $body-font;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .objective-status {
+    font-family: $body-font;
+    font-size: 1rem;
+    color: #6A6860;
+  }
+
+  .btn-small {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid #1C1C1A;
+    background: #FFFFFF;
+    color: #1C1C1A;
+    font-family: $body-font;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &:hover { background: #F3F1EC; }
+  }
+
+  .btn-secondary { text-decoration: none; }
+  .field-error a { color: inherit; }
+}
+
 // Écran Compte (US12)
 .account-page {
   fieldset { border: none; padding: 0; margin: 0; min-width: 0; }

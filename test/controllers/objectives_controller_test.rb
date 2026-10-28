@@ -73,6 +73,48 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, User.last.objectives.principal.count
   end
 
+  test "« Mes objectifs » liste les objectifs, le principal en premier, et change de principal en un clic (US13)" do
+    get root_path
+    user = User.last
+    older = user.objectives.create!(title: "Courir", status: :in_progress, created_at: 2.days.ago)
+    newer = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    older.make_principal!
+
+    get objectives_path
+    assert_response :success
+    assert_select "h1", "Mes objectifs"
+    assert_select ".objective-card", 2
+    assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
+    assert_select ".objective-card:first-child form", 0
+    assert_select ".objective-card:last-child form button", "Rendre principal"
+    assert_select "a.btn-primary", "Nouvel objectif"
+
+    patch make_principal_objective_path(newer)
+    assert_redirected_to objectives_path
+    assert newer.reload.principal
+    assert_not older.reload.principal
+    assert_equal 2, Event.find_by(name: "objectif_principal_change").properties["objectifs_ouverts"]
+
+    get root_path
+    assert_redirected_to objective_path(newer)
+  end
+
+  test "au plus cinq objectifs ouverts (US13)" do
+    get root_path
+    user = User.last
+    5.times { |i| user.objectives.create!(title: "Objectif #{i}", status: :in_progress) }
+    user.objectives.create!(title: "Fini", status: :completed)
+
+    post objectives_path, params: { objective: { title: "Un de trop" } }
+    assert_response :unprocessable_entity
+    assert_select ".field-error", /déjà 5 objectifs en cours/
+    assert_equal 6, user.objectives.count
+
+    get objectives_path
+    assert_select "a.btn-primary", 0
+    assert_select ".footer-note", /c'est le maximum/
+  end
+
   test "un objectif valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }

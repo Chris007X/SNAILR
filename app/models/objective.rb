@@ -11,14 +11,28 @@ class Objective < ApplicationRecord
   }
 
   TITLE_MAX_LENGTH = 200
+  MAX_OPEN = 5
 
   normalizes :title, with: ->(title) { title.squish }
 
   validates :title, presence: { message: "Écrivez votre objectif en une phrase" },
                     length: { maximum: TITLE_MAX_LENGTH, message: "#{TITLE_MAX_LENGTH} caractères au plus" }
   validates :progress, numericality: { in: 0..100 }
+  validate :open_limit, on: :create
 
   scope :principal, -> { where(principal: true) }
+  scope :open, -> { where(status: %w[in_creation in_progress]) }
+
+  STATUS_LABELS = {
+    "in_creation" => "En préparation",
+    "in_progress" => "En cours",
+    "completed" => "Terminé",
+    "failed" => "Découpage impossible"
+  }.freeze
+
+  def status_label
+    STATUS_LABELS[status]
+  end
 
   # Le nouvel objectif devient le principal, l'ancien ne l'est plus (un seul par personne).
   def make_principal!
@@ -38,6 +52,17 @@ class Objective < ApplicationRecord
   end
 
   MAX_STEPS = 8
+
+  private
+
+  # Au plus 5 objectifs ouverts par personne (US13) : les terminés et les échecs ne comptent pas.
+  def open_limit
+    return unless open? && user && user.objectives.open.count >= MAX_OPEN
+
+    errors.add(:base, "Vous avez déjà #{MAX_OPEN} objectifs en cours. Terminez-en un avant d'en ouvrir un autre")
+  end
+
+  public
 
   # « Trop gros » (US10) : une étape plus petite prend la place de l'étape donnée,
   # qui devient la suivante, comme toutes celles d'après.

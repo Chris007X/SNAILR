@@ -7,6 +7,7 @@
 <% end %>
 
 <% title_error = @objective.errors[:title].first %>
+<% base_error = @objective.errors[:base].first %>
 
 <div class="creation-page">
   <div class="creation-container">
@@ -15,6 +16,9 @@
 
     <% if @principal_completed %>
       <p class="completed-note" role="status">Objectif terminé. Un autre ?</p>
+    <% end %>
+    <% if base_error %>
+      <p class="field-error" role="alert"><%= base_error %>. <%= link_to "Voir mes objectifs", objectives_path %></p>
     <% end %>
 
     <h1 class="hero-headline">Un objectif trop gros ? On commence petit.</h1>
