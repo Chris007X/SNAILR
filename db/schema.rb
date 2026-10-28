@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,12 +56,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_210000) do
     t.integer "llm_attempts", default: 0, null: false
     t.integer "llm_duration_ms"
     t.jsonb "llm_response"
+    t.boolean "partage", default: false, null: false
     t.boolean "principal", default: false, null: false
     t.integer "progress", default: 0
     t.string "status", default: "in_creation"
     t.string "title"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.index ["partage"], name: "index_objectives_on_partage"
     t.index ["user_id"], name: "index_objectives_on_user_id"
     t.index ["user_id"], name: "index_objectives_on_user_id_principal", unique: true, where: "principal"
   end

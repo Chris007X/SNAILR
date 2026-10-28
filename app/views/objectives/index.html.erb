@@ -34,9 +34,17 @@
               <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
             <% end %>
           <% end %>
-          <% if !objective.principal? && objective.open? %>
-            <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
-          <% end %>
+          <div class="objective-buttons">
+            <% if !objective.principal? && objective.open? %>
+              <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
+            <% end %>
+            <%# « Partager mon objectif, anonymement » (US15), jamais proposé à une personne mineure %>
+            <% unless current_user.mineur? %>
+              <%= button_to objective.partage ? "Partagé · ne plus partager" : "Partager, anonymement",
+                            toggle_share_objective_path(objective), method: :patch, class: "btn-small btn-share",
+                            aria: { pressed: objective.partage.to_s } %>
+            <% end %>
+          </div>
         </li>
       <% end %>
     </ul>

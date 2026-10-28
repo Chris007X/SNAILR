@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Barre de recherche de l'accueil (US22) : combobox accessible sur les catégories
 // et les objectifs recommandés. Choisir un objectif remplit la saisie et lance le découpage.
 export default class extends Controller {
-  static targets = ["root", "input", "results", "empty", "categorie"]
+  static targets = ["root", "input", "results", "empty", "categorie", "source"]
   static values = { url: String }
 
   connect() {
@@ -48,7 +48,7 @@ export default class extends Controller {
   render({ categories, objectifs }) {
     const items = [
       ...categories.map(c => ({ kind: "categorie", label: c.nom, slug: c.slug })),
-      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom }))
+      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom, source: o.source }))
     ]
     this.items = items
     this.activeIndex = -1
@@ -113,7 +113,8 @@ export default class extends Controller {
     const textarea = this.element.querySelector("textarea")
     textarea.value = item.label
     textarea.dispatchEvent(new Event("input", { bubbles: true }))
-    this.categorieTarget.value = item.categorie
+    this.categorieTarget.value = item.categorie || ""
+    if (this.hasSourceTarget) this.sourceTarget.value = item.source || "app"
     this.close()
     this.element.requestSubmit()
   }

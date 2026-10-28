@@ -85,7 +85,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".screen-kicker", "Mes objectifs"
     assert_select ".objective-card", 2
     assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
-    assert_select ".objective-card:first-child form", 0
+    assert_select ".objective-card:first-child form button", { text: "Rendre principal", count: 0 }
     assert_select ".objective-card:last-child form button", "Rendre principal"
     assert_select "a.btn-primary", "Nouvel objectif"
 

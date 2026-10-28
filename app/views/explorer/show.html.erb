@@ -1,0 +1,72 @@
+<% content_for :title, "Explorer · SnailR" %>
+
+<div class="screen explorer-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Explorer</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
+  <p class="card-text">Des objectifs proposés par SnailR, et ceux que d'autres personnes ont choisi de partager, anonymement. Choisir un objectif lance le découpage normal.</p>
+
+  <%# Un objectif choisi part comme une saisie normale : titre, catégorie et source (US22) %>
+  <%= form_with model: @objective, url: objectives_path, data: { controller: "search", search_url_value: recherche_path } do |f| %>
+    <%= f.text_area :title, class: "visually-hidden", tabindex: -1, aria: { hidden: true } %>
+    <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
+    <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
+
+    <div class="search" data-search-target="root">
+      <label for="objective-search" class="field-label search-label">Chercher un objectif</label>
+      <div class="search-box">
+        <input id="objective-search" type="search" class="search-input"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
+               autocomplete="off" placeholder="Piano, sport, orientation…"
+               data-search-target="input"
+               data-action="input->search#query focus->search#query keydown->search#keydown">
+      </div>
+      <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
+      <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre.</p>
+      <div class="chips search-categories" aria-label="Catégories">
+        <% @categories.each do |c| %>
+          <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% @categories.each do |c| %>
+    <section class="card" aria-labelledby="explorer-<%= c.slug %>">
+      <h2 class="card-title" id="explorer-<%= c.slug %>"><%= c.nom %></h2>
+      <ul class="list explorer-list">
+        <% c.objectifs.each do |texte| %>
+          <li>
+            <%= button_to texte, objectives_path, method: :post, class: "btn-text explorer-item",
+                          params: { "objective[title]" => texte, "objective[categorie]" => c.slug, source: "app" },
+                          form: { data: { turbo: false } } %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="card" aria-labelledby="explorer-partages">
+    <h2 class="card-title" id="explorer-partages">Partagés par d'autres personnes</h2>
+    <% if @shared.empty? %>
+      <p class="card-text">Personne n'a encore partagé d'objectif. Vous pouvez partager les vôtres depuis Mes objectifs.</p>
+    <% else %>
+      <ul class="list explorer-list">
+        <% @shared.each do |title, categorie| %>
+          <li>
+            <%= button_to title, objectives_path, method: :post, class: "btn-text explorer-item",
+                          params: { "objective[title]" => title, "objective[categorie]" => categorie.to_s, source: "utilisateurs" },
+                          form: { data: { turbo: false } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%= link_to "Écrire le mien", accueil_path, class: "btn-secondary" %>
+</div>

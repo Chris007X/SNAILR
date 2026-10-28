@@ -25,6 +25,13 @@ class Objective < ApplicationRecord
   scope :principal, -> { where(principal: true) }
   scope :open, -> { where(status: %w[in_creation in_progress]) }
 
+  # Objectifs partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
+  def self.shared_titles(except_user: nil)
+    scope = where(partage: true).joins(:user).where(users: { mineur: false })
+    scope = scope.where.not(user_id: except_user.id) if except_user
+    scope.order(:title).pluck(:title, :categorie).uniq { |title, _| title.downcase }
+  end
+
   STATUS_LABELS = {
     "in_creation" => "En préparation",
     "in_progress" => "En cours",

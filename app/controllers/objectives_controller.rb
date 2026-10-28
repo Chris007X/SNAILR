@@ -1,5 +1,13 @@
 class ObjectivesController < ApplicationController
-  before_action :set_objective, only: %i[show make_principal]
+  before_action :set_objective, only: %i[show make_principal toggle_share]
+
+  # « Partager mon objectif, anonymement » (US15), jamais pour une personne mineure
+  def toggle_share
+    return redirect_to objectives_path, alert: "Le partage n'est pas proposé aux personnes mineures" if current_user.mineur?
+
+    @objective.update!(partage: !@objective.partage)
+    redirect_to objectives_path, notice: @objective.partage ? "« #{@objective.title.truncate(40)} » est partagé, anonymement" : "« #{@objective.title.truncate(40)} » n'est plus partagé"
+  end
 
   # Au retour (US05, Q1) : la spirale de l'objectif principal s'il est ouvert,
   # sinon la saisie, avec « Objectif terminé. Un autre ? » si le principal est fini.

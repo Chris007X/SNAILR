@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   # Accueil (US26) : saisie, recherche et accès à Mes objectifs, depuis le mot SnailR sur chaque écran
   get "accueil", to: "objectives#new", as: :accueil
   get "recherche", to: "recherches#index", as: :recherche
+  # Explorer (US15) : objectifs recommandés par l'app et partagés par d'autres
+  get "explorer", to: "explorer#show", as: :explorer
   # Réalisations (US25) : tout ce qui est fait
   get "realisations", to: "realisations#show", as: :realisations
   get "compte", to: "accounts#show", as: :compte
@@ -31,6 +33,7 @@ Rails.application.routes.draw do
   resources :objectives, only: [:new, :create, :index, :show] do
     member do
       patch :make_principal
+      patch :toggle_share
       # Ordre des étapes (US23)
       get :ordre, to: "orders#show"
       patch :ordre, to: "orders#update"

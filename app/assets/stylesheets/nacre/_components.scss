@@ -481,6 +481,8 @@
   .objective-fill { display: block; height: 100%; background: $amber; border-radius: 5px; }
 
   form { flex-shrink: 0; }
+  .objective-buttons { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; align-items: flex-end; }
+  .btn-share[aria-pressed="true"] { background: $indigo; border-color: $indigo; color: #FFFFFF; }
   .btn-small {
     @extend %button-base;
     @include glass(24px);
@@ -488,6 +490,22 @@
     padding: 0 16px;
     font-size: 1rem;
     color: $ink;
+  }
+}
+
+// Explorer (US15) : une liste d'objectifs à choisir d'un geste
+.explorer-list {
+  gap: 4px;
+
+  .explorer-item {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0 8px;
+    min-height: 48px;
+    text-decoration: none;
+
+    &:hover { background: rgba(58, 52, 128, 0.08); border-radius: 14px; }
   }
 }
 
