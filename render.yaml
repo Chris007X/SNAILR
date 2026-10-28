@@ -1,0 +1,70 @@
+# Déploiement sur Render (hébergement gratuit ou presque, partie 15.2 du dossier).
+# Un service web Rails, un worker pour les relances (Solid Queue), une base Postgres.
+# Les clés se renseignent dans le tableau de bord Render, jamais ici.
+databases:
+  - name: snailr-db
+    plan: free
+    databaseName: snailr
+    user: snailr
+
+services:
+  - type: web
+    name: snailr
+    runtime: ruby
+    plan: free
+    buildCommand: ./bin/render-build.sh
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: snailr-db
+          property: connectionString
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "1"
+      - key: RAILS_SERVE_STATIC_FILES
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: APP_HOST            # l'adresse publique, pour les liens des e-mails
+        sync: false
+      - key: GEMINI_API_KEY      # découpage, « Trop gros », réponses
+        sync: false
+      - key: RESEND_API_KEY      # relances et liens magiques
+        sync: false
+      - key: MAIL_FROM           # par exemple « SnailR <relance@votre-domaine.fr> »
+        sync: false
+
+  # Les relances partent toutes les heures (config/recurring.yml)
+  - type: worker
+    name: snailr-jobs
+    runtime: ruby
+    plan: free
+    buildCommand: ./bin/render-build.sh
+    startCommand: bin/jobs
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: snailr-db
+          property: connectionString
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "1"
+      - key: SECRET_KEY_BASE
+        fromService:
+          type: web
+          name: snailr
+          envVarKey: SECRET_KEY_BASE
+      - key: APP_HOST
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
