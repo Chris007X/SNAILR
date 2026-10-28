@@ -28,6 +28,26 @@
     <div class="spiral-footer">
       <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
 
+      <%# Intention d'implémentation (US21) : après la clôture, deux champs facultatifs et « Plus tard » %>
+      <form class="intention-form" data-spiral-target="intentionForm" data-action="submit->spiral#saveIntention" hidden>
+        <p class="intention-title" id="intention-title">Où et quand ferez-vous la suivante ?</p>
+        <div class="intention-fields">
+          <label class="intention-field">
+            <span>Lieu</span>
+            <input type="text" name="place" maxlength="80" autocomplete="off" data-spiral-target="intentionPlace">
+          </label>
+          <label class="intention-field">
+            <span>Moment</span>
+            <input type="datetime-local" name="at" data-spiral-target="intentionAt">
+          </label>
+        </div>
+        <p class="intention-feedback" role="status" data-spiral-target="intentionFeedback" hidden></p>
+        <div class="intention-actions">
+          <button type="button" class="btn-outline" data-action="spiral#skipIntention">Plus tard</button>
+          <button type="submit" class="btn-save">Enregistrer</button>
+        </div>
+      </form>
+
       <%# Vue d'ensemble (US08) : bulle montrée une seule fois, bouton toujours visible, pincement équivalent %>
       <div class="spiral-bubble" role="status" data-spiral-target="bubble" hidden>
         <span>Pincez la spirale pour voir tout le chemin</span>
@@ -123,8 +143,9 @@
               <p class="shrink-feedback" role="status" data-spiral-target="shrinkFeedback" data-step-id="<%= step.id %>" hidden></p>
 
               <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
-              <p class="postpone-info" data-spiral-target="postponeInfo" data-step-id="<%= step.id %>"<%= " hidden" unless step.postponed? %>>
-                <%= "Reviendra #{slot_label(step.postponed_until)}" if step.postponed? %>
+              <% place = step.intention&.place %>
+              <p class="postpone-info" data-spiral-target="postponeInfo" data-step-id="<%= step.id %>"<%= " hidden" unless step.postponed? || place %>>
+                <%= [("Reviendra #{slot_label(step.postponed_until)}" if step.postponed?), place].compact.join(" · ") %>
               </p>
               <div class="postpone-panel" data-spiral-target="postponePanel" data-step-id="<%= step.id %>" hidden>
                 <p class="postpone-title">Quand voulez-vous la reprendre ?</p>

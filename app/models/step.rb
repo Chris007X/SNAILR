@@ -1,5 +1,6 @@
 class Step < ApplicationRecord
   belongs_to :objective
+  has_one :intention, dependent: :destroy
 
   validates :done, inclusion: { in: [false, true] }
   validates :position, numericality: { greater_than_or_equal_to: 1 }
@@ -42,6 +43,19 @@ class Step < ApplicationRecord
 
   def postponed?
     postponed_until.present? && postponed_until > Time.current
+  end
+
+  # Enregistre l'intention ; le moment saisi devient le créneau de relance de l'étape (US21).
+  def record_intention!(place:, at:)
+    moment = at.present? ? Time.zone.parse(at.to_s) : nil
+    raise ArgumentError, "moment passé" if moment && moment <= Time.current
+
+    transaction do
+      intention&.destroy
+      created = create_intention!(place: place, at: moment)
+      update!(postponed_until: moment) if moment
+      created
+    end
   end
 
   private

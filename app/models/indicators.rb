@@ -44,10 +44,35 @@ module Indicators
     where name = 'session_fermee' and (properties->>'duree_s')::int > 5
   SQL
 
+# Taux de validation des étapes avec une intention (où ou quand) contre sans (US21).
+  TAUX_AVEC_INTENTION = <<~SQL.freeze
+    select count(*) filter (where s.done_at is not null)::float / nullif(count(*), 0) as valeur
+    from steps s
+    join intentions i on i.step_id = s.id
+    where i.created_at <= now() - interval '7 days'
+  SQL
+
+  TAUX_SANS_INTENTION = <<~SQL.freeze
+    with en_cours as (
+      select s.id, s.done_at,
+        case when s.position = 1 then o.created_at
+             else lag(s.done_at) over (partition by s.objective_id order by s.position)
+        end as depuis
+      from steps s
+      join objectives o on o.id = s.objective_id
+    )
+    select count(*) filter (where e.done_at is not null)::float / nullif(count(*), 0) as valeur
+    from en_cours e
+    left join intentions i on i.step_id = e.id
+    where i.id is null and e.depuis is not null and e.depuis <= now() - interval '7 days'
+  SQL
+
   QUERIES = {
     "Retour à 7 jours" => RETOUR_7_JOURS,
     "Taux d'étapes terminées" => TAUX_ETAPES_TERMINEES,
-    "Durée médiane de session (s)" => DUREE_MEDIANE_SESSION
+    "Durée médiane de session (s)" => DUREE_MEDIANE_SESSION,
+    "Étapes terminées avec intention" => TAUX_AVEC_INTENTION,
+    "Étapes terminées sans intention" => TAUX_SANS_INTENTION
   }.freeze
 
   def self.compute

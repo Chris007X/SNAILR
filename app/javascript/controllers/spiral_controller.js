@@ -7,7 +7,8 @@ export default class extends Controller {
                     "score", "scoreTier", "scorePoints", "badges",
                     "bubble", "overviewTrigger", "overviewStep",
                     "shrinkButton", "shrinkFeedback",
-                    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeInfo"]
+                    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeInfo",
+                    "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback"]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
@@ -216,6 +217,57 @@ export default class extends Controller {
     this.closingTarget.hidden = false
     if (data.score) this.updateScore(data.score)
     this.maybeShowBubble()
+
+    // 4. Intention pour la suivante (US21)
+    if (data.next_step_id) this.askIntention(data.next_step_id)
+  }
+
+  // « Où et quand ferez-vous la suivante ? » : deux champs facultatifs, « Plus tard » pour passer
+  askIntention(stepId) {
+    if (!this.hasIntentionFormTarget) return
+    this.intentionStepId = stepId
+    this.intentionPlaceTarget.value = ""
+    this.intentionAtTarget.value = ""
+    this.intentionFeedbackTarget.hidden = true
+    this.intentionFormTarget.hidden = false
+  }
+
+  skipIntention() {
+    this.intentionFormTarget.hidden = true
+  }
+
+  async saveIntention(event) {
+    event.preventDefault()
+    const place = this.intentionPlaceTarget.value.trim()
+    const at = this.intentionAtTarget.value
+    if (!place && !at) { this.skipIntention(); return }
+
+    const body = new FormData()
+    body.append("place", place)
+    body.append("at", at)
+    const response = await fetch(`/steps/${this.intentionStepId}/intention`, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
+        "Accept": "application/json"
+      },
+      body
+    })
+    const data = await response.json().catch(() => ({}))
+
+    const feedback = this.intentionFeedbackTarget
+    feedback.hidden = false
+    if (!response.ok) { feedback.textContent = data.error || "Choisissez un moment à venir"; return }
+
+    feedback.textContent = ["C'est noté", data.label ? `pour ${data.label}` : null, data.place ? `(${data.place})` : null]
+      .filter(Boolean).join(" ") + "."
+    const info = this.forStep(this.postponeInfoTargets, this.intentionStepId)
+    if (info) {
+      info.textContent = [data.label ? `Reviendra ${data.label}` : null, data.place].filter(Boolean).join(" · ")
+      info.hidden = false
+    }
+    await this.wait(1500)
+    this.intentionFormTarget.hidden = true
   }
 
   // Le score ne descend jamais : on ne fait que remplacer par un palier égal ou supérieur.

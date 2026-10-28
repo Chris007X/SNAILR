@@ -5,11 +5,23 @@ class IndicatorsTest < ActiveSupport::TestCase
     @user = User.create!(anonymous_token: SecureRandom.uuid)
   end
 
-  test "sans donnée, les trois indicateurs sont vides sans erreur" do
+  test "sans donnée, les indicateurs sont vides sans erreur" do
     values = Indicators.compute
 
-    assert_equal 3, values.size
+    assert_equal 5, values.size
     assert values.values.all?(&:nil?)
+  end
+
+  test "taux avec et sans intention (US21)" do
+    objective = @user.objectives.create!(title: "Apprendre le piano", created_at: 10.days.ago)
+    with = objective.steps.create!(position: 1, title: "Jouer la gamme de do")
+    Intention.create!(step: with, place: "salon", created_at: 9.days.ago)
+    with.update!(done: true, done_at: 8.days.ago)
+    objective.steps.create!(position: 2, title: "Lire la clé de sol")
+
+    values = Indicators.compute
+    assert_in_delta 1.0, values["Étapes terminées avec intention"], 0.001
+    assert_in_delta 0.0, values["Étapes terminées sans intention"], 0.001
   end
 
   test "retour à 7 jours : une session entre J+5 et J+9 compte" do

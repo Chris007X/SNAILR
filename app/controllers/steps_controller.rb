@@ -37,6 +37,24 @@ class StepsController < ApplicationController
     render json: { error: "Choisissez un moment à venir" }, status: :unprocessable_entity
   end
 
+  # Intention d'implémentation (US21) : où et quand la personne fera cette étape.
+  def intention
+    step = Step.find(params[:id])
+    return head :forbidden unless step.objective.user == current_user
+    return render json: { error: "Cette étape est déjà faite" }, status: :unprocessable_entity if step.done
+
+    intention = step.record_intention!(place: params[:place], at: params[:at])
+    Event.track(current_user, "intention_saisie",
+                objectif_id: step.objective_id, numero: step.position,
+                lieu_rempli: intention.place.present?, moment_rempli: intention.at.present?)
+
+    render json: { place: intention.place, label: intention.at && helpers.slot_label(intention.at) }
+  rescue ArgumentError
+    render json: { error: "Choisissez un moment à venir" }, status: :unprocessable_entity
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.first }, status: :unprocessable_entity
+  end
+
   # « C'est fait » (US04) : seule l'étape en cours se valide, et jamais dans l'autre sens.
   # En version B, l'étape validée rapporte des points (US16).
   def mark_step_as_done

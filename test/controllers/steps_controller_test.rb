@@ -195,6 +195,40 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".postpone-info:not([hidden])", /Reviendra .* à 19 h/
   end
 
+  test "l'intention « où et quand » est enregistrée et le moment devient le créneau de relance (US21)" do
+    moment = 3.days.from_now.change(hour: 10, min: 0)
+
+    post intention_step_path(@steps[1]), params: { place: "  dans le salon ", at: moment.strftime("%Y-%m-%dT%H:%M") },
+                                         headers: { "Accept" => "application/json" }
+
+    assert_response :success
+    assert_equal "dans le salon", response.parsed_body["place"]
+    assert_match "à 10 h", response.parsed_body["label"]
+    intention = @steps[1].reload.intention
+    assert_equal "dans le salon", intention.place
+    assert_equal moment.to_i, intention.at.to_i
+    assert_equal moment.to_i, @steps[1].postponed_until.to_i
+
+    event = Event.find_by(name: "intention_saisie")
+    assert_equal true, event.properties["lieu_rempli"]
+    assert_equal true, event.properties["moment_rempli"]
+    assert_equal 2, event.properties["numero"]
+
+    get objective_path(@objective)
+    assert_select ".postpone-info:not([hidden])", /Reviendra .* à 10 h · dans le salon/
+    assert_select ".intention-form[hidden] .intention-title", "Où et quand ferez-vous la suivante ?"
+    assert_select ".intention-form button", "Plus tard"
+  end
+
+  test "une intention sans lieu ni moment, ou avec un moment passé, est refusée" do
+    post intention_step_path(@steps[0]), params: { place: "", at: "" }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+
+    post intention_step_path(@steps[0]), params: { place: "salon", at: "2020-01-01T10:00" }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+    assert_nil @steps[0].reload.intention
+  end
+
   test "« Pas aujourd'hui » refuse une étape qui n'est pas en cours et un moment passé" do
     post postpone_step_path(@steps[2]), params: { slot: "demain_soir" }, headers: { "Accept" => "application/json" }
     assert_response :unprocessable_entity

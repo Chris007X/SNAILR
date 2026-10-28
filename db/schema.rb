@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_160000) do
     t.bigint "user_id", null: false
     t.index ["name", "created_at"], name: "index_events_on_name_and_created_at"
     t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "intentions", force: :cascade do |t|
+    t.datetime "at"
+    t.datetime "created_at", null: false
+    t.string "place"
+    t.bigint "step_id", null: false
+    t.index ["step_id"], name: "index_intentions_on_step_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -229,6 +237,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_160000) do
   add_foreign_key "chats", "objectives"
   add_foreign_key "chats", "users"
   add_foreign_key "events", "users"
+  add_foreign_key "intentions", "steps"
   add_foreign_key "messages", "chats"
   add_foreign_key "objectives", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

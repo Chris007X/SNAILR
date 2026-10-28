@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       patch :mark_step_as_done
       post :shrink
       post :postpone
+      post :intention
     end
   end
 end

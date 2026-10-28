@@ -32,6 +32,8 @@ Les requêtes sont dans `app/models/indicators.rb`.
 | `vue_ensemble` | Ouverture de « Tout le chemin » | `declencheur` : bouton ou pincement | `spiral_controller.js` puis `EventsController` |
 | `pas_aujourdhui` | Clic sur « Pas aujourd'hui » | `objectif_id`, `numero`, `creneau`, `date` | `StepsController#postpone` |
 | `points_gagnes` | Après `etape_validee`, version B seulement | `points`, `total`, `objectif_id`, `objectif_principal` | `Scoring.award!` |
+| `intention_saisie` | Lieu ou moment saisi après une validation | `objectif_id`, `numero`, `lieu_rempli`, `moment_rempli` | `StepsController#intention` |
+| `objectif_principal_change` | « Rendre principal » | `objectif_id`, `objectifs_ouverts` | `ObjectivesController#make_principal` |
 | `session_fermee` | L'onglet passe en arrière-plan ou se ferme | `session_id`, `duree_s` | `session_controller.js` (navigateur) puis `EventsController` |
 
 `session_fermee` est envoyé par le navigateur à chaque passage en arrière-plan. Le serveur garde une seule ligne par session, avec la dernière durée connue.
@@ -45,6 +47,7 @@ Les autres événements du plan de marquage (`trop_gros`, `vue_ensemble`, `relan
 | Retour à 7 jours | Part des visiteurs avec une `session_ouverte` entre J+5 et J+9 après leur première session, parmi ceux dont la première session date d'au moins 9 jours | 40 % |
 | Taux d'étapes terminées | Part des étapes validées parmi celles devenues « en cours » depuis au moins 7 jours. Une étape est en cours depuis la création de l'objectif (étape 1) ou la validation de la précédente | 50 % |
 | Durée médiane de session | Médiane de `duree_s` sur les `session_fermee` de plus de 5 secondes | Mesurée, sans cible |
+| Étapes terminées avec et sans intention (US21) | Même règle que le taux d'étapes terminées, séparée selon qu'une intention (lieu ou moment) a été saisie pour l'étape | Comparaison, sans cible |
 
 ## Consulter les événements à la main
 
