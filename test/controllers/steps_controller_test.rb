@@ -107,8 +107,8 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 20, User.last.total_xp
 
     get objective_path(@objective)
-    assert_select ".score[data-tier=1] .score-tier", "Palier 1 : premier pas"
-    assert_select "#score-points[hidden]", "20 points"
+    assert_select ".score[data-tier=1] .tier-name", "Palier 1 : premier pas"
+    assert_select "#score-points", "20 points"
     assert_select ".score-badges", /Badge : première étape faite/
   end
 
@@ -171,9 +171,9 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
   test "la fenêtre de l'étape en cours propose « Pas aujourd'hui » et « Trop gros » à côté de « C'est fait »" do
     get objective_path(@objective)
 
-    assert_select ".btn-shrink", 10
-    assert_select ".btn-shrink:not([hidden])[data-step-id=?]", @steps[0].id.to_s, 2
-    assert_select ".postpone-panel[hidden]", 5
+    assert_select ".btn-shrink[data-step-id=?]", @steps[0].id.to_s, 1
+    assert_select ".btn-postpone[data-step-id=?]", @steps[0].id.to_s, 1
+    assert_select ".postpone-panel[hidden]", 1
     assert_select ".btn-choice", /Demain soir/
   end
 
@@ -263,10 +263,11 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
 
     get objective_path(@objective)
 
-    assert_select ".btn-complete", 4
-    assert_select ".btn-complete:not([hidden])", 1
-    assert_select ".btn-complete:not([hidden])[data-step-id=?]", @steps[1].id.to_s
-    assert_select ".spiral-closing[hidden]", "Rien d'autre à faire aujourd'hui."
+    assert_select ".btn-complete", 1
+    assert_select ".btn-complete[data-step-id=?]", @steps[1].id.to_s
+    assert_select ".current-title", "Jouer la gamme numéro 2"
+    assert_select ".screen-kicker", "Étape 2 sur 5"
+    assert_select ".spiral-closing[hidden] .card-text", "Rien d'autre à faire aujourd'hui."
     assert_select ".progress-label", "1 sur 5 étapes"
   end
 end

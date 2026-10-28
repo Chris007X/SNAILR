@@ -1,58 +1,52 @@
 <% content_for :title, "Mes objectifs · SnailR" %>
-<% content_for :head do %>
-  <style>
-    header { display: none; }
-    #main-content { padding: 0; margin: 0; }
-  </style>
-<% end %>
 
-<div class="creation-page">
-  <div class="creation-container objectives-page">
+<div class="screen objectives-page">
+  <header class="screen-header">
+    <div>
+      <p class="screen-kicker">Mes objectifs</p>
+      <p class="screen-sub">SnailR</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
 
-    <p class="brand-small">SnailR</p>
-    <h1 class="hero-headline">Mes objectifs</h1>
+  <% if notice %>
+    <p class="notice account-notice" role="status"><%= notice %></p>
+  <% end %>
 
-    <% if notice %>
-      <p class="account-notice" role="status"><%= notice %></p>
-    <% end %>
-
-    <% if @objectives.empty? %>
-      <p class="footer-note">Aucun objectif pour l'instant.</p>
-    <% else %>
-      <ul class="objective-list">
-        <% @objectives.each do |objective| %>
-          <% steps = objective.steps %>
-          <% done_count = steps.count(&:done) %>
-          <% last_done = steps.filter_map(&:done_at).max %>
-          <li class="objective-card<%= " is-principal" if objective.principal? %>">
-            <%= link_to objective_path(objective), class: "objective-link" do %>
-              <span class="objective-title"><%= objective.title %></span>
-              <% if steps.any? %>
-                <%# Avancée en texte et en jauge (US14) : étapes faites sur étapes totales, jamais un pourcentage %>
-                <span class="objective-progress"><%= done_count %> sur <%= steps.size %> étapes faites</span>
-                <span class="objective-track" aria-hidden="true"><span class="objective-fill" style="width: <%= (done_count * 100.0 / steps.size).round %>%"></span></span>
-                <span class="objective-status">
-                  <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %><%= " · principal" if objective.principal? %>
-                </span>
-              <% else %>
-                <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
-              <% end %>
+  <% if @objectives.empty? %>
+    <p class="note">Aucun objectif pour l'instant.</p>
+  <% else %>
+    <ul class="list objective-list">
+      <% @objectives.each do |objective| %>
+        <% steps = objective.steps %>
+        <% done_count = steps.count(&:done) %>
+        <% last_done = steps.filter_map(&:done_at).max %>
+        <li class="objective-card<%= " is-principal" if objective.principal? %>">
+          <%= link_to objective_path(objective), class: "objective-link" do %>
+            <span class="objective-title"><%= objective.title %></span>
+            <% if steps.any? %>
+              <span class="objective-progress"><%= done_count %> sur <%= steps.size %> étapes faites</span>
+              <span class="objective-track" aria-hidden="true"><span class="objective-fill" style="width: <%= (done_count * 100.0 / steps.size).round %>%"></span></span>
+              <span class="objective-status">
+                <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %><%= " · principal" if objective.principal? %>
+              </span>
+            <% else %>
+              <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
             <% end %>
-            <% if !objective.principal? && objective.open? %>
-              <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
+          <% end %>
+          <% if !objective.principal? && objective.open? %>
+            <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 
-    <% if @open_count >= Objective::MAX_OPEN %>
-      <p class="footer-note">Vous avez <%= Objective::MAX_OPEN %> objectifs en cours, c'est le maximum. Terminez-en un avant d'en ouvrir un autre.</p>
-    <% else %>
-      <%= link_to "Nouvel objectif", new_objective_path, class: "btn-primary" %>
-    <% end %>
+  <% if @open_count >= Objective::MAX_OPEN %>
+    <p class="note">Vous avez <%= Objective::MAX_OPEN %> objectifs en cours, c'est le maximum. Terminez-en un avant d'en ouvrir un autre.</p>
+  <% else %>
+    <%= link_to "Nouvel objectif", new_objective_path, class: "btn-primary" %>
+  <% end %>
 
-    <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
-
-  </div>
+  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
 </div>

@@ -1,4 +1,18 @@
+<%# Écran 2 et 3 de la maquette : en-tête, spirale existante, étape en cours, jauge, actions, retours %>
 <div id="spiral-section">
+  <% current = objective.current_step %>
+  <% done_count = steps.count(&:done) %>
+
+  <header class="screen-header">
+    <div>
+      <p class="screen-kicker">
+        <% if objective.failed? || steps.empty? %>Votre objectif<% elsif current %>Étape <%= current.position %> sur <%= steps.size %><% else %>Objectif terminé<% end %>
+      </p>
+      <p class="screen-sub"><%= objective.title %></p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
   <% if objective.failed? %>
     <div class="spiral-failed" role="alert">
       <p class="spiral-failed-text">Je n'ai pas réussi à découper cet objectif. Essayez de le formuler autrement.</p>
@@ -14,76 +28,117 @@
       <p class="loading-text">Je cherche votre première étape</p>
     </div>
   <% else %>
-  <% current = objective.current_step %>
-  <% done_count = steps.count(&:done) %>
-  <% progress = steps.any? ? (done_count * 100.0 / steps.size).round : 0 %>
+  <% progress = (done_count * 100.0 / steps.size).round %>
+  <% steps_json = steps.map { |s|
+       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s),
+         info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
+     }.to_json %>
 
   <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>">
-    <div id="spiral-container"
-         data-spiral-target="container"
-         data-steps="<%= steps.map { |s| { id: s.id, position: s.position, title: s.title, done: s.done } }.to_json %>">
-      <canvas id="spiral-canvas" aria-hidden="true"></canvas>
+
+    <div class="spiral-stage">
+      <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
+        <canvas id="spiral-canvas" aria-hidden="true"></canvas>
+      </div>
     </div>
 
-    <div class="spiral-footer">
-      <p class="spiral-closing" role="status" data-spiral-target="closing" hidden>Rien d'autre à faire aujourd'hui.</p>
+    <%# L'étape en cours %>
+    <section class="current-step" aria-live="polite" data-spiral-target="currentCard"<%= " hidden" unless current %>>
+      <span class="tag" data-spiral-target="currentMeta"><%= current ? step_meta(current) : "" %></span>
+      <p class="current-title" data-spiral-target="currentTitle"><%= current&.title %></p>
+      <p class="current-info postpone-info" data-spiral-target="postponeInfo"<%= " hidden" if current.nil? || !(current.postponed? || current.intention&.place) %>>
+        <%= current ? [(current.postponed? ? "Reviendra #{slot_label(current.postponed_until)}" : nil), current.intention&.place].compact.join(" · ") : "" %>
+      </p>
+    </section>
 
-      <%# Intention d'implémentation (US21) : après la clôture, deux champs facultatifs et « Plus tard » %>
-      <form class="intention-form" data-spiral-target="intentionForm" data-action="submit->spiral#saveIntention" hidden>
-        <p class="intention-title" id="intention-title">Où et quand ferez-vous la suivante ?</p>
-        <div class="intention-fields">
-          <label class="intention-field">
-            <span>Lieu</span>
-            <input type="text" name="place" maxlength="80" autocomplete="off" data-spiral-target="intentionPlace">
-          </label>
-          <label class="intention-field">
-            <span>Moment</span>
-            <input type="datetime-local" name="at" data-spiral-target="intentionAt">
-          </label>
-        </div>
-        <p class="intention-feedback" role="status" data-spiral-target="intentionFeedback" hidden></p>
-        <div class="intention-actions">
-          <button type="button" class="btn-outline" data-action="spiral#skipIntention">Plus tard</button>
-          <button type="submit" class="btn-save">Enregistrer</button>
-        </div>
-      </form>
-
-      <%# Vue d'ensemble (US08) : bulle montrée une seule fois, bouton toujours visible, pincement équivalent %>
-      <div class="spiral-bubble" role="status" data-spiral-target="bubble" hidden>
-        <span>Pincez la spirale pour voir tout le chemin</span>
-        <button type="button" class="bubble-close" data-action="spiral#closeBubble" aria-label="Fermer">&times;</button>
+    <div class="gauge">
+      <div class="gauge-track" aria-hidden="true">
+        <span class="gauge-fill" data-spiral-target="fill" style="width: <%= progress %>%"></span>
       </div>
-      <button type="button" class="btn-outline"
-              data-action="spiral#openOverview"
-              data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
-      <%# Déclencheur caché pour le pincement : ouvre la même vue sans repasser par l'action du bouton %>
-      <button type="button" hidden tabindex="-1" aria-hidden="true"
-              data-spiral-target="overviewTrigger"
-              data-bs-toggle="modal" data-bs-target="#overviewModal"></button>
-
-      <div class="progress-bar-wrapper" id="progress-bar-wrapper">
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" data-spiral-target="fill" style="width: <%= progress %>%"></div>
-        </div>
-        <span class="progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
-      </div>
-
-      <%# Rendu aussi hors requête (diffusion Turbo du job) : la variante vient du propriétaire de l'objectif %>
-      <% if objective.user.variant_b? %>
-        <% score = Scoring.summary(objective.user, done_count) %>
-        <div class="score" data-spiral-target="score" data-tier="<%= score[:palier] %>">
-          <button type="button" class="score-tier"
-                  data-spiral-target="scoreTier"
-                  data-action="spiral#toggleScore"
-                  aria-expanded="false" aria-controls="score-points"><%= score[:palier_label] %></button>
-          <p id="score-points" class="score-points" data-spiral-target="scorePoints" hidden><%= score[:points_label] %></p>
-          <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>>
-            <%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %>
-          </p>
-        </div>
-      <% end %>
+      <span class="gauge-label progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
     </div>
 
+    <div class="actions" data-spiral-target="actions"<%= " hidden" unless current %>>
+      <button type="button" class="btn-primary btn-complete"
+              data-spiral-target="completeButton"
+              data-action="spiral#complete"
+              data-step-id="<%= current&.id %>">C'est fait</button>
+      <div style="height: 10px"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary btn-shrink"
+                data-spiral-target="shrinkButton"
+                data-action="spiral#shrink"
+                data-step-id="<%= current&.id %>">Trop gros</button>
+        <button type="button" class="btn-secondary btn-postpone"
+                data-spiral-target="postponeButton"
+                data-action="spiral#togglePostpone"
+                data-step-id="<%= current&.id %>"
+                aria-expanded="false">Pas aujourd'hui</button>
+      </div>
+    </div>
+
+    <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
+
+    <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
+    <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
+      <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
+      <div class="chips">
+        <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
+        <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
+        <label class="chip btn-choice">
+          <span>Je choisis</span>
+          <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
+        </label>
+        <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+      </div>
+      <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
+    </div>
+
+    <%# Bandeau de clôture (US04) %>
+    <div class="card spiral-closing" role="status" data-spiral-target="closing" hidden>
+      <p class="card-title" data-spiral-target="closingTitle">Étape faite.</p>
+      <p class="card-text">Rien d'autre à faire aujourd'hui.</p>
+    </div>
+
+    <%# Palier et badges, version B seulement (US16) ; la variante vient du propriétaire, le partiel est aussi diffusé hors requête %>
+    <% if objective.user.variant_b? %>
+      <% score = Scoring.summary(objective.user, done_count) %>
+      <div class="score" data-spiral-target="score" data-tier="<%= score[:palier] %>">
+        <button type="button" class="tier score-tier" data-action="spiral#toggleScore" aria-expanded="false" aria-controls="score-points">
+          <span class="tier-dot" aria-hidden="true"></span>
+          <span class="tier-name" data-spiral-target="scoreTier"><%= score[:palier_label] %></span>
+          <span class="tier-points score-points" id="score-points" data-spiral-target="scorePoints"><%= score[:points_label] %></span>
+        </button>
+        <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>><%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %></p>
+      </div>
+    <% end %>
+
+    <%# Intention d'implémentation (US21) %>
+    <form class="intention-form" data-spiral-target="intentionForm" data-action="submit->spiral#saveIntention" hidden>
+      <p class="intention-title">Où et quand ferez-vous la suivante ?</p>
+      <div class="intention-fields">
+        <label class="intention-field"><span>Lieu</span><input type="text" name="place" maxlength="80" autocomplete="off" data-spiral-target="intentionPlace"></label>
+        <label class="intention-field"><span>Moment</span><input type="datetime-local" name="at" data-spiral-target="intentionAt"></label>
+      </div>
+      <p class="feedback" role="status" data-spiral-target="intentionFeedback" hidden></p>
+      <div class="intention-actions">
+        <button type="button" class="btn-text" data-action="spiral#skipIntention">Plus tard</button>
+        <button type="submit" class="btn-primary btn-save" style="width: auto">Enregistrer</button>
+      </div>
+    </form>
+
+    <%# Vue d'ensemble (US08) : bulle une seule fois, bouton toujours disponible, pincement équivalent %>
+    <div class="help-bubble spiral-bubble" role="status" data-spiral-target="bubble" hidden>
+      <p class="help-text">Pincez la spirale pour voir tout le chemin</p>
+      <div class="help-actions">
+        <button type="button" class="btn-secondary" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+        <button type="button" class="btn-text bubble-close" data-action="spiral#closeBubble">Fermer</button>
+      </div>
+    </div>
+    <button type="button" class="btn-text btn-outline" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+    <button type="button" hidden tabindex="-1" aria-hidden="true" data-spiral-target="overviewTrigger" data-bs-toggle="modal" data-bs-target="#overviewModal"></button>
+
+    <%# Fenêtre « Tout le chemin » %>
     <div class="modal fade" id="overviewModal" tabindex="-1" aria-hidden="true" aria-labelledby="overviewTitle">
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -92,96 +147,49 @@
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
           </div>
           <div class="modal-body">
-            <ol class="overview-list">
+            <ol class="list overview-list">
               <% steps.each do |step| %>
                 <% state = step.done ? "faite" : (step == current ? "en cours" : "à venir") %>
-                <li class="overview-step<%= " is-done" if step.done %><%= " is-current" if step == current %>"
+                <li class="list-row overview-step<%= " is-done" if step.done %><%= " is-current" if step == current %>"
                     data-spiral-target="overviewStep" data-step-id="<%= step.id %>">
-                  <span class="overview-number" aria-hidden="true"><%= step.position %></span>
-                  <span class="overview-text">
-                    <span class="overview-title"><%= step.title %></span>
-                    <span class="overview-meta"><%= "#{step_meta(step)} · " if step_meta(step).present? %><span data-overview-state><%= state %></span></span>
+                  <span class="list-number overview-number" aria-hidden="true"><%= step.position %></span>
+                  <span class="list-text">
+                    <span class="list-title overview-title"><%= step.title %></span>
+                    <span class="list-meta overview-meta"><%= "#{step_meta(step)} · " if step_meta(step).present? %><span data-overview-state><%= state %></span></span>
                   </span>
                 </li>
               <% end %>
             </ol>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
+            <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
           </div>
         </div>
       </div>
     </div>
 
+    <%# Une fenêtre de détail par étape, ouverte au clic sur son point %>
     <% steps.each do |step| %>
       <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true" aria-labelledby="stepModalTitle-<%= step.id %>">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
-            <div class="modal-corner" aria-hidden="true"><%= step.position %></div>
             <div class="modal-header">
-              <div class="modal-title-wrapper flex-column">
-                <span class="modal-index">Étape <%= step.position %><%= " · #{kind_label(step.kind)}" if step.kind %></span>
-                <span class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></span>
+              <div>
+                <p class="modal-kicker modal-index">Étape <%= step.position %><%= " · #{kind_label(step.kind)}" if step.kind %></p>
+                <p class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></p>
               </div>
               <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body">
-              <div class="fib-status">
-                <% if step.done %>
-                  <span class="status-done" data-spiral-target="status" data-step-id="<%= step.id %>">&#10003; Terminée</span>
-                <% elsif step == current %>
-                  <span class="status-pending" data-spiral-target="status" data-step-id="<%= step.id %>">&#9675; En cours</span>
-                <% else %>
-                  <span class="status-pending" data-spiral-target="status" data-step-id="<%= step.id %>">&#9675; À venir</span>
-                <% end %>
-                <% if step_meta(step).present? %>
-                  <div class="fib-ratio"><strong><%= step_meta(step) %></strong></div>
-                <% end %>
-              </div>
-            </div>
-            <% unless step.done %>
-              <p class="shrink-feedback" role="status" data-spiral-target="shrinkFeedback" data-step-id="<%= step.id %>" hidden></p>
-
-              <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
-              <% place = step.intention&.place %>
-              <p class="postpone-info" data-spiral-target="postponeInfo" data-step-id="<%= step.id %>"<%= " hidden" unless step.postponed? || place %>>
-                <%= [("Reviendra #{slot_label(step.postponed_until)}" if step.postponed?), place].compact.join(" · ") %>
+              <p class="modal-text fib-status">
+                <span data-spiral-target="status" data-step-id="<%= step.id %>"><%= step.done ? "Terminée" : (step == current ? "En cours" : "À venir") %></span>
+                <% if step_meta(step).present? %> · <span class="fib-ratio"><strong><%= step_meta(step) %></strong></span><% end %>
               </p>
-              <div class="postpone-panel" data-spiral-target="postponePanel" data-step-id="<%= step.id %>" hidden>
-                <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
-                <div class="postpone-choices">
-                  <button type="button" class="btn-choice" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="demain_soir">Demain soir</button>
-                  <button type="button" class="btn-choice" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="samedi_matin">Samedi matin</button>
-                  <label class="btn-choice postpone-custom">
-                    <span>Je choisis</span>
-                    <input type="datetime-local" data-spiral-target="postponeInput" data-step-id="<%= step.id %>" aria-label="Date et heure choisies">
-                  </label>
-                  <button type="button" class="btn-choice btn-choice--confirm" data-action="spiral#postpone" data-step-id="<%= step.id %>" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
-                </div>
-              </div>
-            <% end %>
-            <div class="modal-footer justify-content-between">
-              <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
-              <% unless step.done %>
-                <div class="modal-actions">
-                  <button type="button" class="btn-shrink"
-                          data-spiral-target="postponeButton"
-                          data-action="spiral#togglePostpone"
-                          data-step-id="<%= step.id %>"
-                          aria-expanded="false"
-                          <%= "hidden" unless step == current %>>Pas aujourd'hui</button>
-                  <button type="button" class="btn-shrink"
-                          data-spiral-target="shrinkButton"
-                          data-action="spiral#shrink"
-                          data-step-id="<%= step.id %>"
-                          <%= "hidden" unless step == current %>>Trop gros</button>
-                  <button type="button" class="btn-complete"
-                          data-spiral-target="completeButton"
-                          data-action="spiral#complete"
-                          data-step-id="<%= step.id %>"
-                          <%= "hidden" unless step == current %>>C'est fait</button>
-                </div>
-              <% end %>
+              <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
+              <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
             </div>
           </div>
         </div>

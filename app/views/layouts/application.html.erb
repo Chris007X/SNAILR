@@ -4,14 +4,14 @@
     <title><%= content_for(:title) || "SnailR" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Snailr">
+    <meta name="application-name" content="SnailR">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <meta name="theme-color" content="#1C1C1A">
+    <meta name="theme-color" content="#F7F4EF">
     <meta name="apple-mobile-web-app-title" content="SnailR">
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
@@ -29,11 +29,6 @@
       data-session-started-at-value="<%= tracking_session[:started_at] %>"
       data-session-url-value="<%= events_path %>">
   <%= link_to "Aller au contenu principal", "#main-content", class: "visually-hidden-focusable" %>
-  <%= render "shared/user_avatar" %>
-  <header>
-    <%# render "shared/navbar" %>
-    <%= render "shared/flashes" %>
-  </header>
 
   <main id="main-content">
     <%= yield %>

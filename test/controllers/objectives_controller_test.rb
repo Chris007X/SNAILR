@@ -42,7 +42,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
     get root_path
     assert_response :success
-    assert_select "h1", "Un objectif trop gros ? On commence petit."
+    assert_select ".screen-title", "Un objectif trop gros ? On commence petit."
 
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     objective.make_principal!
@@ -58,7 +58,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_response :success
-    assert_select ".completed-note", "Objectif terminé. Un autre ?"
+    assert_select ".notice", "Objectif terminé. Un autre ?"
   end
 
   test "un nouvel objectif devient le principal à la place de l'ancien" do
@@ -82,7 +82,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get objectives_path
     assert_response :success
-    assert_select "h1", "Mes objectifs"
+    assert_select ".screen-kicker", "Mes objectifs"
     assert_select ".objective-card", 2
     assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
     assert_select ".objective-card:first-child form", 0
@@ -133,7 +133,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get objectives_path
     assert_select "a.btn-primary", 0
-    assert_select ".footer-note", /c'est le maximum/
+    assert_select ".note", /c'est le maximum/
   end
 
   test "un objectif valide est créé puis découpé en tâche de fond" do

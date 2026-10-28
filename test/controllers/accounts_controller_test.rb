@@ -22,7 +22,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   test "la page Compte change la version et la minorité" do
     get compte_path
     assert_response :success
-    assert_select "h1", "Compte"
+    assert_select ".screen-kicker", "Compte"
 
     patch compte_path, params: { user: { variante: "B", mineur: "0" } }
     assert_redirected_to compte_path
@@ -39,6 +39,6 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     objective.steps.create!(position: 1, title: "Jouer la gamme de do")
 
     get objective_path(objective)
-    assert_select ".objectives-show[data-variant=B]"
+    assert_select ".screen[data-variant=B]"
   end
 end

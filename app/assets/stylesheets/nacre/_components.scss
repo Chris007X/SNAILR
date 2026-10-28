@@ -1,0 +1,385 @@
+// Boutons, puces, champ, jauge, cartes, bandeau, palier, bulle, menu, fenêtre
+
+%button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: $touch;
+  padding: 0 28px;
+  border-radius: $radius-l;
+  font-family: $font;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  &:active { transform: scale(0.98); }
+  &:disabled { opacity: 0.6; cursor: wait; transform: none; }
+}
+
+.btn-primary {
+  @extend %button-base;
+  width: 100%;
+  border: none;
+  background: $indigo;
+  color: #FFFFFF;
+  box-shadow: $shadow-primary, inset 0 2px 0 rgba(255, 255, 255, 0.35);
+
+  &:hover { background: lighten($indigo, 6%); color: #FFFFFF; }
+}
+
+.btn-secondary {
+  @extend %button-base;
+  @include glass($radius-l);
+  padding: 0 24px;
+  color: $ink;
+
+  &:hover { background: rgba(255, 255, 255, 0.78); color: $ink; }
+}
+
+.btn-text {
+  @extend %button-base;
+  padding: 0 20px;
+  border: none;
+  background: transparent;
+  color: $ink;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+
+  > * { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 12px; white-space: nowrap; font-size: 1rem; }
+}
+
+// Puces (créneaux) : repos en verre, choisie en indigo
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 24px;
+  font-family: $font;
+  font-size: 1rem;
+  font-weight: 600;
+  color: $ink;
+  cursor: pointer;
+  @include glass(24px);
+
+  &:hover { background: rgba(255, 255, 255, 0.78); }
+
+  &.is-selected,
+  &--primary {
+    background: $indigo;
+    border-color: $indigo;
+    color: #FFFFFF;
+    box-shadow: $shadow-chip, inset 0 2px 0 rgba(255, 255, 255, 0.30);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  input[type="datetime-local"] {
+    border: none;
+    background: transparent;
+    font-family: $font;
+    font-size: 1rem;
+    color: $ink;
+    min-width: 0;
+    max-width: 180px;
+  }
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+// Champ : carte en verre, libellé, texte, compteur et bouton Dicter
+.field-card {
+  @include glass($radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+
+  .field-label { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: $font;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: $ink;
+    resize: none;
+    padding: 0;
+
+    &::placeholder { color: rgba(75, 71, 99, 0.6); }
+    &:focus { outline: none; }
+    &[aria-invalid="true"] { text-decoration: underline wavy $amber; }
+  }
+
+  .field-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .field-counter { font-size: 0.875rem; color: $ink-soft; }
+
+  // Le texte ne repose jamais sur le verre seul : fond de secours
+  &:focus-within { outline: 3px solid $indigo; outline-offset: 3px; }
+}
+
+.field-error {
+  font-size: 1rem;
+  font-weight: 600;
+  color: $amber;
+  text-align: left;
+
+  a { color: inherit; }
+}
+
+// Jauge : 14 px, bord filet, remplissage ambre
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .gauge-track {
+    flex: 1 1 auto;
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(31, 27, 51, 0.06);
+    border: 1px solid $line;
+    overflow: hidden;
+  }
+
+  .gauge-fill {
+    display: block;
+    height: 100%;
+    border-radius: 7px;
+    background: $amber;
+    transition: width 0.6s ease-out;
+  }
+
+  .gauge-label { font-size: 1rem; font-weight: 600; color: $ink; white-space: nowrap; }
+}
+
+// Cartes en verre
+.card {
+  @include glass($radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-title { font-size: 1.125rem; font-weight: 600; color: $ink; }
+.card-text { font-size: 1rem; color: $ink-soft; }
+
+// Petite étiquette en verre : « Action · 15 min »
+.tag {
+  @include glass(20px);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: $ink;
+}
+
+// Palier (version B) : pastille sphérique ambre, nom du palier, points
+.tier {
+  @include glass(24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 1rem;
+  color: $ink;
+  cursor: pointer;
+
+  .tier-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, #F2A36E 0%, $amber 55%, #7A3410 100%);
+    box-shadow: 0 4px 8px rgba(181, 80, 27, 0.35);
+  }
+
+  .tier-name { font-weight: 600; }
+  .tier-points { color: $ink-soft; }
+}
+
+// Menu : quatre entrées au plus, un seul niveau
+.menu {
+  position: relative;
+
+  summary {
+    list-style: none;
+    @extend %button-base;
+    @include glass($radius-l);
+    padding: 0 24px;
+    color: $ink;
+
+    &::-webkit-details-marker { display: none; }
+  }
+
+  .menu-list {
+    @include glass($radius-card);
+    box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 220px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+  }
+
+  .menu-item {
+    display: block;
+    padding: 14px 16px;
+    border-radius: 16px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: $ink;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { background: rgba(58, 52, 128, 0.08); }
+  }
+}
+
+// Fenêtre (Bootstrap) habillée en verre
+// Le texte ne repose jamais sur le verre seul : fond de secours presque opaque
+.modal-backdrop { --bs-backdrop-bg: #{$indigo}; --bs-backdrop-opacity: 0.3; }
+
+.modal-content {
+  @include glass($radius-popup);
+  box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 8px;
+  color: $ink;
+}
+
+.modal-header, .modal-footer { border: none; padding: 20px 20px 8px; }
+.modal-footer { padding: 8px 20px 20px; gap: 8px; }
+.modal-body { padding: 8px 20px; }
+.modal-title { font-size: 1.3125rem; font-weight: 600; line-height: 1.3; color: $ink; }
+.modal-kicker { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
+.modal-text { font-size: 1rem; color: $ink-soft; line-height: 1.5; }
+.btn-close { width: 44px; height: 44px; opacity: 0.6; }
+
+// Liste des objectifs et du chemin
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1rem;
+  color: $ink-soft;
+
+  .list-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid $line;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: $ink;
+  }
+
+  .list-text { display: flex; flex-direction: column; gap: 2px; }
+  .list-title { color: $ink; }
+  .list-meta { font-size: 0.9375rem; color: $ink-soft; }
+
+  &.is-current .list-number { border: 2px solid $indigo; color: $indigo; }
+  &.is-current .list-title { font-weight: 600; }
+  &.is-done .list-number { background: $amber; border-color: $amber; color: #FFFFFF; }
+}
+
+// Carte d'objectif (Mes objectifs)
+.objective-card {
+  @include glass($radius-card);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &.is-principal { border: 2px solid $indigo; }
+
+  .objective-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    text-decoration: none;
+    color: $ink;
+  }
+
+  .objective-title { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+  .objective-status { font-size: 0.9375rem; color: $ink-soft; }
+  .objective-progress { font-size: 1rem; color: $ink; }
+
+  .objective-track {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(31, 27, 51, 0.06);
+    border: 1px solid $line;
+    overflow: hidden;
+  }
+
+  .objective-fill { display: block; height: 100%; background: $amber; border-radius: 5px; }
+
+  form { flex-shrink: 0; }
+  .btn-small {
+    @extend %button-base;
+    @include glass(24px);
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 1rem;
+    color: $ink;
+  }
+}
+
+// Choix (cases et radios) du compte
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 1.0625rem;
+  color: $ink;
+  cursor: pointer;
+
+  input { width: 22px; height: 22px; accent-color: $indigo; flex-shrink: 0; }
+}
+
+fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
+
+.notice { font-size: 1rem; font-weight: 600; color: $indigo; }

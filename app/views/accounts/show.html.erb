@@ -1,52 +1,46 @@
 <% content_for :title, "Compte · SnailR" %>
-<% content_for :head do %>
-  <style>
-    header { display: none; }
-    #main-content { padding: 0; margin: 0; }
-  </style>
-<% end %>
 
-<div class="creation-page">
-  <div class="creation-container account-page">
+<div class="screen account-page">
+  <header class="screen-header">
+    <div>
+      <p class="screen-kicker">Compte</p>
+      <p class="screen-sub">SnailR</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
 
-    <p class="brand-small">SnailR</p>
-    <h1 class="hero-headline">Compte</h1>
+  <% if notice %>
+    <p class="notice account-notice" role="status"><%= notice %></p>
+  <% end %>
 
-    <% if notice %>
-      <p class="account-notice" role="status"><%= notice %></p>
-    <% end %>
-
-    <%= form_with model: current_user, url: compte_path, method: :patch, class: "creation-form" do |f| %>
-      <fieldset class="field">
-        <legend class="field-label">Version de SnailR</legend>
-        <% User::VARIANTS.each do |variant| %>
-          <label class="choice">
-            <%= f.radio_button :variante, variant, disabled: current_user.mineur? %>
-            <span>Version <%= variant %><%= " : points et badges" if variant == "B" %></span>
-          </label>
-        <% end %>
-        <% if current_user.mineur? %>
-          <p class="field-counter" style="text-align: left">La version B n'est pas proposée aux personnes mineures.</p>
-        <% end %>
-      </fieldset>
-
-      <div class="field">
+  <%= form_with model: current_user, url: compte_path, method: :patch, class: "card" do |f| %>
+    <fieldset>
+      <legend>Version de SnailR</legend>
+      <% User::VARIANTS.each do |variant| %>
         <label class="choice">
-          <%= f.check_box :mineur %>
-          <span>J'ai moins de 18 ans</span>
+          <%= f.radio_button :variante, variant, disabled: current_user.mineur? %>
+          <span>Version <%= variant %><%= " : points et badges" if variant == "B" %></span>
         </label>
-      </div>
+      <% end %>
+      <% if current_user.mineur? %>
+        <p class="card-text">La version B n'est pas proposée aux personnes mineures.</p>
+      <% end %>
+    </fieldset>
 
-      <%= f.button "Enregistrer", type: :submit, class: "btn-primary" %>
-    <% end %>
+    <label class="choice">
+      <%= f.check_box :mineur %>
+      <span>J'ai moins de 18 ans</span>
+    </label>
 
-    <p class="account-current">Version servie aujourd'hui : <strong><%= current_user.variant %></strong></p>
+    <div style="height: 8px"></div>
+    <%= f.button "Enregistrer", type: :submit, class: "btn-primary" %>
+  <% end %>
 
-    <% if user_signed_in? %>
-      <p class="footer-note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
-    <% end %>
+  <p class="card-text account-current">Version servie aujourd'hui : <strong><%= current_user.variant %></strong></p>
 
-    <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+  <% if user_signed_in? %>
+    <p class="note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
+  <% end %>
 
-  </div>
+  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
 </div>

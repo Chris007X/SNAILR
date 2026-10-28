@@ -1,14 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Spirale : dessine la courbe et les points, puis gère « C'est fait » (US04) :
-// jauge en 600 ms, mise en avant de l'étape suivante en 800 ms, message de clôture.
+// Spirale : dessine la courbe et les points, puis gère l'étape en cours sous la spirale :
+// « C'est fait » (US04), score en B (US16), bulle de la vue d'ensemble (US08),
+// « Trop gros » (US10), « Pas aujourd'hui » (US18), intention « où et quand » (US21).
 export default class extends Controller {
-  static targets = ["container", "fill", "label", "closing", "completeButton", "status",
-                    "score", "scoreTier", "scorePoints", "badges",
-                    "bubble", "overviewTrigger", "overviewStep",
-                    "shrinkButton", "shrinkFeedback",
-                    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeInfo",
-                    "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback"]
+  static targets = [
+    "container", "fill", "label",
+    "currentCard", "currentMeta", "currentTitle", "postponeInfo", "actions",
+    "completeButton", "shrinkButton", "shrinkFeedback",
+    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeFeedback",
+    "closing", "closingTitle",
+    "score", "scoreTier", "scorePoints", "badges",
+    "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
+    "bubble", "overviewTrigger", "overviewStep", "status"
+  ]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
@@ -28,68 +33,7 @@ export default class extends Controller {
     c.removeEventListener("wheel", this.onWheel)
   }
 
-  // Vue d'ensemble (US08) : le pincement sur la spirale équivaut au bouton « Voir tout le chemin »
-  listenForPinch() {
-    const distance = (touches) => Math.hypot(
-      touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY
-    )
-    this.onTouchStart = (e) => { if (e.touches.length === 2) this.pinchStart = distance(e.touches) }
-    this.onTouchMove = (e) => {
-      if (e.touches.length !== 2 || !this.pinchStart) return
-      if (distance(e.touches) < this.pinchStart * 0.8) {
-        this.pinchStart = null
-        this.openOverview({ trigger: "pincement" })
-      }
-    }
-    this.onTouchEnd = () => { this.pinchStart = null }
-    this.onWheel = (e) => {
-      if (!e.ctrlKey || e.deltaY <= 0) return
-      e.preventDefault()
-      if (this.wheelLock) return
-      this.wheelLock = setTimeout(() => { this.wheelLock = null }, 1000)
-      this.openOverview({ trigger: "pincement" })
-    }
-
-    const c = this.containerTarget
-    c.addEventListener("touchstart", this.onTouchStart, { passive: true })
-    c.addEventListener("touchmove", this.onTouchMove, { passive: true })
-    c.addEventListener("touchend", this.onTouchEnd, { passive: true })
-    c.addEventListener("wheel", this.onWheel, { passive: false })
-  }
-
-  openOverview(event) {
-    const trigger = event?.trigger || "bouton"
-    if (trigger === "pincement") this.overviewTriggerTarget.click()
-    this.closeBubble()
-    this.track("vue_ensemble", { declencheur: trigger })
-  }
-
-  // La bulle « Pincez pour voir tout le chemin » : une seule fois, après la première étape faite
-  maybeShowBubble() {
-    if (!this.hasBubbleTarget || this.bubbleSeen()) return
-    this.bubbleTarget.hidden = false
-  }
-
-  closeBubble() {
-    if (!this.hasBubbleTarget) return
-    this.bubbleTarget.hidden = true
-    try { localStorage.setItem(this.constructor.BUBBLE_KEY, "1") } catch (_) {}
-  }
-
-  bubbleSeen() {
-    try { return localStorage.getItem(this.constructor.BUBBLE_KEY) === "1" } catch (_) { return true }
-  }
-
-  track(name, properties) {
-    const body = new FormData()
-    body.append("name", name)
-    Object.entries(properties).forEach(([k, v]) => body.append(`properties[${k}]`, v))
-    fetch("/events", {
-      method: "POST",
-      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content },
-      body
-    }).catch(() => {})
-  }
+  // --- La spirale existante, inchangée : courbe logarithmique et un point par étape
 
   renderSpiral() {
     const container = this.containerTarget
@@ -111,8 +55,8 @@ export default class extends Controller {
     const rotationOffset = Math.PI
 
     const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.5)
-    grd.addColorStop(0, "rgba(140,130,114,0.08)")
-    grd.addColorStop(1, "rgba(0,0,0,0)")
+    grd.addColorStop(0, "rgba(255,255,255,0.35)")
+    grd.addColorStop(1, "rgba(255,255,255,0)")
     ctx.fillStyle = grd
     ctx.fillRect(0, 0, W, H)
 
@@ -125,7 +69,7 @@ export default class extends Controller {
         const y = cy + r * Math.sin(rotationOffset - t)
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
       }
-      ctx.strokeStyle = `rgba(140,130,114,${opacity})`
+      ctx.strokeStyle = `rgba(58,52,128,${opacity})`
       ctx.lineWidth = lineWidth
       ctx.stroke()
     }
@@ -180,6 +124,8 @@ export default class extends Controller {
     })
   }
 
+  // --- « C'est fait » (US04) : jauge en 600 ms, point suivant en 800 ms, clôture, puis retours
+
   async complete(event) {
     const button = event.currentTarget
     const stepId = Number(button.dataset.stepId)
@@ -187,21 +133,14 @@ export default class extends Controller {
 
     const response = await fetch(`/steps/${stepId}/mark_step_as_done`, {
       method: "PATCH",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
-        "Accept": "application/json"
-      }
+      headers: this.headers()
     })
 
-    if (!response.ok) {
-      button.disabled = false
-      return
-    }
+    if (!response.ok) { button.disabled = false; return }
 
     const data = await response.json()
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    this.closeModal(button)
+    const doneStep = this.step(stepId)
 
     // 1. La jauge se remplit (600 ms)
     this.fillTarget.style.width = `${data.progress}%`
@@ -213,16 +152,153 @@ export default class extends Controller {
     this.setCurrent(data.next_step_id)
     await this.wait(reduced ? 0 : 800)
 
-    // 3. Clôture, le score en version B (US16), puis la bulle de la vue d'ensemble (US08)
+    // 3. Clôture, score en B, bulle, intention
+    if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite."
     this.closingTarget.hidden = false
     if (data.score) this.updateScore(data.score)
     this.maybeShowBubble()
-
-    // 4. Intention pour la suivante (US21)
     if (data.next_step_id) this.askIntention(data.next_step_id)
+    button.disabled = false
   }
 
-  // « Où et quand ferez-vous la suivante ? » : deux champs facultatifs, « Plus tard » pour passer
+  markDone(stepId) {
+    const step = this.step(stepId)
+    if (step) step.done = true
+
+    const dot = this.dot(stepId)
+    dot?.classList.remove("current")
+    dot?.classList.add("done")
+
+    const status = this.statusFor(stepId)
+    if (status) status.textContent = "Terminée"
+    this.setOverviewState(stepId, "faite", "is-done")
+  }
+
+  setCurrent(stepId) {
+    this.currentIdValue = stepId || 0
+    if (!stepId) {
+      this.actionsTarget.hidden = true
+      this.currentCardTarget.hidden = true
+      return
+    }
+
+    const step = this.step(stepId)
+    this.dot(stepId)?.classList.add("current")
+
+    const status = this.statusFor(stepId)
+    if (status) status.textContent = "En cours"
+    this.setOverviewState(stepId, "en cours", "is-current")
+
+    // La carte et les boutons passent à l'étape suivante
+    if (step) {
+      this.currentMetaTarget.textContent = step.meta || ""
+      this.currentTitleTarget.textContent = step.title
+      this.postponeInfoTarget.textContent = step.info || ""
+      this.postponeInfoTarget.hidden = !step.info
+    }
+    ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+    this.postponePanelTarget.hidden = true
+    this.shrinkFeedbackTarget.hidden = true
+    this.currentCardTarget.hidden = false
+    this.actionsTarget.hidden = false
+  }
+
+  setOverviewState(stepId, state, className) {
+    const item = this.overviewStepTargets.find(el => Number(el.dataset.stepId) === stepId)
+    if (!item) return
+    item.classList.remove("is-current")
+    item.classList.add(className)
+    const label = item.querySelector("[data-overview-state]")
+    if (label) label.textContent = state
+  }
+
+  // --- Score en version B (US16) : ne descend jamais
+
+  updateScore(score) {
+    if (!this.hasScoreTarget) return
+    this.scoreTarget.dataset.tier = score.palier
+    this.scoreTierTarget.textContent = score.palier_label
+    this.scorePointsTarget.textContent = score.points_label
+    if (score.badges.length > 0) {
+      this.badgesTarget.textContent = score.badges.map(b => `Badge : ${b.toLowerCase()}`).join(" · ")
+      this.badgesTarget.hidden = false
+    }
+  }
+
+  toggleScore(event) {
+    const shown = this.scorePointsTarget.hidden
+    this.scorePointsTarget.hidden = !shown
+    event.currentTarget.setAttribute("aria-expanded", String(shown))
+  }
+
+  // --- « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge
+
+  async shrink(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const feedback = this.shrinkFeedbackTarget
+
+    button.disabled = true
+    this.completeButtonTarget.disabled = true
+    feedback.textContent = "Je cherche une étape plus petite"
+    feedback.hidden = false
+
+    const response = await fetch(`/steps/${stepId}/shrink`, { method: "POST", headers: this.headers() })
+
+    if (response.ok) {
+      window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
+      return
+    }
+
+    const data = await response.json().catch(() => ({}))
+    feedback.textContent = data.error || "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle."
+    button.disabled = false
+    this.completeButtonTarget.disabled = false
+  }
+
+  // --- « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur, la progression ne bouge pas
+
+  togglePostpone(event) {
+    const panel = this.postponePanelTarget
+    panel.hidden = !panel.hidden
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
+
+    const input = this.postponeInputTarget
+    if (!input.dataset.bound) {
+      input.dataset.bound = "1"
+      input.addEventListener("input", () => { this.postponeConfirmTarget.hidden = input.value === "" })
+    }
+  }
+
+  async postpone(event) {
+    const slot = event.currentTarget.dataset.slot
+    const stepId = Number(this.postponeButtonTarget.dataset.stepId)
+
+    const body = new FormData()
+    body.append("slot", slot)
+    if (slot === "je_choisis") body.append("at", this.postponeInputTarget.value)
+
+    const response = await fetch(`/steps/${stepId}/postpone`, { method: "POST", headers: this.headers(), body })
+    const data = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      this.postponeFeedbackTarget.textContent = data.error || "Choisissez un moment à venir"
+      this.postponeFeedbackTarget.hidden = false
+      return
+    }
+
+    const info = `Reviendra ${data.label}`
+    const step = this.step(stepId)
+    if (step) step.info = info
+    this.postponeInfoTarget.textContent = info
+    this.postponeInfoTarget.hidden = false
+    this.postponeFeedbackTarget.hidden = true
+    this.postponePanelTarget.hidden = true
+    this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+  }
+
+  // --- Intention « où et quand » (US21) : deux champs facultatifs, « Plus tard » pour passer
+
   askIntention(stepId) {
     if (!this.hasIntentionFormTarget) return
     this.intentionStepId = stepId
@@ -245,14 +321,7 @@ export default class extends Controller {
     const body = new FormData()
     body.append("place", place)
     body.append("at", at)
-    const response = await fetch(`/steps/${this.intentionStepId}/intention`, {
-      method: "POST",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
-        "Accept": "application/json"
-      },
-      body
-    })
+    const response = await fetch(`/steps/${this.intentionStepId}/intention`, { method: "POST", headers: this.headers(), body })
     const data = await response.json().catch(() => ({}))
 
     const feedback = this.intentionFeedbackTarget
@@ -261,173 +330,88 @@ export default class extends Controller {
 
     feedback.textContent = ["C'est noté", data.label ? `pour ${data.label}` : null, data.place ? `(${data.place})` : null]
       .filter(Boolean).join(" ") + "."
-    const info = this.forStep(this.postponeInfoTargets, this.intentionStepId)
-    if (info) {
-      info.textContent = [data.label ? `Reviendra ${data.label}` : null, data.place].filter(Boolean).join(" · ")
-      info.hidden = false
+    const info = [data.label ? `Reviendra ${data.label}` : null, data.place].filter(Boolean).join(" · ")
+    const step = this.step(this.intentionStepId)
+    if (step) step.info = info
+    if (this.intentionStepId === this.currentIdValue) {
+      this.postponeInfoTarget.textContent = info
+      this.postponeInfoTarget.hidden = false
     }
     await this.wait(1500)
     this.intentionFormTarget.hidden = true
   }
 
-  // Le score ne descend jamais : on ne fait que remplacer par un palier égal ou supérieur.
-  updateScore(score) {
-    if (!this.hasScoreTarget) return
+  // --- Vue d'ensemble (US08) : bouton, pincement, bulle une seule fois
 
-    this.scoreTarget.dataset.tier = score.palier
-    this.scoreTierTarget.textContent = score.palier_label
-    this.scorePointsTarget.textContent = score.points_label
-
-    if (score.badges.length > 0) {
-      this.badgesTarget.textContent = score.badges.map(b => `Badge : ${b.toLowerCase()}`).join(" · ")
-      this.badgesTarget.hidden = false
-    }
-  }
-
-  // Le nombre de points s'affiche au toucher du palier.
-  toggleScore() {
-    const shown = this.scorePointsTarget.hidden
-    this.scorePointsTarget.hidden = !shown
-    this.scoreTierTarget.setAttribute("aria-expanded", String(shown))
-  }
-
-  // « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge
-  async shrink(event) {
-    const button = event.currentTarget
-    const stepId = Number(button.dataset.stepId)
-    const feedback = this.shrinkFeedbackTargets.find(el => Number(el.dataset.stepId) === stepId)
-    const complete = this.buttonFor(stepId)
-
-    button.disabled = true
-    if (complete) complete.disabled = true
-    if (feedback) { feedback.textContent = "Je cherche une étape plus petite"; feedback.hidden = false }
-
-    const response = await fetch(`/steps/${stepId}/shrink`, {
-      method: "POST",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
-        "Accept": "application/json"
+  listenForPinch() {
+    const distance = (touches) => Math.hypot(
+      touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY
+    )
+    this.onTouchStart = (e) => { if (e.touches.length === 2) this.pinchStart = distance(e.touches) }
+    this.onTouchMove = (e) => {
+      if (e.touches.length !== 2 || !this.pinchStart) return
+      if (distance(e.touches) < this.pinchStart * 0.8) {
+        this.pinchStart = null
+        this.openOverview({ trigger: "pincement" })
       }
-    })
-
-    if (response.ok) {
-      window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
-      return
+    }
+    this.onTouchEnd = () => { this.pinchStart = null }
+    this.onWheel = (e) => {
+      if (!e.ctrlKey || e.deltaY <= 0) return
+      e.preventDefault()
+      if (this.wheelLock) return
+      this.wheelLock = setTimeout(() => { this.wheelLock = null }, 1000)
+      this.openOverview({ trigger: "pincement" })
     }
 
-    const data = await response.json().catch(() => ({}))
-    if (feedback) feedback.textContent = data.error || "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle."
-    button.disabled = false
-    if (complete) complete.disabled = false
+    const c = this.containerTarget
+    c.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    c.addEventListener("touchmove", this.onTouchMove, { passive: true })
+    c.addEventListener("touchend", this.onTouchEnd, { passive: true })
+    c.addEventListener("wheel", this.onWheel, { passive: false })
   }
 
-  // « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur, la progression ne bouge pas
-  togglePostpone(event) {
-    const stepId = Number(event.currentTarget.dataset.stepId)
-    const panel = this.forStep(this.postponePanelTargets, stepId)
-    if (!panel) return
-    panel.hidden = !panel.hidden
-    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
-
-    const input = this.forStep(this.postponeInputTargets, stepId)
-    const confirm = this.forStep(this.postponeConfirmTargets, stepId)
-    if (input && confirm && !input.dataset.bound) {
-      input.dataset.bound = "1"
-      input.addEventListener("input", () => { confirm.hidden = input.value === "" })
-    }
+  openOverview(event) {
+    const trigger = event?.trigger || "bouton"
+    if (trigger === "pincement") this.overviewTriggerTarget.click()
+    this.closeBubble()
+    this.track("vue_ensemble", { declencheur: trigger })
   }
 
-  async postpone(event) {
-    const button = event.currentTarget
-    const stepId = Number(button.dataset.stepId)
-    const slot = button.dataset.slot
-    const input = this.forStep(this.postponeInputTargets, stepId)
+  maybeShowBubble() {
+    if (!this.hasBubbleTarget || this.bubbleSeen()) return
+    this.bubbleTarget.hidden = false
+  }
 
+  closeBubble() {
+    if (!this.hasBubbleTarget) return
+    this.bubbleTarget.hidden = true
+    try { localStorage.setItem(this.constructor.BUBBLE_KEY, "1") } catch (_) {}
+  }
+
+  bubbleSeen() {
+    try { return localStorage.getItem(this.constructor.BUBBLE_KEY) === "1" } catch (_) { return true }
+  }
+
+  // --- Outils
+
+  track(name, properties) {
     const body = new FormData()
-    body.append("slot", slot)
-    if (slot === "je_choisis" && input) body.append("at", input.value)
-
-    const response = await fetch(`/steps/${stepId}/postpone`, {
-      method: "POST",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
-        "Accept": "application/json"
-      },
-      body
-    })
-
-    const data = await response.json().catch(() => ({}))
-    const info = this.forStep(this.postponeInfoTargets, stepId)
-    if (!info) return
-
-    info.textContent = response.ok ? `Reviendra ${data.label}` : (data.error || "Choisissez un moment à venir")
-    info.hidden = false
-    if (!response.ok) return
-
-    const panel = this.forStep(this.postponePanelTargets, stepId)
-    if (panel) panel.hidden = true
-    this.forStep(this.postponeButtonTargets, stepId)?.setAttribute("aria-expanded", "false")
-    await this.wait(900)
-    this.closeModal(button)
+    body.append("name", name)
+    Object.entries(properties).forEach(([k, v]) => body.append(`properties[${k}]`, v))
+    fetch("/events", { method: "POST", headers: { "X-CSRF-Token": this.csrf() }, body }).catch(() => {})
   }
 
-  forStep(targets, stepId) {
-    return targets.find(el => Number(el.dataset.stepId) === stepId)
+  headers() {
+    return { "X-CSRF-Token": this.csrf(), "Accept": "application/json" }
   }
 
-  closeModal(button) {
-    button.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+  csrf() {
+    return document.querySelector("meta[name=csrf-token]").content
   }
 
-  markDone(stepId) {
-    const step = this.steps.find(s => s.id === stepId)
-    if (step) step.done = true
-
-    const dot = this.dot(stepId)
-    dot?.classList.remove("current")
-    dot?.classList.add("done")
-
-    const status = this.statusFor(stepId)
-    if (status) {
-      status.className = "status-done"
-      status.innerHTML = "&#10003; Terminée"
-    }
-    this.buttonFor(stepId)?.remove()
-    this.shrinkButtonFor(stepId)?.remove()
-    this.forStep(this.postponeButtonTargets, stepId)?.remove()
-    this.forStep(this.postponePanelTargets, stepId)?.remove()
-    this.setOverviewState(stepId, "faite", "is-done")
-  }
-
-  shrinkButtonFor(stepId) {
-    return this.shrinkButtonTargets.find(el => Number(el.dataset.stepId) === stepId)
-  }
-
-  setCurrent(stepId) {
-    this.currentIdValue = stepId || 0
-    if (!stepId) return
-
-    this.dot(stepId)?.classList.add("current")
-
-    const status = this.statusFor(stepId)
-    if (status) status.innerHTML = "&#9675; En cours"
-
-    const button = this.buttonFor(stepId)
-    if (button) button.hidden = false
-    const shrink = this.shrinkButtonFor(stepId)
-    if (shrink) shrink.hidden = false
-    const postpone = this.forStep(this.postponeButtonTargets, stepId)
-    if (postpone) postpone.hidden = false
-    this.setOverviewState(stepId, "en cours", "is-current")
-  }
-
-  setOverviewState(stepId, state, className) {
-    const item = this.overviewStepTargets.find(el => Number(el.dataset.stepId) === stepId)
-    if (!item) return
-    item.classList.remove("is-current")
-    item.classList.add(className)
-    const label = item.querySelector("[data-overview-state]")
-    if (label) label.textContent = state
+  step(stepId) {
+    return this.steps.find(s => s.id === stepId)
   }
 
   dot(stepId) {
@@ -436,10 +420,6 @@ export default class extends Controller {
 
   statusFor(stepId) {
     return this.statusTargets.find(el => Number(el.dataset.stepId) === stepId)
-  }
-
-  buttonFor(stepId) {
-    return this.completeButtonTargets.find(el => Number(el.dataset.stepId) === stepId)
   }
 
   wait(ms) {

@@ -1,0 +1,91 @@
+// Fond nacré, halos de lumière douce, typographie, focus
+
+html { background: $nacre-bg; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: $font;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: $ink;
+  background: linear-gradient(200deg, #FBF9F5 0%, #F1EBF5 60%, #E3EEF1 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Trois halos (rose, lavande, eau) et une petite sphère nacrée, en CSS, sans image
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.55) 0%, rgba(255, 196, 214, 0) 42%),
+    radial-gradient(circle at 88% 68%, rgba(196, 204, 248, 0.50) 0%, rgba(196, 204, 248, 0) 45%),
+    radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.55) 0%, rgba(200, 236, 240, 0) 40%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: -22px;
+  right: 18%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EFE7F7 45%, #C9BEE6 100%);
+  box-shadow: 0 10px 24px rgba(58, 52, 128, 0.25);
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; color: $ink; }
+p { margin: 0; }
+a { color: $ink; }
+
+:focus-visible {
+  outline: 3px solid $indigo;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Colonne d'écran : 390 px dans la maquette, pleine largeur sur téléphone
+.screen {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 56px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.screen-kicker { font-size: 1.125rem; font-weight: 600; color: $ink; }
+.screen-sub { font-size: 0.9375rem; color: $ink-soft; }
+.screen-brand { font-size: 0.9375rem; font-weight: 600; color: $ink; }
+
+.screen-title {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.text-soft { color: $ink-soft; }
+.text-center { text-align: center; }
+.note { font-size: 0.875rem; color: $ink-soft; text-align: center; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

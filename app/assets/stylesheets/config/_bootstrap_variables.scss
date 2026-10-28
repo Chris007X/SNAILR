@@ -1,28 +1,25 @@
-// This is where you override default Bootstrap variables
-// 1. Find all Bootstrap variables that you can override at the end of each component's documentation under the `Sass variables` anchor
-// e.g. here are the ones you can override for the navbar https://getbootstrap.com/docs/5.3/components/navbar/#sass-variables
-// 2. These variables are defined with default value (see https://robots.thoughtbot.com/sass-default)
-// 3. You can override them below!
-
-// General style
-$font-family-sans-serif: $body-font;
-$headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
+// Variables Bootstrap alignées sur le design system Nacre (fenêtres et pages Devise)
+$body-font: $font;
+$headers-font: $font;
+$font-family-sans-serif: $font;
+$headings-font-family:   $font;
+$body-bg:                $nacre-bg;
+$body-color:             $ink;
 $font-size-base:         1rem;
 
-// Colors
-$body-color: $gray;
-$primary:    $blue;
-$success:    $green;
-$info:       $yellow;
-$danger:     $red;
-$warning:    $orange;
+$primary:    $indigo;
+$success:    $amber;
+$info:       $line;
+$danger:     $amber;
+$warning:    $amber;
 
-// Buttons & inputs' radius
-$border-radius-sm:            .0625rem;
-$border-radius:               .125rem;
-$border-radius-lg:            .25rem;
-$border-radius-xl:            .5rem;
-$border-radius-xxl:           1rem;
+$border-radius-sm:  12px;
+$border-radius:     20px;
+$border-radius-lg:  28px;
+$border-radius-xl:  32px;
+$border-radius-xxl: 36px;
 
-// Override other variables below!
+$modal-content-bg: transparent;
+$modal-content-border-width: 0;
+$modal-content-box-shadow-xs: none;
+$modal-content-box-shadow-sm-up: none;
