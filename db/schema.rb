@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_28_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_28_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -205,13 +205,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_170000) do
     t.string "kind"
     t.bigint "objective_id", null: false
     t.text "obstacle"
+    t.bigint "parent_id"
     t.integer "position", default: 1
     t.datetime "postponed_until"
     t.text "quick_fix"
+    t.string "substeps_status"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "xp_reward"
     t.index ["objective_id"], name: "index_steps_on_objective_id"
+    t.index ["parent_id"], name: "index_steps_on_parent_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -247,4 +250,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_28_170000) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "steps", "objectives"
+  add_foreign_key "steps", "steps", column: "parent_id"
 end

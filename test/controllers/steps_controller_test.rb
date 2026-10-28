@@ -258,6 +258,65 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "pincement", Event.find_by(name: "vue_ensemble").properties["declencheur"]
   end
 
+  test "« Redécouper » lance le job, la sous-spirale s'affiche, et la dernière sous-étape faite valide l'étape (US11)" do
+    get objective_path(@objective)
+    assert_select ".split-box form button", "Redécouper en sous-étapes"
+
+    assert_enqueued_with(job: SubstepsJob) do
+      post split_step_path(@steps[0])
+    end
+    assert_redirected_to step_path(@steps[0])
+    assert_equal "pending", @steps[0].reload.substeps_status
+
+    get step_path(@steps[0])
+    assert_response :success
+    assert_select ".loading-text", "Je redécoupe cette étape"
+    assert_select "a", "Retour à la spirale"
+
+    subs = (1..2).map { |n| @steps[0].substeps.create!(objective: @objective, position: n, title: "Sous-gamme numéro #{n}", duration_min: 5, kind: "action") }
+    @steps[0].update!(substeps_status: "ready")
+
+    get step_path(@steps[0])
+    assert_select ".screen-kicker", "Sous-étape 1 sur 2"
+    assert_select ".btn-complete[data-step-id=?]", subs[0].id.to_s
+    assert_select ".split-box", 0
+
+    get objective_path(@objective)
+    assert_select ".split-box a", "Voir les 2 sous-étapes"
+
+    complete(subs[0])
+    assert_response :success
+    assert_not response.parsed_body["parent_done"]
+    assert_equal subs[1].id, response.parsed_body["next_step_id"]
+
+    complete(subs[1])
+    body = response.parsed_body
+    assert body["parent_done"]
+    assert_equal objective_path(@objective), body["parent_url"]
+    assert @steps[0].reload.done
+    assert_equal @steps[1], @objective.reload.current_step
+    assert_equal 20, @objective.progress
+    assert_equal 1, Event.where(name: "etape_validee").where("properties->>'sous_etapes' = 'true'").count
+  end
+
+  test "une sous-étape ne se redécoupe pas, et « Trop gros » reste dans la même spirale (US11)" do
+    sub = @steps[0].substeps.create!(objective: @objective, position: 1, title: "Sous-gamme numéro 1", duration_min: 5, kind: "action")
+    @steps[0].update!(substeps_status: "ready")
+
+    post split_step_path(sub)
+    assert_redirected_to objective_path(@objective)
+    assert_nil sub.reload.substeps_status
+
+    smaller = { title: "Lire une minute sur la clé de sol", duration_min: 5, kind: "action" }
+    with_fake_shrinker(StepShrinker::Result.new(step: smaller, attempts: 1, raw: "{}")) do
+      post shrink_step_path(sub), headers: { "Accept" => "application/json" }
+    end
+    assert_response :success
+    assert_equal 2, @steps[0].substeps.count
+    assert_equal 5, @objective.top_steps.count
+    assert_equal [1, 2], @steps[0].substeps.sorted.pluck(:position)
+  end
+
   test "la spirale n'offre « C'est fait » que sur l'étape en cours" do
     @steps[0].complete!
 

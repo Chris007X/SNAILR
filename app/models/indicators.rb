@@ -31,6 +31,7 @@ module Indicators
         end as depuis
       from steps s
       join objectives o on o.id = s.objective_id
+      where s.parent_id is null
     )
     select count(*) filter (where done_at is not null)::float / nullif(count(*), 0) as valeur
     from en_cours
@@ -60,6 +61,7 @@ module Indicators
         end as depuis
       from steps s
       join objectives o on o.id = s.objective_id
+      where s.parent_id is null
     )
     select count(*) filter (where e.done_at is not null)::float / nullif(count(*), 0) as valeur
     from en_cours e

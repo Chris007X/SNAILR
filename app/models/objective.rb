@@ -1,6 +1,8 @@
 class Objective < ApplicationRecord
   belongs_to :user
   has_many :steps, dependent: :destroy
+  # Les étapes de la spirale, sans les sous-étapes (US11)
+  has_many :top_steps, -> { where(parent_id: nil) }, class_name: "Step"
   has_one :chat, dependent: :destroy
 
   enum :status, {
@@ -48,7 +50,7 @@ class Objective < ApplicationRecord
   end
 
   def current_step
-    steps.where(done: false).order(:position).first
+    top_steps.where(done: false).order(:position).first
   end
 
   MAX_STEPS = 8
@@ -65,20 +67,20 @@ class Objective < ApplicationRecord
   public
 
   # « Trop gros » (US10) : une étape plus petite prend la place de l'étape donnée,
-  # qui devient la suivante, comme toutes celles d'après.
+  # qui devient la suivante, comme toutes celles d'après, dans la même spirale.
   def insert_step_before!(step, attributes)
     transaction do
-      steps.where("position >= ?", step.position).order(position: :desc).each do |s|
+      step.siblings.where("position >= ?", step.position).order(position: :desc).each do |s|
         s.update!(position: s.position + 1)
       end
-      steps.create!(attributes.merge(position: step.position, done: false))
+      steps.create!(attributes.merge(position: step.position, parent_id: step.parent_id, done: false))
     end
   end
 
   # Progression en étapes faites sur étapes totales, jamais pondérée par des points (D5).
   def refresh_progress!
-    total = steps.count
-    done_count = steps.done.count
+    total = top_steps.count
+    done_count = top_steps.done.count
     attributes = { progress: total.positive? ? (done_count * 100.0 / total).round : 0 }
     attributes[:status] = :completed if total.positive? && done_count == total
     update!(attributes)

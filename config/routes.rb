@@ -21,12 +21,13 @@ Rails.application.routes.draw do
 
   resources :events, only: [:create]
 
-  resources :steps, only: [] do
+  resources :steps, only: [:show] do
     member do
       patch :mark_step_as_done
       post :shrink
       post :postpone
       post :intention
+      post :split
     end
   end
 end

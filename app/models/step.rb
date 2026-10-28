@@ -1,19 +1,42 @@
 class Step < ApplicationRecord
   belongs_to :objective
+  belongs_to :parent, class_name: "Step", optional: true
+  has_many :substeps, class_name: "Step", foreign_key: :parent_id, dependent: :destroy
   has_one :intention, dependent: :destroy
 
   validates :done, inclusion: { in: [false, true] }
   validates :position, numericality: { greater_than_or_equal_to: 1 }
   validates :kind, inclusion: { in: ObjectiveSplitter::KINDS }, allow_nil: true
   validates :duration_min, numericality: { greater_than_or_equal_to: 0, only_integer: true }, allow_nil: true
+  validates :substeps_status, inclusion: { in: %w[pending ready failed] }, allow_nil: true
   validate :never_undone
+  validate :depth_limit
 
   scope :done, -> { where(done: true) }
   scope :sorted, -> { order(:position) }
+  scope :top_level, -> { where(parent_id: nil) }
 
-  # L'étape en cours est la première non faite. Seule elle peut être validée (US04).
+  # Les étapes du même niveau : celles de la spirale (parent nul) ou de la même sous-spirale.
+  def siblings
+    objective.steps.where(parent_id: parent_id)
+  end
+
+  def sub?
+    parent_id.present?
+  end
+
+  # L'étape en cours est la première non faite de son niveau. Seule elle peut être validée (US04).
   def current?
-    !done && objective.current_step == self
+    !done && siblings.where(done: false).order(:position).first == self
+  end
+
+  # Redécoupable : une étape de la spirale, pas encore faite, sans sous-étapes (profondeur 2, US11).
+  def splittable?
+    !sub? && !done && substeps_status.nil?
+  end
+
+  def substeps_ready?
+    substeps_status == "ready"
   end
 
   def complete!
@@ -64,5 +87,10 @@ class Step < ApplicationRecord
   def never_undone
     errors.add(:done, "ne peut pas être annulée") if done_was && !done
     errors.add(:done_at, "ne peut pas être effacée") if done_at_was.present? && done_at.nil?
+  end
+
+  # Profondeur limitée à 2 : une sous-étape n'a pas de sous-étapes.
+  def depth_limit
+    errors.add(:parent, "une sous-étape ne peut pas être redécoupée") if parent&.sub?
   end
 end

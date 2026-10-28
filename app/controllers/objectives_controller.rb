@@ -34,12 +34,12 @@ class ObjectivesController < ApplicationController
 
   # « Mes objectifs » (US13) : le principal en premier, puis du plus récent au plus ancien.
   def index
-    @objectives = current_user.objectives.order(principal: :desc, created_at: :desc).includes(:steps)
+    @objectives = current_user.objectives.order(principal: :desc, created_at: :desc).includes(:top_steps)
     @open_count = current_user.objectives.open.count
   end
 
   def show
-    @steps = @objective.steps.sorted
+    @steps = @objective.top_steps.sorted
   end
 
   # Changement de principal en un clic (US13).

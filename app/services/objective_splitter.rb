@@ -27,9 +27,10 @@ class ObjectiveSplitter
     def success? = error.nil?
   end
 
-  def initialize(title, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS)
+  # instructions : le prompt système, remplacé par SubstepsJob pour découper une étape (US11)
+  def initialize(title, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS, instructions: SYSTEM_PROMPT)
     @title = title
-    @chat = chat.with_instructions(SYSTEM_PROMPT)
+    @chat = chat.with_instructions(instructions)
     @max_attempts = max_attempts
   end
 

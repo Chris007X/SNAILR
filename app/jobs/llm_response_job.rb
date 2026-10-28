@@ -8,7 +8,7 @@ class LlmResponseJob < ApplicationJob
 
   def perform(objective_id)
     objective = Objective.find(objective_id)
-    return if objective.steps.exists?
+    return if objective.top_steps.exists?
 
     started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     result = splitter_class.new(objective.title).call
@@ -45,7 +45,7 @@ class LlmResponseJob < ApplicationJob
       objective,
       target: "spiral-section",
       partial: "objectives/spiral",
-      locals: { objective: objective, steps: objective.steps.sorted }
+      locals: { objective: objective, steps: objective.top_steps.sorted }
     )
   end
 end

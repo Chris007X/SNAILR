@@ -18,7 +18,7 @@
   <% else %>
     <ul class="list objective-list">
       <% @objectives.each do |objective| %>
-        <% steps = objective.steps %>
+        <% steps = objective.top_steps %>
         <% done_count = steps.count(&:done) %>
         <% last_done = steps.filter_map(&:done_at).max %>
         <li class="objective-card<%= " is-principal" if objective.principal? %>">

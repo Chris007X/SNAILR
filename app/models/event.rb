@@ -18,7 +18,8 @@ class Event < ApplicationRecord
   def self.track_step_shown(step)
     return if step.nil?
 
-    track(step.objective.user, "etape_affichee", objectif_id: step.objective_id, numero: step.position, type: step.kind)
+    track(step.objective.user, "etape_affichee",
+          objectif_id: step.objective_id, numero: step.position, type: step.kind, sous_etape: step.sub?)
   end
 
   # Secondes écoulées depuis que l'étape est devenue l'étape en cours, si on le sait.

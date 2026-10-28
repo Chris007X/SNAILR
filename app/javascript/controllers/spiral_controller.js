@@ -12,7 +12,7 @@ export default class extends Controller {
     "closing", "closingTitle",
     "score", "scoreTier", "scorePoints", "badges",
     "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
-    "bubble", "overviewTrigger", "overviewStep", "status"
+    "bubble", "overviewTrigger", "overviewStep", "status", "splitBox"
   ]
   static values = { currentId: Number }
 
@@ -159,6 +159,12 @@ export default class extends Controller {
     this.maybeShowBubble()
     if (data.next_step_id) this.askIntention(data.next_step_id)
     button.disabled = false
+
+    // 4. Dernière sous-étape faite : l'étape parente est faite, retour à la spirale (US11)
+    if (data.parent_done && data.parent_url) {
+      await this.wait(reduced ? 0 : 1500)
+      window.Turbo ? window.Turbo.visit(data.parent_url) : (window.location.href = data.parent_url)
+    }
   }
 
   markDone(stepId) {
@@ -197,6 +203,8 @@ export default class extends Controller {
       this.postponeInfoTarget.hidden = !step.info
     }
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+    // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
+    if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
     this.postponePanelTarget.hidden = true
     this.shrinkFeedbackTarget.hidden = true
     this.currentCardTarget.hidden = false

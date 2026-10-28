@@ -22,8 +22,10 @@ module Scoring
     5 => "Cinq étapes faites"
   }.freeze
 
+  # Une sous-étape (US11) rapporte la moitié d'une étape de la spirale.
   def self.points_for(step)
     base = POINTS_PER_POSITION * step.position
+    base /= 2 if step.sub?
     step.objective.principal? ? base * 2 : base
   end
 
@@ -48,7 +50,7 @@ module Scoring
   # Attribue les points d'une étape qui vient d'être validée et renvoie l'état du score.
   def self.award!(user, step)
     value = points_for(step)
-    done_count = step.objective.steps.done.count
+    done_count = step.objective.top_steps.done.count
 
     User.transaction do
       step.update!(xp_reward: value)
