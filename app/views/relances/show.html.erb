@@ -1,0 +1,54 @@
+<% content_for :title, "Relance · SnailR" %>
+<% email_error = current_user.errors[:email].first %>
+
+<div class="screen relance-page">
+  <header class="screen-header">
+    <div>
+      <p class="screen-kicker">Relance</p>
+      <p class="screen-sub">SnailR</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
+  <% if notice %>
+    <p class="notice" role="status"><%= notice %></p>
+  <% end %>
+
+  <%= form_with model: current_user, url: relance_path, method: :patch, class: "card", data: { turbo: false } do |f| %>
+    <p class="card-title">Quand voulez-vous être relancé ?</p>
+    <p class="card-text">Une relance au plus par semaine, à l'heure que vous choisissez, avec votre prochaine étape. Désinscription en un clic dans chaque e-mail.</p>
+
+    <div class="field-card" style="box-shadow: none; border-color: rgba(138,132,163,0.5)">
+      <%= f.label :email, "Votre e-mail", class: "field-label" %>
+      <%= f.email_field :email, placeholder: "vous@exemple.fr", autocomplete: "email", inputmode: "email",
+                        aria: { describedby: "relance-email-error", invalid: email_error.present? } %>
+      <p id="relance-email-error" class="field-error" role="alert"<%= " hidden" if email_error.blank? %>><%= email_error %></p>
+    </div>
+
+    <fieldset>
+      <legend>Le jour</legend>
+      <div class="chips">
+        <% [1, 2, 3, 4, 5, 6, 0].each do |day| %>
+          <label class="chip chip--radio">
+            <%= f.radio_button :relance_jour, day, checked: (current_user.relance_jour || 0) == day %>
+            <span><%= User::DAY_NAMES[day].capitalize %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <%= f.label :relance_heure, "L'heure", class: "field-label" %>
+      <%= f.select :relance_heure, (6..22).map { |h| ["#{h} h", h] }, { selected: current_user.relance_heure || 10 }, class: "select" %>
+    </div>
+
+    <%= f.button "Me relancer", type: :submit, class: "btn-primary" %>
+  <% end %>
+
+  <% if current_user.relance_ready? %>
+    <p class="card-text">Relance active : <%= relance_slot_label(current_user) %>, à <%= current_user.email %>.</p>
+    <%= button_to "Ne plus me relancer", relance_path, method: :delete, class: "btn-text", form: { data: { turbo: false } } %>
+  <% end %>
+
+  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+</div>

@@ -21,6 +21,13 @@ module ApplicationHelper
   DAYS = %w[dimanche lundi mardi mercredi jeudi vendredi samedi].freeze
   MONTHS = %w[janvier février mars avril mai juin juillet août septembre octobre novembre décembre].freeze
 
+  # « le mardi à 10 h » (US07)
+  def relance_slot_label(user)
+    return "" unless user.relance_jour && user.relance_heure
+
+    "le #{User::DAY_NAMES[user.relance_jour]} à #{user.relance_heure} h"
+  end
+
   # « samedi 1er novembre »
   def day_label(time)
     time = time.in_time_zone

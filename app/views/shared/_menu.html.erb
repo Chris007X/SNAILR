@@ -1,9 +1,10 @@
-<%# Menu à un seul niveau (partie 8 du dossier) : Mes objectifs, Nouvel objectif, Compte. Relance arrivera avec US07. %>
+<%# Menu à un seul niveau (partie 8 du dossier) : Mes objectifs, Nouvel objectif, Relance, Compte %>
 <details class="menu">
   <summary>Menu</summary>
   <nav class="menu-list" aria-label="Menu">
     <%= link_to "Mes objectifs", objectives_path, class: "menu-item" %>
     <%= link_to "Nouvel objectif", new_objective_path, class: "menu-item" %>
+    <%= link_to "Relance", relance_path, class: "menu-item" %>
     <%= link_to "Compte", compte_path, class: "menu-item" %>
   </nav>
 </details>

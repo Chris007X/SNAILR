@@ -3,5 +3,8 @@
 <%= turbo_stream_from @objective %>
 
 <div class="screen" data-variant="<%= current_variant %>">
+  <% if notice %>
+    <p class="notice" role="status"><%= notice %></p>
+  <% end %>
   <%= render "spiral", objective: @objective, steps: @steps %>
 </div>

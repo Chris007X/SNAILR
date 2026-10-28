@@ -3,6 +3,12 @@ Rails.application.routes.draw do
   root to: "objectives#home"
   get "compte", to: "accounts#show", as: :compte
   patch "compte", to: "accounts#update"
+
+  # Relance (US07) : réglage, désinscription, et liens en un geste des e-mails
+  get "relance", to: "relances#show", as: :relance
+  patch "relance", to: "relances#update"
+  delete "relance", to: "relances#destroy"
+  get "r/:token/:action_name", to: "relance_links#open", as: :relance_link
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

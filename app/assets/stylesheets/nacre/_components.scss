@@ -97,6 +97,45 @@
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
+// Puce à choix unique (jour de relance) : le bouton radio est masqué, la puce choisie passe en indigo
+.chip--radio {
+  position: relative;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  &:has(input:checked) {
+    background: $indigo;
+    border-color: $indigo;
+    color: #FFFFFF;
+    box-shadow: $shadow-chip, inset 0 2px 0 rgba(255, 255, 255, 0.30);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 3px solid $indigo;
+    outline-offset: 3px;
+  }
+}
+
+.select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: $radius-s;
+  background: rgba(255, 255, 255, 0.8);
+  font-family: $font;
+  font-size: 1rem;
+  color: $ink;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > .field-label { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
+
 // Champ : carte en verre, libellé, texte, compteur et bouton Dicter
 .field-card {
   @include glass($radius-card);

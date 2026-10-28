@@ -13,6 +13,24 @@ class User < ApplicationRecord
 
   validates :email, presence: true, uniqueness: { case_sensitive: false },
                     format: { with: Devise.email_regexp }, unless: :anonymous?
+  # Un visiteur anonyme peut laisser un e-mail pour la relance (US07), sans compte
+  validates :email, format: { with: Devise.email_regexp }, allow_blank: true, if: :anonymous?
+  validates :relance_jour, inclusion: { in: 0..6 }, allow_nil: true
+  validates :relance_heure, inclusion: { in: 0..23 }, allow_nil: true
+
+  before_create { self.relance_token ||= SecureRandom.urlsafe_base64(24) }
+
+  DAY_NAMES = %w[dimanche lundi mardi mercredi jeudi vendredi samedi].freeze
+
+  def relance_token!
+    update!(relance_token: SecureRandom.urlsafe_base64(24)) if relance_token.blank?
+    relance_token
+  end
+
+  # Relance prête : active, avec un e-mail et un créneau
+  def relance_ready?
+    relance_active? && email.present? && relance_jour.present? && relance_heure.present?
+  end
   validates :password, presence: true, confirmation: true,
                        length: { in: Devise.password_length }, if: :password_required?
   validates :display_name, presence: true, unless: :anonymous?
