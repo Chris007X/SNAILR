@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["container", "fill", "label", "closing", "completeButton", "status",
                     "score", "scoreTier", "scorePoints", "badges",
-                    "bubble", "overviewTrigger", "overviewStep"]
+                    "bubble", "overviewTrigger", "overviewStep",
+                    "shrinkButton", "shrinkFeedback"]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
@@ -237,6 +238,36 @@ export default class extends Controller {
     this.scoreTierTarget.setAttribute("aria-expanded", String(shown))
   }
 
+  // « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge
+  async shrink(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const feedback = this.shrinkFeedbackTargets.find(el => Number(el.dataset.stepId) === stepId)
+    const complete = this.buttonFor(stepId)
+
+    button.disabled = true
+    if (complete) complete.disabled = true
+    if (feedback) { feedback.textContent = "Je cherche une étape plus petite"; feedback.hidden = false }
+
+    const response = await fetch(`/steps/${stepId}/shrink`, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
+        "Accept": "application/json"
+      }
+    })
+
+    if (response.ok) {
+      window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
+      return
+    }
+
+    const data = await response.json().catch(() => ({}))
+    if (feedback) feedback.textContent = data.error || "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle."
+    button.disabled = false
+    if (complete) complete.disabled = false
+  }
+
   closeModal(button) {
     button.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
   }
@@ -255,7 +286,12 @@ export default class extends Controller {
       status.innerHTML = "&#10003; Terminée"
     }
     this.buttonFor(stepId)?.remove()
+    this.shrinkButtonFor(stepId)?.remove()
     this.setOverviewState(stepId, "faite", "is-done")
+  }
+
+  shrinkButtonFor(stepId) {
+    return this.shrinkButtonTargets.find(el => Number(el.dataset.stepId) === stepId)
   }
 
   setCurrent(stepId) {
@@ -269,6 +305,8 @@ export default class extends Controller {
 
     const button = this.buttonFor(stepId)
     if (button) button.hidden = false
+    const shrink = this.shrinkButtonFor(stepId)
+    if (shrink) shrink.hidden = false
     this.setOverviewState(stepId, "en cours", "is-current")
   }
 

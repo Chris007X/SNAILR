@@ -119,14 +119,24 @@
                 <% end %>
               </div>
             </div>
+            <% unless step.done %>
+              <p class="shrink-feedback" role="status" data-spiral-target="shrinkFeedback" data-step-id="<%= step.id %>" hidden></p>
+            <% end %>
             <div class="modal-footer justify-content-between">
               <button type="button" class="btn-gold" data-bs-dismiss="modal">Fermer</button>
               <% unless step.done %>
-                <button type="button" class="btn-complete"
-                        data-spiral-target="completeButton"
-                        data-action="spiral#complete"
-                        data-step-id="<%= step.id %>"
-                        <%= "hidden" unless step == current %>>C'est fait</button>
+                <div class="modal-actions">
+                  <button type="button" class="btn-shrink"
+                          data-spiral-target="shrinkButton"
+                          data-action="spiral#shrink"
+                          data-step-id="<%= step.id %>"
+                          <%= "hidden" unless step == current %>>Trop gros</button>
+                  <button type="button" class="btn-complete"
+                          data-spiral-target="completeButton"
+                          data-action="spiral#complete"
+                          data-step-id="<%= step.id %>"
+                          <%= "hidden" unless step == current %>>C'est fait</button>
+                </div>
               <% end %>
             </div>
           </div>

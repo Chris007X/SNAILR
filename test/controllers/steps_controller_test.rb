@@ -94,6 +94,60 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, User.last.total_xp
   end
 
+  class FakeShrinker
+    class << self
+      attr_accessor :result
+    end
+
+    def initialize(_step) = nil
+    def call = self.class.result
+  end
+
+  def with_fake_shrinker(result)
+    FakeShrinker.result = result
+    StepsController.shrinker_class = FakeShrinker
+    yield
+  ensure
+    StepsController.shrinker_class = StepShrinker
+  end
+
+  test "« Trop gros » insère une étape plus petite avant l'étape en cours (US10)" do
+    @steps[0].complete!
+    smaller = { title: "Lire une minute sur la clé de sol", duration_min: 5, kind: "action" }
+
+    with_fake_shrinker(StepShrinker::Result.new(step: smaller, attempts: 1, raw: "{}")) do
+      post shrink_step_path(@steps[1]), headers: { "Accept" => "application/json" }
+    end
+
+    assert_response :success
+    titles = @objective.steps.sorted.pluck(:position, :title)
+    assert_equal 6, titles.size
+    assert_equal [2, "Lire une minute sur la clé de sol"], titles[1]
+    assert_equal [3, "Jouer la gamme numéro 2"], titles[2]
+    assert_equal [6, "Jouer la gamme numéro 5"], titles[5]
+    assert_equal "Lire une minute sur la clé de sol", @objective.reload.current_step.title
+    assert_equal 2, Event.find_by(name: "trop_gros").properties["numero"]
+  end
+
+  test "« Trop gros » est refusé hors de l'étape en cours et quand l'IA ne trouve pas" do
+    post shrink_step_path(@steps[2]), headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+
+    with_fake_shrinker(StepShrinker::Result.new(step: nil, attempts: 2, raw: "?", error: "réponse illisible")) do
+      post shrink_step_path(@steps[0]), headers: { "Accept" => "application/json" }
+    end
+    assert_response :unprocessable_entity
+    assert_match "pas trouvé plus petit", response.parsed_body["error"]
+    assert_equal 5, @objective.steps.count
+  end
+
+  test "la fenêtre de l'étape en cours propose « Trop gros » à côté de « C'est fait »" do
+    get objective_path(@objective)
+
+    assert_select ".btn-shrink", 5
+    assert_select ".btn-shrink:not([hidden])[data-step-id=?]", @steps[0].id.to_s
+  end
+
   test "la vue « Tout le chemin » liste les cinq étapes avec leur état (US08)" do
     @steps[0].complete!
 

@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   resources :steps, only: [:update, :destroy] do
     member do
       patch :mark_step_as_done
+      post :shrink
     end
   end
 end

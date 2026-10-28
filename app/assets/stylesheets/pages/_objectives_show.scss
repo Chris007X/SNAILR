@@ -518,6 +518,35 @@
     white-space: nowrap;
   }
 
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  // « Trop gros » (US10), bouton secondaire à côté de « C'est fait »
+  .btn-shrink {
+    background: #FFFFFF;
+    border: 1.5px solid #1C1C1A;
+    color: #1C1C1A;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+
+    &:hover { background: #F3F1EC; }
+    &:disabled { opacity: 0.6; cursor: wait; }
+  }
+
+  .shrink-feedback {
+    margin: 0;
+    padding: 0 2rem 1rem;
+    font-size: 1rem;
+    color: #4A4844;
+  }
+
   .btn-complete {
     background: #1C1C1A;
     border: 1px solid #1C1C1A;

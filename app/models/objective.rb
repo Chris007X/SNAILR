@@ -37,6 +37,19 @@ class Objective < ApplicationRecord
     steps.where(done: false).order(:position).first
   end
 
+  MAX_STEPS = 8
+
+  # « Trop gros » (US10) : une étape plus petite prend la place de l'étape donnée,
+  # qui devient la suivante, comme toutes celles d'après.
+  def insert_step_before!(step, attributes)
+    transaction do
+      steps.where("position >= ?", step.position).order(position: :desc).each do |s|
+        s.update!(position: s.position + 1)
+      end
+      steps.create!(attributes.merge(position: step.position, done: false))
+    end
+  end
+
   # Progression en étapes faites sur étapes totales, jamais pondérée par des points (D5).
   def refresh_progress!
     total = steps.count

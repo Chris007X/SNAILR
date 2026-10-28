@@ -1,4 +1,27 @@
 class StepsController < ApplicationController
+  # Remplaçable dans les tests par un faux service.
+  class_attribute :shrinker_class, default: StepShrinker
+
+  # « Trop gros » (US10) : une étape de 15 minutes au plus s'insère avant l'étape en cours.
+  def shrink
+    step = Step.find(params[:id])
+    objective = step.objective
+    return head :forbidden unless objective.user == current_user
+    return render json: { error: "Seule l'étape en cours peut être redécoupée" }, status: :unprocessable_entity unless step.current?
+    return render json: { error: "Ce chemin a déjà #{Objective::MAX_STEPS} étapes" }, status: :unprocessable_entity if objective.steps.count >= Objective::MAX_STEPS
+
+    Event.track(current_user, "trop_gros", objectif_id: objective.id, numero: step.position)
+    result = shrinker_class.new(step).call
+
+    unless result.success?
+      Rails.logger.error("Trop gros impossible pour l'étape #{step.id} : #{result.error}")
+      return render json: { error: "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle." }, status: :unprocessable_entity
+    end
+
+    new_step = objective.insert_step_before!(step, result.step)
+    render json: { new_step_id: new_step.id, title: new_step.title, duration_min: new_step.duration_min }
+  end
+
   # « C'est fait » (US04) : seule l'étape en cours se valide, et jamais dans l'autre sens.
   # En version B, l'étape validée rapporte des points (US16).
   def mark_step_as_done
