@@ -9,6 +9,10 @@ Rails.application.routes.draw do
   patch "relance", to: "relances#update"
   delete "relance", to: "relances#destroy"
   get "r/:token/:action_name", to: "relance_links#open", as: :relance_link
+
+  # Lien magique (US09) : laisser son e-mail après la première étape, ou redemander son lien
+  post "lien", to: "magic_links#create", as: :magic_link
+  post "lien/retrouver", to: "magic_links#request_link", as: :request_magic_link
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

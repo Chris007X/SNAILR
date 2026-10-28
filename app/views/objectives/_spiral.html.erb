@@ -153,6 +153,20 @@
       </div>
     </form>
 
+    <%# Compte léger (US09) : l'e-mail est demandé après la première étape faite, jamais avant %>
+    <% if !parent && objective.user.email.blank? %>
+      <form class="card email-invite" data-spiral-target="emailInvite" data-action="submit->spiral#saveEmail"<%= " hidden" if done_count.zero? %>>
+        <p class="card-title">Retrouver votre chemin ailleurs ?</p>
+        <p class="card-text">Laissez votre e-mail, vous recevrez un lien pour rouvrir votre spirale sur un autre appareil. Sans mot de passe.</p>
+        <label class="intention-field"><span>Votre e-mail</span><input type="email" name="email" autocomplete="email" inputmode="email" data-spiral-target="emailInput"></label>
+        <p class="feedback" role="status" data-spiral-target="emailFeedback" hidden></p>
+        <div class="intention-actions">
+          <button type="button" class="btn-text" data-action="spiral#skipEmail">Plus tard</button>
+          <button type="submit" class="btn-primary" style="width: auto">Me relancer</button>
+        </div>
+      </form>
+    <% end %>
+
     <%# Vue d'ensemble (US08) : bulle une seule fois, bouton toujours disponible, pincement équivalent %>
     <div class="help-bubble spiral-bubble" role="status" data-spiral-target="bubble" hidden>
       <p class="help-text">Pincez la spirale pour voir tout le chemin</p>

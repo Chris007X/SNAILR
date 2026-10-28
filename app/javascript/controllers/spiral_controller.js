@@ -12,17 +12,57 @@ export default class extends Controller {
     "closing", "closingTitle",
     "score", "scoreTier", "scorePoints", "badges",
     "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
-    "bubble", "overviewTrigger", "overviewStep", "status", "splitBox"
+    "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
+    "emailInvite", "emailInput", "emailFeedback"
   ]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
+  static EMAIL_KEY = "snailr_email_plus_tard"
 
   connect() {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
     this.renderSpiral()
     this.listenForPinch()
     if (this.steps.some(s => s.done)) this.maybeShowBubble()
+    if (this.hasEmailInviteTarget && this.flag(this.constructor.EMAIL_KEY)) this.emailInviteTarget.hidden = true
+  }
+
+  // --- Compte léger (US09) : l'e-mail après la première étape faite, jamais avant
+
+  maybeAskEmail() {
+    if (!this.hasEmailInviteTarget || this.flag(this.constructor.EMAIL_KEY)) return
+    this.emailInviteTarget.hidden = false
+  }
+
+  skipEmail() {
+    this.emailInviteTarget.hidden = true
+    this.setFlag(this.constructor.EMAIL_KEY)
+  }
+
+  async saveEmail(event) {
+    event.preventDefault()
+    const body = new FormData()
+    body.append("email", this.emailInputTarget.value.trim())
+    const response = await fetch("/lien", { method: "POST", headers: this.headers(), body })
+    const data = await response.json().catch(() => ({}))
+
+    const feedback = this.emailFeedbackTarget
+    feedback.textContent = response.ok ? data.message : (data.error || "Indiquez un e-mail")
+    feedback.hidden = false
+    if (!response.ok) return
+
+    this.setFlag(this.constructor.EMAIL_KEY)
+    await this.wait(2500)
+    this.emailInviteTarget.hidden = true
+  }
+
+  flag(key) {
+    try { return localStorage.getItem(key) === "1" } catch (_) { return false }
+  }
+
+  setFlag(key) {
+    try { localStorage.setItem(key, "1") } catch (_) {}
   }
 
   disconnect() {
@@ -158,6 +198,7 @@ export default class extends Controller {
     if (data.score) this.updateScore(data.score)
     this.maybeShowBubble()
     if (data.next_step_id) this.askIntention(data.next_step_id)
+    this.maybeAskEmail()
     button.disabled = false
 
     // 4. Dernière sous-étape faite : l'étape parente est faite, retour à la spirale (US11)

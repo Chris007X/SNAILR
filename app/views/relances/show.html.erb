@@ -50,5 +50,13 @@
     <%= button_to "Ne plus me relancer", relance_path, method: :delete, class: "btn-text", form: { data: { turbo: false } } %>
   <% end %>
 
+  <%# Lien magique (US09) : retrouver un chemin commencé sur un autre appareil %>
+  <%= form_with url: request_magic_link_path, method: :post, class: "card", data: { turbo: false } do |f| %>
+    <p class="card-title">Vous avez déjà un chemin sur un autre appareil ?</p>
+    <p class="card-text">Indiquez l'e-mail que vous aviez laissé, vous recevrez un lien pour le rouvrir ici.</p>
+    <label class="intention-field"><span>Votre e-mail</span><%= f.email_field :email, autocomplete: "email", inputmode: "email", required: true %></label>
+    <%= f.button "Recevoir mon lien", type: :submit, class: "btn-secondary" %>
+  <% end %>
+
   <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
 </div>
