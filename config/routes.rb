@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   # Accueil (US26) : saisie, recherche et accès à Mes objectifs, depuis le mot SnailR sur chaque écran
   get "accueil", to: "objectives#new", as: :accueil
   get "recherche", to: "recherches#index", as: :recherche
+  # Réalisations (US25) : tout ce qui est fait
+  get "realisations", to: "realisations#show", as: :realisations
   get "compte", to: "accounts#show", as: :compte
   patch "compte", to: "accounts#update"
 

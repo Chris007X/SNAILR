@@ -1,0 +1,35 @@
+<%# Un objectif sur la page Réalisations (US25) : intitulé, « 2 sur 5 », étapes faites avec leur date. Les étapes à faire ne sont pas détaillées. %>
+<% steps = objective.top_steps.sorted %>
+<% done = steps.select(&:done) %>
+<section class="card realisation" aria-labelledby="realisation-<%= objective.id %>">
+  <h2 class="card-title" id="realisation-<%= objective.id %>"><%= objective.title %></h2>
+  <% if steps.any? %>
+    <div class="gauge">
+      <div class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= (done.size * 100.0 / steps.size).round %>%"></span></div>
+      <span class="gauge-label"><%= done.size %> sur <%= steps.size %></span>
+    </div>
+  <% end %>
+  <% if done.empty? %>
+    <p class="card-text">Aucune étape faite</p>
+  <% else %>
+    <ol class="list realisation-steps">
+      <% done.each do |step| %>
+        <li class="list-row is-done">
+          <span class="list-number" aria-hidden="true"><%= step.position %></span>
+          <span class="list-text">
+            <span class="list-title"><%= step.title %></span>
+            <span class="list-meta"><%= step.done_at ? "Faite le #{day_label(step.done_at)}" : "Faite" %></span>
+            <% subs = step.substeps.sorted.select(&:done) %>
+            <% if subs.any? %>
+              <ul class="list realisation-substeps">
+                <% subs.each do |sub| %>
+                  <li class="list-meta">Sous-étape <%= sub.position %> · <%= sub.title %><%= " · le #{day_label(sub.done_at)}" if sub.done_at %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</section>

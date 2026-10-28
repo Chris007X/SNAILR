@@ -1,0 +1,30 @@
+<% content_for :title, "Réalisations · SnailR" %>
+
+<div class="screen realisations-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Réalisations</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
+  <p class="card-text">Ce que vous avez déjà fait. La spirale regarde devant, cette page regarde derrière.</p>
+
+  <% if @en_cours.empty? && @termines.empty? %>
+    <p class="note">Aucune étape faite pour l'instant.</p>
+  <% end %>
+
+  <% @en_cours.each do |objective| %>
+    <%= render "realisation", objective: objective %>
+  <% end %>
+
+  <% if @termines.any? %>
+    <h2 class="screen-kicker" style="margin-top: 8px">Objectifs terminés</h2>
+    <% @termines.each do |objective| %>
+      <%= render "realisation", objective: objective %>
+    <% end %>
+  <% end %>
+
+  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+</div>
