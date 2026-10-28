@@ -14,6 +14,21 @@ class Event < ApplicationRecord
 
   validates :name, inclusion: { in: NAMES }
 
+  # Une étape devient l'étape en cours (US20) : son numéro et son type.
+  def self.track_step_shown(step)
+    return if step.nil?
+
+    track(step.objective.user, "etape_affichee", objectif_id: step.objective_id, numero: step.position, type: step.kind)
+  end
+
+  # Secondes écoulées depuis que l'étape est devenue l'étape en cours, si on le sait.
+  def self.seconds_since_shown(step)
+    shown = where(user_id: step.objective.user_id, name: "etape_affichee")
+            .where("properties->>'objectif_id' = ? AND properties->>'numero' = ?", step.objective_id.to_s, step.position.to_s)
+            .order(:created_at).last
+    shown && (Time.current - shown.created_at).round
+  end
+
   # La mesure ne doit jamais casser l'application : une erreur est journalisée, pas levée.
   def self.track(user, name, properties = {})
     create!(user: user, name: name, properties: properties)

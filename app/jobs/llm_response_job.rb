@@ -24,6 +24,7 @@ class LlmResponseJob < ApplicationJob
         result.steps.each { |step| objective.steps.create!(step.merge(done: false)) }
         objective.update!(status: :in_progress)
       end
+      Event.track_step_shown(objective.current_step)
     else
       Rails.logger.error("Découpage impossible pour l'objectif #{objective.id} : #{result.error}")
       objective.update!(status: :failed)

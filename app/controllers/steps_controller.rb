@@ -19,6 +19,7 @@ class StepsController < ApplicationController
     end
 
     new_step = objective.insert_step_before!(step, result.step)
+    Event.track_step_shown(new_step)
     render json: { new_step_id: new_step.id, title: new_step.title, duration_min: new_step.duration_min }
   end
 
@@ -48,13 +49,17 @@ class StepsController < ApplicationController
     end
 
     score = nil
+    next_step = nil
     unless step.done
+      delay = Event.seconds_since_shown(step)
       step.complete!
-      Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: step.position)
+      Event.track(current_user, "etape_validee", objectif_id: objective.id, numero: step.position, type: step.kind, delai_s: delay)
       score = Scoring.award!(current_user, step) if current_user.variant_b?
+      next_step = objective.current_step
+      Event.track_step_shown(next_step)
     end
     objective.refresh_progress!
-    next_step = objective.current_step
+    next_step ||= objective.current_step
 
     render json: {
       done_count: objective.steps.done.count,

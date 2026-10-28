@@ -1,4 +1,23 @@
 module ApplicationHelper
+  # Typologie des étapes (US20, partie 17.4 du dossier)
+  KIND_LABELS = {
+    "action" => "Action",
+    "defi" => "Défi minuté",
+    "lecture" => "Lecture courte",
+    "quiz" => "Quiz",
+    "preuve" => "Preuve",
+    "pause" => "Pause"
+  }.freeze
+
+  def kind_label(kind)
+    KIND_LABELS[kind.to_s]
+  end
+
+  # « Action · 15 min », ou « Pause » seule quand il n'y a pas de durée
+  def step_meta(step)
+    [kind_label(step.kind), (step.duration_min.to_i.positive? ? "#{step.duration_min} min" : nil)].compact.join(" · ")
+  end
+
   DAYS = %w[dimanche lundi mardi mercredi jeudi vendredi samedi].freeze
   MONTHS = %w[janvier février mars avril mai juin juillet août septembre octobre novembre décembre].freeze
 

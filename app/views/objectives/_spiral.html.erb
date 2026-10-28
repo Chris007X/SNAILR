@@ -80,7 +80,7 @@
                   <span class="overview-number" aria-hidden="true"><%= step.position %></span>
                   <span class="overview-text">
                     <span class="overview-title"><%= step.title %></span>
-                    <span class="overview-meta"><%= "#{step.duration_min} min · " if step.duration_min %><span data-overview-state><%= state %></span></span>
+                    <span class="overview-meta"><%= "#{step_meta(step)} · " if step_meta(step).present? %><span data-overview-state><%= state %></span></span>
                   </span>
                 </li>
               <% end %>
@@ -100,7 +100,7 @@
             <div class="modal-corner" aria-hidden="true"><%= step.position %></div>
             <div class="modal-header">
               <div class="modal-title-wrapper flex-column">
-                <span class="modal-index">Étape <%= step.position %></span>
+                <span class="modal-index">Étape <%= step.position %><%= " · #{kind_label(step.kind)}" if step.kind %></span>
                 <span class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></span>
               </div>
               <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
@@ -114,8 +114,8 @@
                 <% else %>
                   <span class="status-pending" data-spiral-target="status" data-step-id="<%= step.id %>">&#9675; À venir</span>
                 <% end %>
-                <% if step.duration_min %>
-                  <div class="fib-ratio"><strong><%= step.duration_min %> min</strong></div>
+                <% if step_meta(step).present? %>
+                  <div class="fib-ratio"><strong><%= step_meta(step) %></strong></div>
                 <% end %>
               </div>
             </div>

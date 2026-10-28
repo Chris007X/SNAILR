@@ -13,6 +13,33 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     patch mark_step_as_done_step_path(step), headers: { "Accept" => "application/json" }
   end
 
+  test "le type de l'étape s'affiche dans la fenêtre et dans le chemin (US20)" do
+    @steps[1].update!(kind: "lecture", duration_min: 5)
+    @steps[2].update!(kind: "pause", duration_min: 0)
+
+    get objective_path(@objective)
+
+    assert_select ".modal-index", "Étape 1 · Action"
+    assert_select ".fib-ratio strong", "Lecture courte · 5 min"
+    assert_select ".fib-ratio strong", "Pause"
+    assert_select "#overviewModal .overview-meta", /Lecture courte · 5 min · à venir/
+  end
+
+  test "l'étape qui devient en cours est mesurée avec son type, et la validation avec son délai (US20)" do
+    Event.track_step_shown(@steps[0])
+    travel 90.seconds
+
+    complete(@steps[0])
+
+    validated = Event.find_by(name: "etape_validee")
+    assert_equal "action", validated.properties["type"]
+    assert_in_delta 90, validated.properties["delai_s"], 2
+
+    shown = Event.where(name: "etape_affichee").order(:created_at).last
+    assert_equal 2, shown.properties["numero"]
+    assert_equal "action", shown.properties["type"]
+  end
+
   test "« C'est fait » valide l'étape en cours et désigne la suivante" do
     complete(@steps[0])
 

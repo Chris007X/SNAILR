@@ -26,7 +26,12 @@ Les requêtes sont dans `app/models/indicators.rb`.
 | `session_ouverte` | Première requête, ou première requête après 30 minutes sans activité | `session_id`, `variante` (A ou B) | `ApplicationController#track_session` |
 | `objectif_cree` | Clic sur « Découper » | `objectif_id`, `longueur` du texte | `ObjectivesController#create` |
 | `decoupage_recu` | Réponse de l'IA reçue | `objectif_id`, `delai_ms`, `essais`, `succes`, `duree_etape1_min` | `LlmResponseJob` |
-| `etape_validee` | Clic sur « C'est fait » | `objectif_id`, `numero` | `StepsController#mark_step_as_done` |
+| `etape_affichee` | Une étape devient l'étape en cours (découpage reçu, validation de la précédente, « Trop gros ») | `objectif_id`, `numero`, `type` | `Event.track_step_shown` |
+| `etape_validee` | Clic sur « C'est fait » | `objectif_id`, `numero`, `type`, `delai_s` depuis `etape_affichee` | `StepsController#mark_step_as_done` |
+| `trop_gros` | Clic sur « Trop gros » | `objectif_id`, `numero` | `StepsController#shrink` |
+| `vue_ensemble` | Ouverture de « Tout le chemin » | `declencheur` : bouton ou pincement | `spiral_controller.js` puis `EventsController` |
+| `pas_aujourdhui` | Clic sur « Pas aujourd'hui » | `objectif_id`, `numero`, `creneau`, `date` | `StepsController#postpone` |
+| `points_gagnes` | Après `etape_validee`, version B seulement | `points`, `total`, `objectif_id`, `objectif_principal` | `Scoring.award!` |
 | `session_fermee` | L'onglet passe en arrière-plan ou se ferme | `session_id`, `duree_s` | `session_controller.js` (navigateur) puis `EventsController` |
 
 `session_fermee` est envoyé par le navigateur à chaque passage en arrière-plan. Le serveur garde une seule ligne par session, avec la dernière durée connue.
