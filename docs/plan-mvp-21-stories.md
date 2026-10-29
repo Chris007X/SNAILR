@@ -162,3 +162,4 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - Barre de chargement Turbo masquée, pas de surbrillance au toucher ; la liste de suggestions de l'accueil a un bouton Fermer.
 - Réalisations a deux volets : « Moi » (progression, points, barème) et « Palmarès » (les objectifs les plus terminés, en nombres, jamais les personnes ; `Objective.palmares`). Un classement de personnes resterait à décider : pseudo, accord explicite, jamais pour un mineur.
 - UI néomorphique (29 octobre, d'après la planche jointe) : nacre froide `#EDEFF5`, lumière en haut à gauche, ombre en bas à droite, champs et jauge en creux, barre d'onglets en pastille arrondie flottante, onglet actif en pastille indigo avec libellé.
+- Sur un écran de 760 px ou plus, l'app se présente dans le cadre d'un smartphone (390 × 844, encoche, barre d'accueil), comme un prototype : `.device` et `.device-screen` dans le layout. Sur un téléphone, pas de cadre.

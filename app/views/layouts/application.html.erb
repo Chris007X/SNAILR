@@ -34,9 +34,14 @@
       data-session-url-value="<%= events_path %>">
   <%= link_to "Aller au contenu principal", "#main-content", class: "visually-hidden-focusable" %>
 
-  <main id="main-content">
-    <%= yield %>
-  </main>
-  <%= render "shared/tabbar" unless devise_controller? %>
+  <%# Sur un grand écran, l'app se présente dans le cadre d'un smartphone (29 octobre) ; sur un téléphone, le cadre n'apparaît pas %>
+  <div class="device">
+    <div class="device-screen">
+      <main id="main-content">
+        <%= yield %>
+      </main>
+      <%= render "shared/tabbar" unless devise_controller? %>
+    </div>
+  </div>
 </body>
 </html>

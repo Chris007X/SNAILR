@@ -181,8 +181,12 @@ a { color: $ink; }
   &:hover:not(.is-active) { color: $indigo; }
   &:active:not(.is-active) { box-shadow: $inset-neu-sm; }
 
-  &.is-center {
+  // Le « + » reste un rond de la même taille sur toutes les pages, même quand c'est l'onglet actif
+  &.is-center,
+  &.is-center.is-active {
+    flex: 0 0 auto;
     width: 56px;
+    min-width: 56px;
     height: 56px;
     padding: 0;
     border-radius: 50%;
@@ -194,5 +198,95 @@ a { color: $ink; }
     svg { width: 28px; height: 28px; stroke-width: 2.4; }
     &:hover { color: #FFFFFF; filter: brightness(1.06); }
     &:active { box-shadow: 4px 4px 10px rgba(58, 52, 128, 0.3), $inset-primary; transform: scale(0.97); }
+  }
+}
+
+// Sur un grand écran, l'app se présente dans le cadre d'un smartphone, comme un prototype (29 octobre).
+// Sur un téléphone, rien ne change : pas de cadre.
+@media (min-width: 760px) {
+  html { background: #D7DAE4; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 0;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 30% 20%, #E6E8F0 0%, #D3D6E1 60%, #C9CDDA 100%) fixed;
+  }
+
+  body::before, body::after { display: none; }
+
+  .device {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    padding: 12px;
+    border-radius: 56px;
+    background: #17171C;
+    box-shadow: 0 40px 90px rgba(20, 20, 40, 0.45), 0 10px 24px rgba(20, 20, 40, 0.25), inset 0 0 0 2px #3C3C46;
+
+    // L'encoche
+    &::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 34px;
+      border-radius: 0 0 22px 22px;
+      background: #17171C;
+      z-index: 60;
+    }
+
+    // Le trait du bas, barre d'accueil
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(31, 27, 51, 0.5);
+      z-index: 60;
+      pointer-events: none;
+    }
+  }
+
+  // L'écran : il défile tout seul, et devient le repère des éléments fixes (barre d'onglets, fenêtres)
+  .device-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 44px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    transform: translateZ(0);
+    scrollbar-width: none;
+    background: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
+
+    &::-webkit-scrollbar { display: none; }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.28) 0%, rgba(255, 196, 214, 0) 42%),
+        radial-gradient(circle at 88% 68%, rgba(196, 204, 248, 0.26) 0%, rgba(196, 204, 248, 0) 45%),
+        radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.28) 0%, rgba(200, 236, 240, 0) 40%);
+    }
+
+    main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100%; }
+    main > .screen { flex: 1 0 auto; }
+    .screen { padding-top: 60px; }
+    .home { min-height: 0; }
+    .tabbar { bottom: 30px; }
   }
 }
