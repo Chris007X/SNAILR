@@ -442,3 +442,20 @@
 @media (prefers-reduced-motion: reduce) {
   .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check { animation: none; }
 }
+
+// L'avant-goût pendant l'attente (29 octobre) : l'étape 1 dès qu'elle arrive
+.loading-first {
+  @include glass($radius-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 18px;
+  margin-top: 6px;
+  text-align: center;
+  animation: celebrate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  .loading-first-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
+  .loading-first-title { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.35; }
+  .loading-first-sub { font-size: 0.8125rem; color: $ink-soft; }
+}

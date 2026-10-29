@@ -11,7 +11,10 @@ class LlmResponseJob < ApplicationJob
     return if objective.top_steps.exists?
 
     started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    result = splitter_class.new(objective.title).call
+    splitter = splitter_class.new(objective.title)
+    # L'étape 1 s'affiche dès qu'elle sort du flux (29 octobre), le reste suit
+    splitter.on_first_step = ->(title) { broadcast_first_step(objective, title) } if splitter.respond_to?(:on_first_step=)
+    result = splitter.call
     duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round
 
     objective.assign_attributes(llm_attempts: result.attempts, llm_duration_ms: duration_ms, llm_response: result.raw)
@@ -20,10 +23,7 @@ class LlmResponseJob < ApplicationJob
                 succes: result.success?, duree_etape1_min: result.steps&.first&.dig(:duration_min))
 
     if result.success?
-      Objective.transaction do
-        result.steps.each { |step| objective.steps.create!(step.merge(done: false)) }
-        objective.update!(status: :in_progress)
-      end
+      objective.poser_etapes!(result.steps)
       Event.track_step_shown(objective.current_step)
     else
       Rails.logger.error("Découpage impossible pour l'objectif #{objective.id} : #{result.error}")
@@ -39,6 +39,17 @@ class LlmResponseJob < ApplicationJob
   end
 
   private
+
+  def broadcast_first_step(objective, title)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      objective,
+      target: "loading-first-step",
+      partial: "objectives/loading_first_step",
+      locals: { title: title }
+    )
+  rescue StandardError => e
+    Rails.logger.warn("Avant-goût de l'étape 1 non diffusé : #{e.class} #{e.message}")
+  end
 
   def broadcast(objective)
     Turbo::StreamsChannel.broadcast_replace_to(

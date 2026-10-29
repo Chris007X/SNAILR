@@ -9,7 +9,13 @@ export default class extends Controller {
   connect() {
     this.activeIndex = -1
     this.selectedCategory = null
-    this.onClickOutside = (e) => { if (!this.rootTarget.contains(e.target)) this.close() }
+    this.requestId = 0
+    // Un clic n'importe où hors de la liste et des puces referme la liste et oublie la catégorie (29 octobre)
+    this.onClickOutside = (e) => {
+      if (this.resultsTarget.hidden && !this.selectedCategory) return
+      if (this.resultsTarget.contains(e.target) || e.target.closest(".search-categories")) return
+      this.dismiss()
+    }
     document.addEventListener("click", this.onClickOutside)
   }
 
@@ -17,7 +23,9 @@ export default class extends Controller {
     document.removeEventListener("click", this.onClickOutside)
   }
 
-  async query() {
+  async query(event) {
+    // Revenir dans la barre quand une catégorie est ouverte : la liste se referme, on tape librement
+    if (event && event.type === "focus" && this.selectedCategory) { this.dismiss(); return }
     const q = this.inputTarget.value.trim()
     if (q === "" && !this.selectedCategory) { this.close(); return }
     await this.load(q)
@@ -32,16 +40,18 @@ export default class extends Controller {
       chip.setAttribute("aria-pressed", String(on))
     })
     if (!this.selectedCategory) { this.close(); return }
+    // Pas de focus forcé sur le champ : on parcourt la liste, le clavier n'a rien à faire là
     await this.load(this.inputTarget.value.trim())
-    this.inputTarget.focus()
   }
 
   async load(q) {
     const params = new URLSearchParams({ q })
     if (this.selectedCategory) params.set("categorie", this.selectedCategory)
+    const id = ++this.requestId
     const response = await fetch(`${this.urlValue}?${params}`, { headers: { "Accept": "application/json" } })
-    if (!response.ok) return
+    if (!response.ok || id !== this.requestId) return // une réponse en retard après une fermeture ne rouvre rien
     const data = await response.json()
+    if (id !== this.requestId) return
     this.render(data)
   }
 
@@ -79,8 +89,8 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    // Échap ferme la liste sans vider le champ : le texte tapé est un objectif, on ne le perd pas
-    if (event.key === "Escape") { event.preventDefault(); this.close(); return }
+    // Échap ferme la liste sans vider le champ : le texte tapé est un défi, on ne le perd pas
+    if (event.key === "Escape") { event.preventDefault(); this.dismiss(); return }
     if (this.resultsTarget.hidden && event.key !== "ArrowDown") return
     switch (event.key) {
       case "ArrowDown": event.preventDefault(); this.move(1); break
@@ -136,6 +146,7 @@ export default class extends Controller {
   }
 
   close() {
+    this.requestId++
     if (this.hasClearTarget) this.clearTarget.hidden = true
     this.resultsTarget.hidden = true
     this.emptyTarget.hidden = true

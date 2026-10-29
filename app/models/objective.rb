@@ -25,6 +25,14 @@ class Objective < ApplicationRecord
   scope :principal, -> { where(principal: true) }
   scope :open, -> { where(status: %w[in_creation in_progress]) }
 
+  # Pose les étapes d'un découpage (IA ou catalogue) et ouvre la spirale (29 octobre)
+  def poser_etapes!(step_attrs)
+    transaction do
+      step_attrs.each { |attrs| steps.create!(attrs.merge(done: false)) }
+      update!(status: :in_progress)
+    end
+  end
+
   # Palmarès des défis (29 octobre) : les intitulés les plus terminés, en nombres, sans jamais classer une personne.
   # Les intitulés sont regroupés sans accent ni casse ; « cette semaine » s'appuie sur la date de dernière mise à jour.
   Palmares = Struct.new(:titre, :termines, :semaine, :en_chemin, keyword_init: true)

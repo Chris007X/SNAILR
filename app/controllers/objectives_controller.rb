@@ -49,7 +49,15 @@ class ObjectivesController < ApplicationController
         Event.track(current_user, "objectif_recommande_choisi", objectif_id: @objective.id,
                                                                  categorie: @objective.categorie, source: params[:source].presence || "app")
       end
-      LlmResponseJob.perform_later(@objective.id)
+      # Un défi du catalogue est déjà découpé (29 octobre) : la spirale s'ouvre tout de suite, sans appel à l'IA
+      if (etapes = CatalogueDecoupe.pour(@objective.title))
+        @objective.poser_etapes!(etapes)
+        Event.track(current_user, "decoupage_recu", objectif_id: @objective.id, delai_ms: 0, essais: 0, succes: true,
+                                                     source: "catalogue", duree_etape1_min: etapes.first[:duration_min])
+        Event.track_step_shown(@objective.current_step)
+      else
+        LlmResponseJob.perform_later(@objective.id)
+      end
       redirect_to objective_path(@objective)
     else
       render :new, status: :unprocessable_entity

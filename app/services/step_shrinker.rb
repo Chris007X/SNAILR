@@ -19,7 +19,7 @@ class StepShrinker
   end
 
   # max_minutes : 15 pour « Trop gros », 5 pour le mode reprise (US19)
-  def initialize(step, chat: RubyLLM.chat, max_attempts: MAX_ATTEMPTS, max_minutes: MAX_MINUTES)
+  def initialize(step, chat: ObjectiveSplitter.chat_rapide, max_attempts: MAX_ATTEMPTS, max_minutes: MAX_MINUTES)
     @step = step
     @max_minutes = max_minutes
     @chat = chat.with_instructions(SYSTEM_PROMPT.gsub("15 minutes", "#{max_minutes} minutes"))

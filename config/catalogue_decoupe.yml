@@ -1,0 +1,2028 @@
+---
+defis:
+  apprendre le piano:
+    titre: Apprendre le piano
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Télécharger une application gratuite de piano virtuel sur un téléphone
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois raisons personnelles de vouloir apprendre le piano
+      duree_min: 10
+      champs:
+      - Raison 1
+      - Raison 2
+      - Raison 3
+    - numero: 3
+      type: lecture
+      intitule: Lire une fiche explicative sur la disposition des notes sur un clavier
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Placer correctement les sept notes de la gamme majeure sur le clavier virtuel
+      duree_min: 15
+    - numero: 5
+      type: reponse
+      intitule: Nommer deux morceaux simples que vous souhaitez jouer en premier
+      duree_min: 10
+      champs:
+      - Morceau 1
+      - Morceau 2
+  apprendre a coder un petit site:
+    titre: Apprendre à coder un petit site
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Créer un fichier nommé index.html sur son ordinateur
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois informations à afficher sur la page web
+      duree_min: 5
+      champs:
+      - Information 1
+      - Information 2
+      - Information 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide court expliquant la structure d'un document HTML
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Rédiger le code d'un titre et d'un paragraphe dans le fichier
+      duree_min: 20
+    - numero: 5
+      type: preuve
+      intitule: Capturer une image du rendu de la page dans le navigateur
+      duree_min: 5
+  apprendre a dessiner un visage:
+    titre: Apprendre à dessiner un visage
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Tracer un ovale de visage et ses lignes de proportion de base sur une feuille
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois éléments du visage à travailler en priorité
+      duree_min: 10
+      champs:
+      - Premier élément
+      - Deuxième élément
+      - Troisième élément
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide synthétique sur les proportions anatomiques d'un visage humain
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Réaliser le croquis d'un visage complet en moins de dix minutes sans effacer
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo votre dessin final de visage pour valider votre progression
+      duree_min: 5
+  apprendre a jongler avec trois balles:
+    titre: Apprendre à jongler avec trois balles
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Fabriquer trois balles de jonglage avec des paires de chaussettes
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Noter deux principes clés pour maintenir une hauteur de lancer constante
+      duree_min: 5
+      champs:
+      - Principe 1
+      - Principe 2
+    - numero: 3
+      type: defi
+      intitule: Réussir vingt lancers fluides d'une seule balle d'une main à l'autre
+      duree_min: 15
+    - numero: 4
+      type: lecture
+      intitule: Lire les consignes de synchronisation pour le croisement de deux balles
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Enregistrer une vidéo réalisant une séquence complète de trois lancers réussis avec trois balles
+      duree_min: 20
+  apprendre a jouer trois accords de guitare:
+    titre: Apprendre à jouer trois accords de guitare
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Former l'accord de Mi mineur sur le manche de votre guitare
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois accords faciles que vous souhaitez maîtriser
+      duree_min: 5
+      champs:
+      - Premier accord
+      - Deuxième accord
+      - Troisième accord
+    - numero: 3
+      type: defi
+      intitule: Enchaîner le passage entre deux accords pendant deux minutes
+      duree_min: 20
+    - numero: 4
+      type: lecture
+      intitule: Lire un document explicatif sur la position du pouce et des doigts
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Enregistrer une vidéo en jouant la chaîne des trois accords appris
+      duree_min: 15
+  apprendre a taper au clavier sans regarder:
+    titre: Apprendre à taper au clavier sans regarder
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Placer ses index sur les repères tactiles des touches F et J du clavier.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois habitudes à éliminer pour ne plus regarder le clavier.
+      duree_min: 10
+      champs:
+      - Habitude 1
+      - Habitude 2
+      - Habitude 3
+    - numero: 3
+      type: defi
+      intitule: Taper une phrase entière de dix mots sans regarder ses mains une seule fois.
+      duree_min: 15
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide récapitulatif sur l'attribution de chaque touche à un doigt précis.
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Importer une capture d'écran validant un exercice de frappe à l'aveugle réussi.
+      duree_min: 20
+  comprendre comment marche mon budget:
+    titre: Comprendre comment marche mon budget
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Télécharger votre dernier relevé bancaire mensuel depuis votre espace client
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer vos trois principaux postes de dépenses fixes mensuelles
+      duree_min: 10
+      champs:
+      - Dépense fixe 1
+      - Dépense fixe 2
+      - Dépense fixe 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide synthétique expliquant la méthode budgétaire du 50/30/20
+      duree_min: 15
+    - numero: 4
+      type: reponse
+      intitule: Renseigner le montant total de vos revenus nets mensuels
+      duree_min: 5
+      champs:
+      - Revenu net total
+    - numero: 5
+      type: defi
+      intitule: Catégoriser l'ensemble de vos dépenses quotidiennes pendant sept jours
+      duree_min: 20
+  lire un livre par mois:
+    titre: Lire un livre par mois
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Choisir un livre déjà présent chez soi pour commencer sa lecture.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois créneaux horaires quotidiens pour la lecture.
+      duree_min: 5
+      champs:
+      - Créneau 1
+      - Créneau 2
+      - Créneau 3
+    - numero: 3
+      type: lecture
+      intitule: Lire au moins dix pages du livre sélectionné chaque jour.
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Terminer la lecture du premier livre avant la fin du mois.
+      duree_min: 20
+    - numero: 5
+      type: reponse
+      intitule: Renseigner le titre et l'auteur du livre du mois suivant.
+      duree_min: 5
+      champs:
+      - Titre du livre
+      - Auteur
+  lire une partition simple:
+    titre: Lire une partition simple
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Observer l'emplacement des sept notes de musique de base sur une portée en clé de sol.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Nommer les trois premières notes situées sur les lignes de la portée en clé de sol.
+      duree_min: 10
+      champs:
+      - Première ligne
+      - Deuxième ligne
+      - Troisième ligne
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide synthétique sur la valeur des figures de notes principales.
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Déchiffrer les notes de la première mesure d'une partition simple sans aide.
+      duree_min: 20
+    - numero: 5
+      type: preuve
+      intitule: Enregistrer une vidéo où vous lisez à voix haute les notes et le rythme d'une partition.
+      duree_min: 15
+  maitriser les reglages de mon telephone:
+    titre: Maîtriser les réglages de mon téléphone
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Explorer le menu des paramètres de notification de son téléphone
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois fonctionnalités découvertes dans les réglages du téléphone
+      duree_min: 10
+      champs:
+      - Fonctionnalité 1
+      - Fonctionnalité 2
+      - Fonctionnalité 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide en ligne sur l'organisation de l'écran d'accueil
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Configurer le mode ne pas déranger pour les heures de sommeil
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Capturer l'écran du menu de stockage après nettoyage
+      duree_min: 5
+  parler espagnol en voyage:
+    titre: Parler espagnol en voyage
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Télécharger une application gratuite d'apprentissage de l'espagnol sur son téléphone.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois situations de voyage où utiliser l'espagnol sera indispensable.
+      duree_min: 15
+      champs:
+      - Situation 1
+      - Situation 2
+      - Situation 3
+    - numero: 3
+      type: lecture
+      intitule: Lire une fiche de vocabulaire contenant les vingt phrases clés pour commander au restaurant.
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: Enregistrer un audio de une minute en espagnol pour se présenter brièvement.
+      duree_min: 15
+    - numero: 5
+      type: quiz
+      intitule: Répondre à un questionnaire de dix questions sur les expressions courantes en espagnol.
+      duree_min: 15
+  savoir faire les premiers secours:
+    titre: Savoir faire les premiers secours
+    categorie: apprendre
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Vérifier le contenu de la trousse de secours du domicile
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois numéros d'urgence essentiels à connaître
+      duree_min: 10
+      champs:
+      - Numéro d'urgence médicale
+      - Numéro des pompiers
+      - Numéro d'urgence européen
+    - numero: 3
+      type: lecture
+      intitule: Lire la fiche pratique sur la position latérale de sécurité
+      duree_min: 15
+    - numero: 4
+      type: quiz
+      intitule: Répondre à un quiz en ligne sur les étapes du massage cardiaque
+      duree_min: 10
+    - numero: 5
+      type: action
+      intitule: Réserver une session de formation au PSC1 auprès d'un organisme agréé
+      duree_min: 20
+  aller au travail a velo une fois par semaine:
+    titre: Aller au travail à vélo une fois par semaine
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Vérifier l'état de son vélo et de son éclairage
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister l'itinéraire choisi et le temps de trajet estimé
+      duree_min: 10
+      champs:
+      - Itinéraire retenu
+      - Temps de trajet estimé
+    - numero: 3
+      type: action
+      intitule: Préparer sa tenue et son sac de travail la veille du trajet
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Réaliser son premier aller-retour au travail à vélo
+      duree_min: 45
+    - numero: 5
+      type: reponse
+      intitule: Analyser le déroulement du trajet et définir les ajustements
+      duree_min: 10
+      champs:
+      - Points à améliorer
+      - Jour fixé pour la semaine suivante
+  courir 5 kilometres sans m'arreter:
+    titre: Courir 5 kilomètres sans m'arrêter
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Effectuer une séance de dix minutes d'étirements dynamiques dans son salon
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer votre niveau actuel et votre objectif hebdomadaire
+      duree_min: 5
+      champs:
+      - Niveau actuel
+      - Objectif de séances par semaine
+    - numero: 3
+      type: lecture
+      intitule: Lire un article explicatif sur la gestion du souffle durant la course
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Courir une distance de deux kilomètres d'affilée à allure modérée
+      duree_min: 20
+    - numero: 5
+      type: preuve
+      intitule: Téléverser le récapitulatif de la course de cinq kilomètres depuis une application
+      duree_min: 45
+  danser quinze minutes par jour:
+    titre: Danser quinze minutes par jour
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Danser pendant quinze minutes sur sa musique préférée
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Identifier trois créneaux horaires favorables pour votre session quotidienne
+      duree_min: 5
+      champs:
+      - Option 1
+      - Option 2
+      - Option 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide court sur les bienfaits d'une pratique quotidienne du mouvement
+      duree_min: 5
+    - numero: 4
+      type: defi
+      intitule: Réaliser une session de danse de quinze minutes sans interrompre le rythme
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Envoyer une photo de votre espace de danse prêt pour la session du lendemain
+      duree_min: 5
+  faire dix minutes d'etirements chaque matin:
+    titre: Faire dix minutes d'étirements chaque matin
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Dégager un espace au sol suffisant dans son logement
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois étirements simples adaptés au réveil
+      duree_min: 10
+      champs:
+      - Premier étirement
+      - Deuxième étirement
+      - Troisième étirement
+    - numero: 3
+      type: defi
+      intitule: Effectuer dix minutes d'étirements dès le réveil
+      duree_min: 10
+    - numero: 4
+      type: preuve
+      intitule: Prendre une photo de son espace d'étirement installé
+      duree_min: 5
+    - numero: 5
+      type: lecture
+      intitule: Lire un court article sur les bienfaits des étirements
+      duree_min: 10
+  faire dix pompes d'affilee:
+    titre: Faire dix pompes d'affilée
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Tester son maximum actuel de pompes sur les genoux ou contre un mur
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer son résultat initial et sa fréquence d'entraînement visée
+      duree_min: 5
+      champs:
+      - Nombre actuel de pompes
+      - Jours d'entraînement par semaine
+    - numero: 3
+      type: lecture
+      intitule: Lire une fiche explicative sur la posture correcte pendant la pompe
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Effectuer trois séries de cinq pompes adaptées durant la journée
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Filmer une série de dix pompes d'affilée pour valider la réussite
+      duree_min: 5
+  marcher 10 000 pas par jour pendant un mois:
+    titre: Marcher 10 000 pas par jour pendant un mois
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Installer une application de podomètre sur son téléphone portable
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois créneaux horaires quotidiens propices à la marche
+      duree_min: 10
+      champs:
+      - Créneau du matin
+      - Créneau du midi
+      - Créneau du soir
+    - numero: 3
+      type: defi
+      intitule: Atteindre l'objectif de 10 000 pas pendant trois jours d'affilée
+      duree_min: 90
+    - numero: 4
+      type: preuve
+      intitule: Transmettre une capture d'écran du bilan hebdomadaire affichant la moyenne de pas
+      duree_min: 5
+    - numero: 5
+      type: lecture
+      intitule: Lire un article sur la récupération physique après un mois de marche quotidienne
+      duree_min: 15
+  marcher trente minutes chaque jour:
+    titre: Marcher trente minutes chaque jour
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Marcher dix minutes autour de son domicile pour amorcer la routine
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois créneaux horaires possibles dans la journée pour marcher
+      duree_min: 5
+      champs:
+      - Créneau du matin
+      - Créneau du midi
+      - Créneau du soir
+    - numero: 3
+      type: defi
+      intitule: Accomplir une marche de trente minutes en continu sans consulter son téléphone
+      duree_min: 30
+    - numero: 4
+      type: preuve
+      intitule: Prendre en photo ses chaussures de marche à la fin d'une session
+      duree_min: 30
+    - numero: 5
+      type: pause
+      intitule: Effectuer cinq minutes d'étirements doux des jambes après la marche
+      duree_min: 5
+  monter les escaliers sans etre essouffle:
+    titre: Monter les escaliers sans être essoufflé
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Monter et descendre une marche d'escalier pendant trois minutes à rythme régulier
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Noter votre niveau d'essoufflement et le nombre de montées effectuées
+      duree_min: 5
+      champs:
+      - Nombre de montées
+      - Niveau d'essoufflement de 1 à 10
+    - numero: 3
+      type: lecture
+      intitule: Lire un article sur les techniques de respiration pendant l'effort cardiovasculaire
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Réaliser vingt montées de marche chaque matin pendant trois jours consécutifs
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Enregistrer une vidéo en train de monter deux étages sans faire de pause
+      duree_min: 5
+  nager vingt longueurs:
+    titre: Nager vingt longueurs
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Inspecter son maillot de bain et ses lunettes de natation pour vérifier leur état
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Inscrire trois créneaux horaires possibles pour aller à la piscine cette semaine
+      duree_min: 5
+      champs:
+      - Créneau 1
+      - Créneau 2
+      - Créneau 3
+    - numero: 3
+      type: action
+      intitule: Nager dix longueurs sans s'arrêter lors de la première séance à la piscine
+      duree_min: 45
+    - numero: 4
+      type: preuve
+      intitule: Prendre en photo le ticket d'entrée de la piscine après la deuxième séance
+      duree_min: 5
+    - numero: 5
+      type: defi
+      intitule: Effectuer vingt longueurs complètes lors d'une même session de natation
+      duree_min: 60
+  reprendre le sport en douceur:
+    titre: Reprendre le sport en douceur
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Effectuer une séance de dix minutes d'étirements doux sur un tapis ou une serviette
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Identifier deux activités physiques adaptées à son emploi du temps
+      duree_min: 5
+      champs:
+      - Activité 1
+      - Activité 2
+    - numero: 3
+      type: action
+      intitule: Planifier deux créneaux de vingt minutes de marche rapide dans son agenda
+      duree_min: 5
+    - numero: 4
+      type: defi
+      intitule: Réaliser une marche continue de trente minutes à allure modérée
+      duree_min: 30
+    - numero: 5
+      type: reponse
+      intitule: Évaluer son niveau de fatigue après les premières séances
+      duree_min: 5
+      champs:
+      - Ressenti physique
+      - Niveau d'énergie
+  tenir une planche d'une minute:
+    titre: Tenir une planche d'une minute
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Faire un premier test de planche sur un tapis
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer votre temps actuel et votre objectif
+      duree_min: 5
+      champs:
+      - Temps actuel en secondes
+      - Objectif intermédiaire
+    - numero: 3
+      type: lecture
+      intitule: Lire les règles d'alignement du corps pour la planche
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Réaliser trois séries de trente secondes dans la journée
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Filmer un essai complet de planche d'une minute
+      duree_min: 5
+  toucher mes pieds sans plier les genoux:
+    titre: Toucher mes pieds sans plier les genoux
+    categorie: bouger
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Mesurer la distance actuelle entre le bout de vos doigts et le sol.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer votre point de départ pour suivre votre progression de souplesse.
+      duree_min: 5
+      champs:
+      - Distance sol-doigts en cm
+      - Zone de tension principale
+    - numero: 3
+      type: lecture
+      intitule: Lire les conseils de sécurité concernant l'étirement des ischio-jambiers.
+      duree_min: 10
+    - numero: 4
+      type: action
+      intitule: Pratiquer quotidiennement trois exercices d'étirement de la chaîne postérieure.
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Prendre une photo de votre posture en touchant vos pieds sans plier les genoux.
+      duree_min: 5
+  composer une chanson simple:
+    titre: Composer une chanson simple
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Choisir le thème principal de la chanson parmi trois idées
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Définir l'idée centrale du couplet et du refrain
+      duree_min: 20
+      champs:
+      - Idée du couplet
+      - Idée du refrain
+    - numero: 3
+      type: defi
+      intitule: Trouver une suite de quatre accords simples
+      duree_min: 30
+    - numero: 4
+      type: preuve
+      intitule: Enregistrer une maquette audio brute de la chanson sur un téléphone
+      duree_min: 15
+    - numero: 5
+      type: reponse
+      intitule: Noter trois points d'amélioration pour la version finale
+      duree_min: 10
+      champs:
+      - Point 1
+      - Point 2
+      - Point 3
+  coudre un sac en tissu:
+    titre: Coudre un sac en tissu
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler le matériel de couture disponible à la maison
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Indiquer les dimensions souhaitées pour le sac
+      duree_min: 10
+      champs:
+      - Hauteur du sac en cm
+      - Largeur du sac en cm
+    - numero: 3
+      type: action
+      intitule: Découper deux rectangles de tissu selon ces dimensions
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: Assembler les pièces de tissu par une couture sur trois côtés
+      duree_min: 45
+    - numero: 5
+      type: preuve
+      intitule: Prendre une photo du sac terminé pour valider sa confection
+      duree_min: 5
+  fabriquer un meuble simple en bois:
+    titre: Fabriquer un meuble simple en bois
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Mesurer l'emplacement réservé au meuble avec un mètre ruban
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les dimensions souhaitées pour le projet
+      duree_min: 10
+      champs:
+      - Hauteur souhaitée en cm
+      - Largeur souhaitée en cm
+      - Profondeur souhaitée en cm
+    - numero: 3
+      type: lecture
+      intitule: Consulter un guide pratique sur l'assemblage du bois
+      duree_min: 20
+    - numero: 4
+      type: action
+      intitule: Acheter les planches de bois dans un magasin spécialisé
+      duree_min: 60
+    - numero: 5
+      type: preuve
+      intitule: Photographier le meuble terminé pour valider l'étape
+      duree_min: 5
+  faconner un bol en argile:
+    titre: Façonner un bol en argile
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler trois objets du quotidien pouvant servir d'outil pour le modelage
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois ustensiles de cuisine retenus comme outils de façonnage
+      duree_min: 10
+      champs:
+      - Outil 1
+      - Outil 2
+      - Outil 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide pratique sur les étapes de séchage et de lissage de l'argile
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Façonner la terre en forme de bol en utilisant la technique du pincé
+      duree_min: 45
+    - numero: 5
+      type: preuve
+      intitule: Prendre une photo du bol terminé pour valider la forme et l'épaisseur des parois
+      duree_min: 5
+  monter une courte video de mes vacances:
+    titre: Monter une courte vidéo de mes vacances
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler toutes les vidéos et photos de vacances dans un dossier dédié sur son téléphone ou ordinateur
+      duree_min: 20
+    - numero: 2
+      type: reponse
+      intitule: Identifier le titre et la musique d'accompagnement de la vidéo
+      duree_min: 10
+      champs:
+      - Titre de la vidéo
+      - Musique choisie
+    - numero: 3
+      type: action
+      intitule: Sélectionner les 15 meilleures séquences vidéo à conserver pour le montage
+      duree_min: 30
+    - numero: 4
+      type: defi
+      intitule: Assembler les séquences choisies dans un logiciel de montage en moins de 30 minutes
+      duree_min: 30
+    - numero: 5
+      type: action
+      intitule: Exporter la vidéo finale au format MP4 pour la conserver et la partager
+      duree_min: 15
+  peindre une aquarelle de mon quartier:
+    titre: Peindre une aquarelle de mon quartier
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Ressortir le matériel de dessin disponible chez soi pour préparer l'espace de travail
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois éléments visuels caractéristiques de votre quartier à peindre
+      duree_min: 10
+      champs:
+      - Élément 1
+      - Élément 2
+      - Élément 3
+    - numero: 3
+      type: action
+      intitule: Esquisser au crayon la perspective principale de la scène choisie
+      duree_min: 30
+    - numero: 4
+      type: defi
+      intitule: Appliquer la première couche de peinture diluée sur l'ensemble du dessin en moins de vingt minutes
+      duree_min: 20
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo l'aquarelle terminée une fois le papier entièrement sec
+      duree_min: 5
+  photographier un objet par jour pendant un mois:
+    titre: Photographier un objet par jour pendant un mois
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Photographier un premier objet du quotidien situé dans votre pièce actuelle
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois thèmes d'objets à explorer pendant le mois
+      duree_min: 10
+      champs:
+      - Thème 1
+      - Thème 2
+      - Thème 3
+    - numero: 3
+      type: defi
+      intitule: Capturer un objet quotidien différent chaque jour pendant sept jours
+      duree_min: 35
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide de composition pour varier vos angles de vue
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Téléverser la mosaïque récapitulative de vos trente photos du mois
+      duree_min: 20
+  tenir un carnet de dessin:
+    titre: Tenir un carnet de dessin
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler un cahier vierge et un crayon pour constituer votre matériel de départ.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois sujets simples que vous aimeriez dessiner cette semaine.
+      duree_min: 10
+      champs:
+      - Sujet 1
+      - Sujet 2
+      - Sujet 3
+    - numero: 3
+      type: defi
+      intitule: Dessiner un objet du quotidien en cinq minutes chrono sans utiliser de gomme.
+      duree_min: 5
+    - numero: 4
+      type: lecture
+      intitule: Lire les conseils de base sur l'observation des formes et des ombres.
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo la première page complétée de votre carnet de dessin.
+      duree_min: 5
+  tricoter une echarpe:
+    titre: Tricoter une écharpe
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Mesurer la longueur et la largeur d'une écharpe que vous aimez chez vous.
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer les dimensions et la couleur souhaitées pour votre future écharpe.
+      duree_min: 5
+      champs:
+      - Longueur (cm)
+      - Largeur (cm)
+      - Couleur
+    - numero: 3
+      type: lecture
+      intitule: Lire un tutoriel explicatif sur le choix de la laine et des aiguilles.
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Monter les premières mailles sur vos aiguilles pour démarrer le tricot.
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo votre premier centimètre de tricot pour valider le début.
+      duree_min: 5
+  ecrire l'histoire de ma famille pour mes petits-enfants:
+    titre: Écrire l'histoire de ma famille pour mes petits-enfants
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler cinq photographies marquantes de la famille
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Noter trois périodes clés de la vie familiale à raconter
+      duree_min: 10
+      champs:
+      - Première période
+      - Deuxième période
+      - Troisième période
+    - numero: 3
+      type: defi
+      intitule: Rédiger le premier chapitre sur son enfance et sa jeunesse
+      duree_min: 60
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide pratique sur la structuration d'un récit de vie
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Envoyer le texte du premier chapitre à un proche pour relecture
+      duree_min: 10
+  ecrire un poeme par semaine:
+    titre: Écrire un poème par semaine
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger un premier poème de quatre vers sur un sujet du quotidien
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois thèmes inspirants pour les semaines à venir
+      duree_min: 10
+      champs:
+      - Thème 1
+      - Thème 2
+      - Thème 3
+    - numero: 3
+      type: defi
+      intitule: Écrire un poème en utilisant au moins trois métaphores différentes
+      duree_min: 20
+    - numero: 4
+      type: lecture
+      intitule: Lire deux poèmes d'un auteur classique pour analyser leur structure
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Téléverser une photo du poème manuscrit écrit cette semaine
+      duree_min: 5
+  ecrire une nouvelle de dix pages:
+    titre: Écrire une nouvelle de dix pages
+    categorie: creer
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger le sujet principal de la nouvelle en deux phrases
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois personnages principaux de l'histoire
+      duree_min: 15
+      champs:
+      - Protagoniste
+      - Obstacle ou opposant
+      - Personnage secondaire
+    - numero: 3
+      type: defi
+      intitule: Écrire les deux premières pages de la nouvelle sans vous interrompre
+      duree_min: 45
+    - numero: 4
+      type: lecture
+      intitule: Relire l'intégralité du texte rédigé pour repérer les incohérences
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Exporter le fichier final de la nouvelle de dix pages complétée
+      duree_min: 10
+  changer de metier:
+    titre: Changer de métier
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger une liste brute de vos compétences actuelles sur une feuille de papier.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Indiquer les trois critères les plus importants pour votre futur métier
+      duree_min: 10
+      champs:
+      - Critère 1
+      - Critère 2
+      - Critère 3
+    - numero: 3
+      type: lecture
+      intitule: Consulter un répertoire de fiches métiers pour explorer trois pistes professionnelles
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: Contacter un professionnel du secteur visé pour lui poser trois questions
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Rédiger la première version de votre nouveau CV adapté au métier ciblé
+      duree_min: 45
+  demander une augmentation:
+    titre: Demander une augmentation
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Lister vos trois principales réussites professionnelles de l'année écoulée
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Inscrire le pourcentage d'augmentation visé et l'argument financier principal
+      duree_min: 10
+      champs:
+      - Augmentation visée
+      - Argument financier
+    - numero: 3
+      type: action
+      intitule: Rédiger le courriel de demande d'entretien individuel à l'intention de votre responsable
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: S'entraîner à voix haute à présenter vos arguments en moins de trois minutes
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Envoyer la demande d'entretien par courriel et ajouter une capture d'écran comme confirmation
+      duree_min: 5
+  lancer une petite activite a cote de mon travail:
+    titre: Lancer une petite activité à côté de mon travail
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger une liste de trois idées d'activités selon ses compétences actuelles.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Inscrire les deux atouts principaux de l'idée sélectionnée.
+      duree_min: 10
+      champs:
+      - Premier atout
+      - Deuxième atout
+    - numero: 3
+      type: lecture
+      intitule: Consulter la fiche officielle sur le cumul d'emploi et de micro-entreprise.
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: Présenter son concept à deux personnes pour obtenir un premier avis.
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Déposer une capture d'écran d'une première offre rédigée sur une plateforme.
+      duree_min: 40
+  mettre 50 euros de cote chaque mois:
+    titre: Mettre 50 euros de côté chaque mois
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Ouvrir son application bancaire pour localiser la rubrique des virements
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Identifier deux dépenses récurrentes secondaires à réduire ou supprimer
+      duree_min: 15
+      champs:
+      - Première dépense à ajuster
+      - Seconde dépense à ajuster
+    - numero: 3
+      type: action
+      intitule: Mettre en place un virement mensuel automatique de 50 euros
+      duree_min: 10
+    - numero: 4
+      type: preuve
+      intitule: Fournir une capture d'écran du virement mensuel récurrent configuré
+      duree_min: 5
+    - numero: 5
+      type: defi
+      intitule: Consulter son solde d'épargne après le premier virement effectué
+      duree_min: 5
+  preparer le code de la route:
+    titre: Préparer le code de la route
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Télécharger une application gratuite de révision du code de la route
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Identifier deux thématiques du code de la route à réviser en priorité
+      duree_min: 10
+      champs:
+      - Première thématique
+      - Deuxième thématique
+    - numero: 3
+      type: lecture
+      intitule: Lire le chapitre consacré aux panneaux de signalisation routière
+      duree_min: 20
+    - numero: 4
+      type: quiz
+      intitule: Effectuer une série d'entraînement de quarante questions
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Téléverser une capture d'écran d'un examen blanc réussi
+      duree_min: 5
+  preparer un entretien d'embauche:
+    titre: Préparer un entretien d'embauche
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Relire attentivement l'offre d'emploi pour en extraire les compétences clés
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois compétences clés de votre parcours adaptées au poste
+      duree_min: 15
+      champs:
+      - Compétence 1
+      - Compétence 2
+      - Compétence 3
+    - numero: 3
+      type: lecture
+      intitule: Consulter le site web de l'entreprise pour comprendre ses activités récentes
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: S'entraîner à présenter son parcours professionnel en moins de deux minutes
+      duree_min: 15
+    - numero: 5
+      type: reponse
+      intitule: Rédiger deux questions à poser au recruteur lors de l'échange
+      duree_min: 10
+      champs:
+      - Question 1
+      - Question 2
+  preparer une reconversion vers un metier manuel:
+    titre: Préparer une reconversion vers un métier manuel
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rechercher sur Internet les fiches métiers de trois travaux manuels.
+      duree_min: 20
+    - numero: 2
+      type: reponse
+      intitule: Indiquer les trois métiers manuels qui vous attirent le plus.
+      duree_min: 10
+      champs:
+      - Premier métier
+      - Deuxième métier
+      - Troisième métier
+    - numero: 3
+      type: lecture
+      intitule: Lire un article d'information sur le financement de la reconversion.
+      duree_min: 15
+    - numero: 4
+      type: defi
+      intitule: Contacter un professionnel du secteur manuel pour solliciter un échange.
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Soumettre une preuve de prise de rendez-vous avec un conseiller en évolution professionnelle.
+      duree_min: 15
+  refaire mon cv:
+    titre: Refaire mon CV
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Retrouver le fichier de votre CV actuel sur votre ordinateur
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois réussites professionnelles récentes à intégrer dans le CV
+      duree_min: 15
+      champs:
+      - Réussite 1
+      - Réussite 2
+      - Réussite 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un article sur les tendances actuelles de mise en page de CV
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Rédiger le texte révisé du CV directement dans un modèle choisi
+      duree_min: 45
+    - numero: 5
+      type: preuve
+      intitule: Exporter le document final révisé au format PDF
+      duree_min: 5
+  rencontrer trois personnes qui font le metier qui m'attire:
+    titre: Rencontrer trois personnes qui font le métier qui m'attire
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger un modèle de message de demande d'entretien réseau.
+      duree_min: 20
+    - numero: 2
+      type: reponse
+      intitule: Lister trois profils de professionnels à contacter.
+      duree_min: 15
+      champs:
+      - Nom du contact 1
+      - Nom du contact 2
+      - Nom du contact 3
+    - numero: 3
+      type: defi
+      intitule: Envoyer votre message de prise de contact aux trois personnes.
+      duree_min: 15
+    - numero: 4
+      type: reponse
+      intitule: Formuler trois questions à poser durant vos échanges.
+      duree_min: 15
+      champs:
+      - Question 1
+      - Question 2
+      - Question 3
+    - numero: 5
+      type: preuve
+      intitule: Téléverser les notes résumant vos trois entretiens réalisés.
+      duree_min: 180
+  savoir ce que je veux faire apres le bac:
+    titre: Savoir ce que je veux faire après le bac
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Lister vos trois matières scolaires préférées actuelles
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Indiquer vos préférences concernant la durée des études et l'environnement
+      duree_min: 10
+      champs:
+      - Durée d'études souhaitée
+      - Environnement idéal
+    - numero: 3
+      type: lecture
+      intitule: Lire la fiche descriptive de trois domaines professionnels inspirants
+      duree_min: 20
+    - numero: 4
+      type: defi
+      intitule: Contacter une personne exerçant un métier attirant pour lui poser deux questions
+      duree_min: 30
+    - numero: 5
+      type: preuve
+      intitule: Téléverser une capture d'écran de trois formations retenues sur un site d'orientation
+      duree_min: 15
+  soigner mon profil professionnel en ligne:
+    titre: Soigner mon profil professionnel en ligne
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Prendre une photo de profil nette sur un fond neutre
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Rédiger trois réalisations marquantes de son parcours
+      duree_min: 15
+      champs:
+      - Réalisation 1
+      - Réalisation 2
+      - Réalisation 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide synthétique sur l'optimisation des mots-clés
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Demander une recommandation écrite à un ancien collègue
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Transmettre le lien de son profil professionnel mis à jour
+      duree_min: 5
+  trouver un stage dans mon domaine:
+    titre: Trouver un stage dans mon domaine
+    categorie: avenir
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Mettre à jour le titre et l'en-tête de son CV actuel
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois entreprises de son secteur à cibler en priorité
+      duree_min: 15
+      champs:
+      - Entreprise 1
+      - Entreprise 2
+      - Entreprise 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un article sur les bonnes pratiques pour rédiger un e-mail de candidature
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Envoyer cinq candidatures spontanées ou réponses à des offres dans la semaine
+      duree_min: 60
+    - numero: 5
+      type: preuve
+      intitule: Téléverser une capture d'écran du tableau de suivi de ses candidatures
+      duree_min: 5
+  cuisiner un vrai repas par semaine:
+    titre: Cuisiner un vrai repas par semaine
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Inventorier les ustensiles et ingrédients de base disponibles dans sa cuisine
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister deux recettes simples à tester ce mois-ci
+      duree_min: 10
+      champs:
+      - Recette 1
+      - Recette 2
+    - numero: 3
+      type: action
+      intitule: Acheter les ingrédients nécessaires pour la première recette
+      duree_min: 30
+    - numero: 4
+      type: defi
+      intitule: Cuisiner le repas choisi en suivant la recette étape par étape
+      duree_min: 45
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo le plat cuisiné pour valider l'objectif hebdomadaire
+      duree_min: 5
+  demarrer un compost:
+    titre: Démarrer un compost
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Choisir un récipient à couvercle dans la cuisine pour collecter les épluchures
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois déchets organiques produits quotidiennement chez soi
+      duree_min: 5
+      champs:
+      - Déchet 1
+      - Déchet 2
+      - Déchet 3
+    - numero: 3
+      type: lecture
+      intitule: Lire les règles élémentaires sur l'équilibre entre matière verte et matière brune
+      duree_min: 10
+    - numero: 4
+      type: action
+      intitule: Installer le bac à compost extérieur dans une zone ombragée du jardin
+      duree_min: 20
+    - numero: 5
+      type: preuve
+      intitule: Téléverser une photo du premier dépôt de déchets dans le composteur
+      duree_min: 5
+  faire mon pain moi-meme:
+    titre: Faire mon pain moi-même
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Vérifier la présence de farine, sel et levure dans ses placards
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister deux ustensiles de cuisine nécessaires à la préparation
+      duree_min: 5
+      champs:
+      - Ustensile 1
+      - Ustensile 2
+    - numero: 3
+      type: lecture
+      intitule: Lire les étapes d'une recette de pain maison sans pétrissage
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Mélanger la farine, l'eau, le sel et la levure dans un saladier
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo le pain cuit à sa sortie du four
+      duree_min: 5
+  faire pousser des herbes aromatiques sur mon balcon:
+    titre: Faire pousser des herbes aromatiques sur mon balcon
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Inspecter l'emplacement disponible et l'ensoleillement du balcon
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois herbes aromatiques adaptées à vos goûts
+      duree_min: 10
+      champs:
+      - Herbe 1
+      - Herbe 2
+      - Herbe 3
+    - numero: 3
+      type: action
+      intitule: Acheter le terreau, les pots et les plants d'herbes aromatiques
+      duree_min: 45
+    - numero: 4
+      type: preuve
+      intitule: Rempoter les herbes aromatiques et prendre une photo du résultat
+      duree_min: 30
+    - numero: 5
+      type: defi
+      intitule: Arroser les herbes aromatiques selon leurs besoins pendant une semaine
+      duree_min: 5
+  preparer mes repas de la semaine le dimanche:
+    titre: Préparer mes repas de la semaine le dimanche
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Faire l'inventaire des boîtes de conservation disponibles dans sa cuisine
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois repas simples à préparer pour les déjeuners de la semaine
+      duree_min: 10
+      champs:
+      - Repas 1
+      - Repas 2
+      - Repas 3
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide rapide sur la conservation des aliments cuits au réfrigérateur
+      duree_min: 10
+    - numero: 4
+      type: action
+      intitule: Acheter les ingrédients nécessaires pour les recettes planifiées
+      duree_min: 45
+    - numero: 5
+      type: preuve
+      intitule: Prendre une photo des repas préparés et rangés dans le réfrigérateur
+      duree_min: 5
+  ranger une piece que je repousse depuis des mois:
+    titre: Ranger une pièce que je repousse depuis des mois
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Jeter cinq objets manifestement inutiles ou périmés présents dans la pièce
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Identifier trois zones distinctes à traiter progressivement dans cette pièce
+      duree_min: 10
+      champs:
+      - Première zone
+      - Deuxième zone
+      - Troisième zone
+    - numero: 3
+      type: action
+      intitule: Trier l'intégralité des objets situés dans la première zone
+      duree_min: 30
+    - numero: 4
+      type: defi
+      intitule: Ranger tous les objets de la deuxième zone en un maximum de quinze minutes
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Photographier la pièce une fois le rangement complètement terminé
+      duree_min: 5
+  recoudre un bouton et faire un ourlet:
+    titre: Recoudre un bouton et faire un ourlet
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler une aiguille, du fil, des ciseaux, un bouton et un morceau de tissu ou un vêtement
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Identifier le vêtement qui a besoin d'un bouton et celui qui nécessite un ourlet
+      duree_min: 5
+      champs:
+      - Vêtement avec bouton à recoudre
+      - Vêtement avec ourlet à faire
+    - numero: 3
+      type: action
+      intitule: Recoudre le bouton tombé ou manquant sur le premier vêtement
+      duree_min: 20
+    - numero: 4
+      type: preuve
+      intitule: Prendre en photo le bouton solidement recousu sur le vêtement
+      duree_min: 5
+    - numero: 5
+      type: action
+      intitule: Réaliser l'ourlet à la main ou à la machine sur le second vêtement
+      duree_min: 30
+  repeindre une piece:
+    titre: Repeindre une pièce
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Mesurer la surface totale des murs de la pièce à peindre
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Renseigner la couleur souhaitée et le budget prévisionnel
+      duree_min: 5
+      champs:
+      - Couleur choisie
+      - Budget disponible
+    - numero: 3
+      type: action
+      intitule: Poser une bâche de protection sur l'ensemble du sol
+      duree_min: 30
+    - numero: 4
+      type: preuve
+      intitule: Téléverser une photo des murs prêts avec le ruban adhésif posé
+      duree_min: 5
+    - numero: 5
+      type: action
+      intitule: Appliquer la première couche de peinture sur tous les murs
+      duree_min: 90
+  reduire mes dechets de moitie:
+    titre: Réduire mes déchets de moitié
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Inspecter sa poubelle principale pour identifier les trois types de déchets les plus présents.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois objets jetables les plus fréquents observés dans la poubelle.
+      duree_min: 10
+      champs:
+      - Objet jetable 1
+      - Objet jetable 2
+      - Objet jetable 3
+    - numero: 3
+      type: defi
+      intitule: Remplacer un produit jetable de la cuisine par une alternative réutilisable pendant sept jours.
+      duree_min: 15
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide synthétique sur la mise en place du compostage des déchets organiques.
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Prendre en photo sa zone de tri domestique réorganisée avec ses nouveaux bacs d'apport.
+      duree_min: 10
+  reparer ce qui traine depuis des mois a la maison:
+    titre: Réparer ce qui traîne depuis des mois à la maison
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Inspecter son logement pendant quinze minutes pour repérer tous les objets cassés.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois objets à réparer en priorité dans le logement.
+      duree_min: 10
+      champs:
+      - Premier objet
+      - Deuxième objet
+      - Troisième objet
+    - numero: 3
+      type: defi
+      intitule: Consacrer une heure complète sans distraction à la réparation du premier objet.
+      duree_min: 60
+    - numero: 4
+      type: preuve
+      intitule: Prendre une photo de l'objet réparé pour attester de sa remise en état.
+      duree_min: 5
+    - numero: 5
+      type: pause
+      intitule: Accorder vingt minutes de pause pour savourer le travail accompli.
+      duree_min: 20
+  trier mes papiers une fois pour toutes:
+    titre: Trier mes papiers une fois pour toutes
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rassembler tous les papiers dispersés dans une seule boîte
+      duree_min: 20
+    - numero: 2
+      type: reponse
+      intitule: Identifier trois catégories principales pour classer les documents
+      duree_min: 10
+      champs:
+      - Catégorie 1
+      - Catégorie 2
+      - Catégorie 3
+    - numero: 3
+      type: defi
+      intitule: Jeter ou recycler vingt documents périmés en moins de quinze minutes
+      duree_min: 15
+    - numero: 4
+      type: lecture
+      intitule: Consulter la liste officielle des durées légales de conservation des documents
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Envoyer une photo de votre système de classement finalisé
+      duree_min: 5
+  vider ma cave ou mon garage:
+    titre: Vider ma cave ou mon garage
+    categorie: chez-soi
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Jeter cinq objets cassés ou périmés présents dans la cave ou le garage
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois zones principales à traiter dans la pièce
+      duree_min: 10
+      champs:
+      - Zone 1
+      - Zone 2
+      - Zone 3
+    - numero: 3
+      type: defi
+      intitule: Vider entièrement une zone définie en moins de quarante-cinq minutes
+      duree_min: 45
+    - numero: 4
+      type: preuve
+      intitule: Prendre une photo de l'espace désencombré et des sacs prêts à être évacués
+      duree_min: 5
+    - numero: 5
+      type: action
+      intitule: Déposer les sacs et objets triés à la déchetterie ou dans des points de collecte
+      duree_min: 60
+  appeler mes parents chaque semaine:
+    titre: Appeler mes parents chaque semaine
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Programmer un rappel récurrent hebdomadaire sur son téléphone portable
+      duree_min: 5
+    - numero: 2
+      type: reponse
+      intitule: Lister deux moments propices dans la semaine pour effectuer cet appel
+      duree_min: 10
+      champs:
+      - Moment 1
+      - Moment 2
+    - numero: 3
+      type: action
+      intitule: Passer un premier appel téléphonique à ses parents pendant ce créneau
+      duree_min: 20
+    - numero: 4
+      type: preuve
+      intitule: Ajouter une capture d'écran du journal d'appels pour valider l'échange
+      duree_min: 5
+    - numero: 5
+      type: reponse
+      intitule: Noter deux sujets de discussion à aborder lors du prochain appel
+      duree_min: 10
+      champs:
+      - Sujet 1
+      - Sujet 2
+  apprendre a ecouter sans couper la parole:
+    titre: Apprendre à écouter sans couper la parole
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Lister sur un carnet trois situations récentes où vous avez interrompu un interlocuteur.
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Noter trois phrases d'attente à se dire mentalement avant de prendre la parole.
+      duree_min: 10
+      champs:
+      - Phrase d'attente 1
+      - Phrase d'attente 2
+      - Phrase d'attente 3
+    - numero: 3
+      type: defi
+      intitule: Observer une conversation de dix minutes sans intervenir avant la fin complète d'une idée exprimée.
+      duree_min: 20
+    - numero: 4
+      type: lecture
+      intitule: Lire une synthèse sur la technique du silence de trois secondes avant de répondre.
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Rapporter le résumé d'un feedback obtenu auprès d'un proche concernant votre qualité d'écoute.
+      duree_min: 15
+  dire merci a quelqu'un chaque jour:
+    titre: Dire merci à quelqu'un chaque jour
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Noter sur une feuille trois raisons de remercier un proche
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois moments de la journée propices pour dire merci
+      duree_min: 5
+      champs:
+      - Moment 1
+      - Moment 2
+      - Moment 3
+    - numero: 3
+      type: defi
+      intitule: Exprimer de la gratitude de vive voix à une personne aujourd'hui
+      duree_min: 5
+    - numero: 4
+      type: lecture
+      intitule: Lire un texte explicatif sur la création d'une habitude quotidienne
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Capturer une preuve de votre premier message de remerciement envoyé
+      duree_min: 5
+  donner un peu de temps a une association:
+    titre: Donner un peu de temps à une association
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Consulter la plateforme JeVeuxAider pour identifier des missions de bénévolat
+      duree_min: 20
+    - numero: 2
+      type: reponse
+      intitule: Indiquer deux compétences personnelles à mettre au service d'une association
+      duree_min: 10
+      champs:
+      - Compétence 1
+      - Compétence 2
+    - numero: 3
+      type: lecture
+      intitule: Lire la charte des bénévoles pour connaître les droits et devoirs liés à l'engagement
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Envoyer un message de prise de contact à l'association retenue
+      duree_min: 15
+    - numero: 5
+      type: defi
+      intitule: Fixer un premier rendez-vous avec l'équipe de l'association
+      duree_min: 10
+  faire la paix avec quelqu'un:
+    titre: Faire la paix avec quelqu'un
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Clarifier ses intentions en écrivant les raisons de la démarche sur une feuille de papier
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Identifier deux points positifs de la relation passée
+      duree_min: 10
+      champs:
+      - Premier point positif
+      - Second point positif
+    - numero: 3
+      type: lecture
+      intitule: Lire un guide court sur l'écoute active avant de reprendre contact
+      duree_min: 10
+    - numero: 4
+      type: defi
+      intitule: Envoyer un message neutre à la personne pour lui proposer un moment d'échange
+      duree_min: 5
+    - numero: 5
+      type: preuve
+      intitule: Prendre une capture d'écran du message envoyé pour valider la démarche
+      duree_min: 2
+  jouer a un jeu de societe en famille chaque semaine:
+    titre: Jouer à un jeu de société en famille chaque semaine
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Faire l'inventaire des jeux de société disponibles à la maison
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Sélectionner trois jeux adaptés à l'ensemble de la famille
+      duree_min: 10
+      champs:
+      - Premier jeu
+      - Deuxième jeu
+      - Troisième jeu
+    - numero: 3
+      type: defi
+      intitule: Sonder les membres de la famille pour choisir un jour fixe
+      duree_min: 15
+    - numero: 4
+      type: action
+      intitule: Fixer le rendez-vous hebdomadaire dans l'agenda familial
+      duree_min: 5
+    - numero: 5
+      type: preuve
+      intitule: Partager une photo du plateau de jeu lors de la première soirée
+      duree_min: 60
+  organiser un repas avec les voisins:
+    titre: Organiser un repas avec les voisins
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Vérifier ses disponibilités sur son calendrier pour fixer deux dates
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Saisir les options de dates et la formule de repas retenues
+      duree_min: 5
+      champs:
+      - Option de date 1
+      - Option de date 2
+      - Format du repas
+    - numero: 3
+      type: defi
+      intitule: Distribuer l'invitation dans les boîtes aux lettres des voisins
+      duree_min: 15
+    - numero: 4
+      type: reponse
+      intitule: Noter les confirmations de présence reçues et l'organisation finale
+      duree_min: 10
+      champs:
+      - Nombre d'invités
+      - Lieu exact
+      - Plats à prévoir
+    - numero: 5
+      type: action
+      intitule: Mettre en place l'espace d'accueil le jour du repas partagé
+      duree_min: 30
+  proposer mon aide a un voisin age:
+    titre: Proposer mon aide à un voisin âgé
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Rédiger un mot court proposant ses services pour des petits travaux ou des courses
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister trois tâches concrètes que vous êtes en mesure de réaliser régulièrement
+      duree_min: 10
+      champs:
+      - Tâche 1
+      - Tâche 2
+      - Tâche 3
+    - numero: 3
+      type: defi
+      intitule: Déposer la lettre de proposition d'aide directement dans la boîte aux lettres du voisin
+      duree_min: 5
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide pratique sur les meilleures façons d'accompagner une personne âgée au quotidien
+      duree_min: 10
+    - numero: 5
+      type: preuve
+      intitule: Télécharger une photo de la première action d'aide réalisée pour valider cet objectif
+      duree_min: 20
+  rendre visite a une personne isolee:
+    titre: Rendre visite à une personne isolée
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Identifier une personne de son entourage pouvant être isolée
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister deux moyens de contacter cette personne pour lui proposer une visite
+      duree_min: 10
+      champs:
+      - Premier moyen de contact
+      - Second moyen de contact
+    - numero: 3
+      type: action
+      intitule: Envoyer un message à la personne pour lui proposer un créneau de visite
+      duree_min: 10
+    - numero: 4
+      type: lecture
+      intitule: Lire un guide court sur les bonnes pratiques de l'écoute active lors d'une visite
+      duree_min: 15
+    - numero: 5
+      type: preuve
+      intitule: Partager une photo du trajet ou du lieu après avoir effectué la visite
+      duree_min: 60
+  reprendre contact avec un ami perdu de vue:
+    titre: Reprendre contact avec un ami perdu de vue
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Retrouver le numéro de téléphone ou le profil en ligne de cet ami
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Identifier deux raisons principales qui motivent cette reprise de contact
+      duree_min: 10
+      champs:
+      - Première raison
+      - Deuxième raison
+    - numero: 3
+      type: defi
+      intitule: Envoyer un premier message court et chaleureux à cet ami
+      duree_min: 5
+    - numero: 4
+      type: pause
+      intitule: Accorder un délai de quelques jours pour laisser la personne répondre à son rythme
+      duree_min: 5
+    - numero: 5
+      type: action
+      intitule: Proposer un appel vocal ou un rendez-vous si l'ami exprime un intérêt
+      duree_min: 10
+  transmettre une recette ou un savoir-faire a mes enfants:
+    titre: Transmettre une recette ou un savoir-faire à mes enfants
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Choisir un savoir-faire ou une recette unique à transmettre
+      duree_min: 15
+    - numero: 2
+      type: reponse
+      intitule: Lister les trois étapes principales de ce savoir-faire
+      duree_min: 15
+      champs:
+      - Étape 1
+      - Étape 2
+      - Étape 3
+    - numero: 3
+      type: defi
+      intitule: Bloquer un créneau de 1 heure avec ses enfants cette semaine
+      duree_min: 5
+    - numero: 4
+      type: reponse
+      intitule: Définir deux éléments clés que les enfants doivent retenir
+      duree_min: 10
+      champs:
+      - Élément 1
+      - Élément 2
+    - numero: 5
+      type: preuve
+      intitule: Partager une photo du résultat obtenu ensemble lors de l'activité
+      duree_min: 5
+  ecrire une lettre a quelqu'un qui a compte:
+    titre: Écrire une lettre à quelqu'un qui a compté
+    categorie: lien
+    etapes:
+    - numero: 1
+      type: action
+      intitule: Choisir le destinataire de la lettre
+      duree_min: 10
+    - numero: 2
+      type: reponse
+      intitule: Lister trois moments forts partagés avec cette personne
+      duree_min: 15
+      champs:
+      - Premier moment
+      - Deuxième moment
+      - Troisième moment
+    - numero: 3
+      type: action
+      intitule: Écrire le premier brouillon de la lettre
+      duree_min: 25
+    - numero: 4
+      type: pause
+      intitule: Observer une pause avant la relecture du texte
+      duree_min: 60
+    - numero: 5
+      type: preuve
+      intitule: Poster la lettre rédigée à son destinataire
+      duree_min: 15

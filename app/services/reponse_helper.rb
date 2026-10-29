@@ -17,7 +17,7 @@ class ReponseHelper
 
   Result = Struct.new(:sufficient, :help, :raw, keyword_init: true)
 
-  def initialize(step, contenus, chat: RubyLLM.chat)
+  def initialize(step, contenus, chat: ObjectiveSplitter.chat_rapide)
     @step = step
     @contenus = contenus
     @chat = chat.with_instructions(SYSTEM_PROMPT)

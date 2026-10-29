@@ -179,3 +179,10 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - **L'après-étape séquencé** : la carte de clôture seule, avec la coche et les points gagnés, puis « Où et quand », puis la bulle « Voir tout le chemin ». L'invitation à laisser son e-mail attend la visite suivante (dix minutes au moins après la dernière étape faite).
 - **« Proposer dans Explorer » retiré** de Mes défis, avec le volet « Partagés par d'autres personnes » ; la route `toggle_share` et la colonne `partage` restent, les tendances n'affichent un intitulé hors catalogue que s'il a été partagé par un adulte.
 - **Explorer** : « Ce qui rapporte le plus » ne montre que les étapes de la personne elle-même.
+
+## Ajout du 29 octobre, soir : la latence
+
+- **Catalogue pré-découpé** : `config/catalogue_decoupe.yml`, produit par `bin/rails catalogue:predecouper` (une fois, 72 appels à l'IA, relisible dans le dépôt). Un défi du catalogue choisi dans l'accueil ou Explorer ouvre sa spirale tout de suite, sans tâche de fond ; l'événement `decoupage_recu` porte `source: catalogue` et `delai_ms: 0`. À relancer quand le catalogue change (`FORCE=1` pour tout refaire).
+- **Défis libres** : la réponse de l'IA est lue en flux ; dès que l'intitulé de l'étape 1 est complet, il s'affiche sous la spirale d'attente (« Première étape : … Je prépare les suivantes »), le reste arrive derrière. `ObjectiveSplitter#on_first_step`, diffusé par Turbo depuis `LlmResponseJob`.
+- **Sans phase de réflexion** : `ObjectiveSplitter.chat_rapide` appelle le modèle avec `with_thinking(budget: 0)` pour tous les appels de l'app. Mesuré le 29 octobre sur un défi libre : étape 1 à 1,3 s, réponse complète à 1,9 s, contre 13,6 s et 14,2 s avec réflexion ; réponse valide dans les deux cas.
+- Les tests tournent sans le catalogue pré-découpé (`CatalogueDecoupe.desactiver!`), sauf celui qui vérifie que les 72 défis sont couverts et valides.

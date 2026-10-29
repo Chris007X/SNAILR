@@ -49,6 +49,7 @@
       </div>
       <p class="loading-text" role="status" aria-live="polite" data-loading-target="text"><%= parent ? "Je redécoupe cette étape" : "Je cherche votre première étape" %></p>
       <p class="loading-sub" aria-hidden="true">Une dizaine de secondes</p>
+      <%= render "objectives/loading_first_step", title: nil %>
     </div>
   <% else %>
   <% progress = (done_count * 100.0 / steps.size).round %>

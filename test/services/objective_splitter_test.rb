@@ -19,6 +19,16 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
     end
   end
 
+  # Faux chat en flux : livre la réponse par morceaux au bloc, puis la renvoie entière
+  class FakeStreamingChat < FakeChat
+    def ask(prompt)
+      @asked << prompt
+      full = @replies.shift
+      full.scan(/.{1,17}/m).each { |piece| yield Reply.new(piece) } if block_given?
+      Reply.new(full)
+    end
+  end
+
   VALID = {
     etapes: [
       { numero: 1, type: "action", intitule: "Placer la main droite sur do-ré-mi et les jouer dix fois", duree_min: 15 },
@@ -100,5 +110,23 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
       result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new(reply, reply)).call
       assert_not result.success?, "#{label} aurait dû être refusé"
     end
+  end
+
+  test "l'étape 1 est annoncée dès que son intitulé est lisible dans le flux, avant la fin (29 octobre)" do
+    annonces = []
+    splitter = ObjectiveSplitter.new("Apprendre le piano", chat: FakeStreamingChat.new(VALID))
+    splitter.on_first_step = ->(title) { annonces << title }
+    result = splitter.call
+
+    assert result.success?
+    assert_equal ["Placer la main droite sur do-ré-mi et les jouer dix fois"], annonces, "une seule annonce, la première étape"
+    assert_equal 5, result.steps.size
+  end
+
+  test "sans écouteur, pas de flux ; les règles de forme se vérifient aussi de l'extérieur" do
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new(VALID)).call
+    assert result.success?
+    assert_nil ObjectiveSplitter.valider(result.steps)
+    assert_match(/étapes au lieu de 5/, ObjectiveSplitter.valider(result.steps.first(4)))
   end
 end

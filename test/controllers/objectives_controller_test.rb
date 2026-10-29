@@ -3,6 +3,42 @@ require "test_helper"
 class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
+  CATALOGUE = {
+    "apprendre le piano" => {
+      "titre" => "Apprendre le piano", "categorie" => "apprendre",
+      "etapes" => [
+        { "numero" => 1, "type" => "action", "intitule" => "Placer la main droite sur do-ré-mi et les jouer dix fois", "duree_min" => 15 },
+        { "numero" => 2, "type" => "lecture", "intitule" => "Lire trois minutes sur la clé de sol", "duree_min" => 5 },
+        { "numero" => 3, "type" => "action", "intitule" => "Jouer la gamme de do à deux mains", "duree_min" => 20 },
+        { "numero" => 4, "type" => "quiz", "intitule" => "Répondre à trois questions sur les notes", "duree_min" => 2 },
+        { "numero" => 5, "type" => "defi", "intitule" => "Jouer une mélodie simple en dix minutes", "duree_min" => 10 }
+      ]
+    }
+  }.freeze
+
+  test "un défi du catalogue s'ouvre tout de suite, sans appel à l'IA (29 octobre)" do
+    passer_bienvenue
+    CatalogueDecoupe.avec(CATALOGUE) do
+      assert_no_enqueued_jobs(only: LlmResponseJob) do
+        post objectives_path, params: { objective: { title: "Apprendre le piano", categorie: "apprendre" }, source: "app" }
+      end
+      objective = Objective.last
+      assert_redirected_to objective_path(objective)
+      assert_equal "in_progress", objective.status
+      assert_equal 5, objective.steps.count
+      assert_equal "Placer la main droite sur do-ré-mi et les jouer dix fois", objective.current_step.title
+      event = Event.where(name: "decoupage_recu").last
+      assert_equal "catalogue", event.properties["source"]
+      assert_equal 0, event.properties["delai_ms"]
+
+      assert_enqueued_with(job: LlmResponseJob) do
+        post objectives_path, params: { objective: { title: "Un défi à moi, hors catalogue" } }
+      end
+    end
+  end
+
+  include ActiveJob::TestHelper
+
   test "la saisie est accessible sans compte et crée un visiteur anonyme" do
     assert_difference("User.count", 1) do
       get new_objective_path
