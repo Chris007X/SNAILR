@@ -140,10 +140,9 @@ export default class extends Controller {
     const totalLen = cumLen[cumLen.length - 1]
     const totalPoints = this.steps.length
 
+    const fractions = this.constructor.fractions(totalPoints)
     this.steps.forEach((step, i) => {
-      const target = totalPoints > 1
-        ? ((totalPoints - 1 - i) / (totalPoints - 1)) * totalLen
-        : totalLen / 2
+      const target = fractions[i] * totalLen
 
       let lo = 0, hi = cumLen.length - 1
       while (lo < hi - 1) {
@@ -170,6 +169,14 @@ export default class extends Controller {
       `
       container.appendChild(dot)
     })
+  }
+
+  // Où placer chaque étape sur le trait, en part de longueur depuis le centre.
+  // Cinq étapes : 1 à gauche, 2 en haut, 3 en bas à droite, 4 en bas à gauche, 5 au centre (demande du 29 octobre).
+  // Même table que ApplicationHelper#loading_spiral, pour que l'attente se fonde dans la spirale.
+  static fractions(n) {
+    if (n === 5) return [1, 0.75, 0.5, 0.4, 0]
+    return Array.from({ length: n }, (_, i) => n > 1 ? (n - 1 - i) / (n - 1) : 0.5)
   }
 
   // --- Les actions de l'étape en cours vivent dans sa fenêtre (29 octobre) : toucher son point l'ouvre,

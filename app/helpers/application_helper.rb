@@ -3,6 +3,15 @@ module ApplicationHelper
   # angle π - t, centre et rayon d'un cadre de 300 px), pour que l'attente se fonde dans la spirale qui arrive.
   # Les étapes sont réparties sur la longueur : la première au bout extérieur, la dernière au centre.
   SPIRAL_BOX = 300
+  # Cinq étapes : 1 à gauche, 2 en haut, 3 en bas à droite, 4 en bas à gauche, 5 au centre (même table que spiral_controller.js)
+  SPIRAL_FRACTIONS_5 = [1.0, 0.75, 0.5, 0.4, 0.0].freeze
+
+  def spiral_fractions(steps_count)
+    return SPIRAL_FRACTIONS_5 if steps_count == 5
+
+    (0...steps_count).map { |i| steps_count > 1 ? (steps_count - 1 - i).to_f / (steps_count - 1) : 0.5 }
+  end
+
   def loading_spiral(steps_count = 5, scale: 1.0)
     turns = 5
     samples = 400
@@ -17,8 +26,9 @@ module ApplicationHelper
     cum = [0.0]
     pts.each_cons(2) { |(x1, y1), (x2, y2)| cum << cum.last + Math.hypot(x2 - x1, y2 - y1) }
     total = cum.last
+    fractions = spiral_fractions(steps_count)
     dots = (0...steps_count).map do |i|
-      frac = steps_count > 1 ? (steps_count - 1 - i).to_f / (steps_count - 1) : 0.5
+      frac = fractions[i]
       j = cum.index { |v| v >= frac * total } || pts.size - 1
       { position: i + 1, x: pts[j][0].round(1), y: pts[j][1].round(1), frac: frac }
     end
