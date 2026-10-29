@@ -1,6 +1,10 @@
-# Déploiement sur Render (hébergement gratuit ou presque, partie 15.2 du dossier).
-# Un service web Rails, un worker pour les relances (Solid Queue), une base Postgres.
+# Déploiement sur Render (partie 15.2 du dossier), tout en offre gratuite (29 octobre) :
+# un service web Rails qui fait aussi tourner les tâches de fond (Solid Queue dans Puma), une base Postgres.
 # Les clés se renseignent dans le tableau de bord Render, jamais ici.
+#
+# Limites de l'offre gratuite : le service s'endort après quinze minutes sans visite (une trentaine de secondes
+# pour se réveiller, et les relances horaires ne partent que s'il est réveillé) ; la base gratuite est supprimée
+# au bout de trente jours (une base Neon gratuite, en DATABASE_URL, n'a pas cette limite).
 databases:
   - name: snailr-db
     plan: free
@@ -28,43 +32,24 @@ services:
         value: "1"
       - key: WEB_CONCURRENCY
         value: "1"
+      - key: SOLID_QUEUE_IN_PUMA   # découpages, relances et tâches récurrentes dans le même processus
+        value: "1"
       - key: SECRET_KEY_BASE
         generateValue: true
-      - key: APP_HOST            # l'adresse publique, pour les liens des e-mails
+      - key: APP_HOST            # l'adresse publique, pour les liens des e-mails : snailr.onrender.com
         sync: false
-      - key: GEMINI_API_KEY      # découpage, « Trop gros », réponses
+      - key: GEMINI_API_KEY      # découpage, « + simple », sous-étapes, aide aux réponses
         sync: false
       - key: RESEND_API_KEY      # relances et liens magiques
         sync: false
       - key: MAIL_FROM           # par exemple « SnailR <relance@votre-domaine.fr> »
         sync: false
 
-  # Les relances partent toutes les heures (config/recurring.yml)
-  - type: worker
-    name: snailr-jobs
-    runtime: ruby
-    plan: free
-    buildCommand: ./bin/render-build.sh
-    startCommand: bin/jobs
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: snailr-db
-          property: connectionString
-      - key: RAILS_ENV
-        value: production
-      - key: RAILS_LOG_TO_STDOUT
-        value: "1"
-      - key: SECRET_KEY_BASE
-        fromService:
-          type: web
-          name: snailr
-          envVarKey: SECRET_KEY_BASE
-      - key: APP_HOST
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: MAIL_FROM
-        sync: false
+# Avec un budget (7 $ par mois), un worker séparé évite que les relances dépendent du réveil du service web :
+#  - type: worker
+#    name: snailr-jobs
+#    runtime: ruby
+#    plan: starter
+#    buildCommand: ./bin/render-build.sh
+#    startCommand: bin/jobs
+#    envVars: mêmes variables que le web, sans SOLID_QUEUE_IN_PUMA (à retirer du web dans ce cas)

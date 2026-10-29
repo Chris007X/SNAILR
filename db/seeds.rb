@@ -1,3 +1,9 @@
+# Données de démonstration : elles effacent tout. Jamais en production sans SEED_DEMO=1 (29 octobre).
+if Rails.env.production? && ENV["SEED_DEMO"] != "1"
+  puts "Pas de données de démonstration en production (SEED_DEMO=1 pour forcer)."
+  exit
+end
+
 puts "Cleaning database..."
 Message.destroy_all
 Chat.destroy_all
