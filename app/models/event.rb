@@ -8,7 +8,7 @@ class Event < ApplicationRecord
     objectif_principal_change objectif_recommande_choisi points_gagnes offre_vue partenaire_vu proposition_soumise proposition_votee
     pas_aujourdhui reparation_proposee quiz_repondu intention_saisie
     ordre_modifie reponse_envoyee reponse_aidee reponse_acceptee objectif_supprime objectif_partage
-    bienvenue_terminee etape_commencee cadeau_debloque
+    bienvenue_terminee etape_commencee cadeau_debloque fiche_vue
   ].freeze
 
   # Les seuls événements que le navigateur a le droit d'envoyer lui-même.

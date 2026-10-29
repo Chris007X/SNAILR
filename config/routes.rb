@@ -63,6 +63,7 @@ Rails.application.routes.draw do
       post :intention
       post :split
       post :reponse, action: :answer
+      post :fiche
     end
   end
 end

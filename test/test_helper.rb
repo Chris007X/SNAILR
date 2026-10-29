@@ -14,6 +14,7 @@ module ActiveSupport
     setup { CatalogueDecoupe.desactiver! }
     # Le bilan d'un défi terminé (29 octobre) s'écrit sans le modèle dans les tests, sauf ceux qui en donnent un faux
     setup { BilanRedacteur.desactiver! }
+    setup { FicheRedacteur.desactiver! }
   end
 end
 

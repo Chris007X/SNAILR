@@ -24,6 +24,13 @@ class BilanRedacteurTest < ActiveSupport::TestCase
     assert_match "Étape 3 « Sortie 3 » : Sortie 3 au parc, 30 minutes (lien : « Ma trace »)", chat.asked.first
   end
 
+  test "un parcours trop long s'arrête à la fin d'une phrase" do
+    long = ("Vous avez couru au parc, puis encore un peu. " * 30).strip
+    texte = BilanRedacteur.avec(FakeChat.new(long)) { BilanRedacteur.new(@objective).call }
+    assert texte.length <= BilanRedacteur::MAX
+    assert texte.end_with?("."), texte.last(30)
+  end
+
   test "un texte vide, interdit ou avec une adresse, une panne, ou pas de modèle : les dates suffisent" do
     repli = "3 étapes faites, du mercredi 21 octobre au vendredi 23 octobre."
     assert_equal repli, BilanRedacteur.avec(FakeChat.new("")) { BilanRedacteur.new(@objective).call }

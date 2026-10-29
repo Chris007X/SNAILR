@@ -11,7 +11,7 @@ module CatalogueDecoupe
 
     entry["etapes"].map do |e|
       { position: e["numero"], title: e["intitule"], duration_min: e["duree_min"], kind: e["type"],
-        champs: (e["type"] == "reponse" ? e["champs"] : nil) }
+        champs: (e["type"] == "reponse" ? e["champs"] : e["questions"]) }
     end
   end
 
@@ -61,12 +61,39 @@ module CatalogueDecoupe
                 "categorie" => objectif.categorie,
                 "etapes" => result.steps.map { |s|
                   { "numero" => s[:position], "type" => s[:kind], "intitule" => s[:title], "duree_min" => s[:duration_min] }
-                    .merge(s[:champs] ? { "champs" => s[:champs] } : {})
+                    .merge(s[:champs] ? { (s[:kind] == "reponse" ? "champs" : "questions") => s[:champs] } : {})
                 }
               }
               save!
             end
             yield(objectif.texte, result) if block_given?
+          end
+        end
+      end
+    end
+    workers.each(&:join)
+    count
+  end
+
+  # Ajoute les trois questions de « C'est fait » aux étapes du catalogue qui n'en ont pas (29 octobre), un appel par défi,
+  # sans refaire le découpage. Appelle le bloc avec (titre, ok?) pour chaque défi traité.
+  def self.questionner!(concurrency: 3, chat: ObjectiveSplitter.chat_rapide)
+    reload!
+    todo = entries.select { |_, e| e["etapes"].any? { |et| et["type"] != "reponse" && Array(et["questions"]).empty? } }
+    queue = Queue.new
+    todo.each { |key, e| queue << [key, e] }
+    lock = Mutex.new
+
+    workers = Array.new([concurrency, 1].max) do
+      Thread.new do
+        while ((key, entry) = (queue.pop(true) rescue nil))
+          questions = QuestionsRedacteur.new(entry["titre"], entry["etapes"], chat: chat).call
+          lock.synchronize do
+            if questions
+              entry["etapes"].each { |et| et["questions"] = questions[et["numero"]] if et["type"] != "reponse" && questions[et["numero"]] }
+              save!
+            end
+            yield(entry["titre"], !questions.nil?) if block_given?
           end
         end
       end

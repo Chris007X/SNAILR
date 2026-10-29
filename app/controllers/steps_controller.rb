@@ -103,11 +103,15 @@ class StepsController < ApplicationController
     if lien && LienLecteur.normaliser(lien).nil?
       return render json: { error: "Le lien doit commencer par http:// ou https://" }, status: :unprocessable_entity
     end
+    if contenus.all?(&:blank?) && lien.nil?
+      return render json: { error: "Une réponse, même courte, et je regarde." }, status: :unprocessable_entity
+    end
     lecture = lien && LienLecteur.lire(lien)
 
     Event.track(current_user, "reponse_envoyee", objectif_id: @step.objective_id, numero: @step.position,
                                                    champs: contenus.count(&:present?), lien: lien.present?, apres_coup: apres_coup)
-    result = ReponseHelper.new(@step, contenus, lien: lecture).call
+    # Des réponses sans contenu (« ok », « fait ») sont renvoyées sans appel au modèle : la question du détail suffit (29 octobre)
+    result = ReponseHelper.triviale?(contenus, lien: lecture) ? ReponseHelper.sans_contenu(@step) : ReponseHelper.new(@step, contenus, lien: lecture).call
 
     if result.sufficient || result.unavailable?
       reponse = @step.reponses.create!(contenus: contenus, verdict: "acceptee", mot: result.mot, piste: result.piste, relue: !result.unavailable?,
@@ -126,6 +130,20 @@ class StepsController < ApplicationController
     end
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.record.errors.full_messages.first }, status: :unprocessable_entity
+  end
+
+  # La fiche de l'app (29 octobre) : le support de l'étape, écrit une fois et gardé pour tout le monde ; sinon l'app dit qu'elle ne peut pas
+  def fiche
+    return render json: { error: "Cette étape n'a pas de fiche" }, status: :unprocessable_entity unless @step.fiche_possible?
+
+    texte = FicheRedacteur.pour(@step)
+    Event.track(current_user, "fiche_vue", objectif_id: @step.objective_id, numero: @step.position, ecrite: texte.present?)
+    if texte
+      # Des applications à installer : chaque ligne reçoit un lien de recherche, jamais une adresse écrite par le modèle
+      render json: { fiche: texte, recherche: @step.applications? }
+    else
+      render json: { error: FicheRedacteur::REFUS }, status: :unprocessable_entity
+    end
   end
 
   private

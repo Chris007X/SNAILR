@@ -45,11 +45,23 @@ class Step < ApplicationRecord
     kind == "reponse"
   end
 
-  # Les champs de l'étape : ceux d'une étape « réponse », sinon un seul, le compte rendu de ce qui a été fait (29 octobre)
+  # « C'est fait » ouvre trois questions (29 octobre) : celles de l'étape quand le découpage ou le catalogue les a écrites,
+  # sinon celles de son type. Aucun appel au modèle pour les poser ; un seul pour relire les réponses.
+  QUESTIONS = {
+    "action" => ["Qu'avez-vous fait, concrètement ?", "Combien de temps ça a pris ?", "Qu'est-ce qui a été le plus facile, ou le plus dur ?"],
+    "defi" => ["Qu'avez-vous réussi à faire ?", "Combien d'essais, ou combien de temps ?", "Qu'est-ce que vous referiez autrement ?"],
+    "lecture" => ["Qu'avez-vous lu ou regardé (titre, auteur) ?", "Combien de temps y avez-vous passé ?", "Une idée que vous en retenez ?"],
+    "quiz" => ["Quelle était la question la plus facile ?", "Laquelle vous a fait hésiter ?", "Qu'avez-vous appris ?"],
+    "preuve" => ["Qu'est-ce qui montre que c'est fait ?", "Où peut-on le voir (lien, lieu) ?", "Qu'en pensez-vous ?"],
+    "pause" => ["Qu'avez-vous fait pendant cette pause ?", "Combien de temps ?", "Comment vous sentez-vous après ?"]
+  }.freeze
+  QUESTIONS_DEFAUT = ["Qu'avez-vous fait, concrètement ?", "Combien de temps ça a pris ?", "Qu'en pensez-vous ?"].freeze
+
   def champs_list
     return champs if champs.is_a?(Array) && champs.any?
+    return ["Votre réponse"] if reponse?
 
-    reponse? ? ["Votre réponse"] : ["Ce que j'ai fait"]
+    QUESTIONS[kind] || QUESTIONS_DEFAUT
   end
 
   # Une étape se finit par son compte rendu, relu par l'app (29 octobre) : c'est sa preuve. Une sous-étape aussi.
@@ -64,6 +76,18 @@ class Step < ApplicationRecord
   LIEN_ATTENDU = /\b(lire|lis|lisez|lecture|article|livre|regarder|regardez|visionner|vid[ée]o|filmer|filmez|film|podcast|écouter|écoutez|publier|publiez|poster|postez|site|page web|tutoriel|tuto|cours en ligne|documentaire|conférence|interview|épisode)\b/i
   def lien_attendu?
     kind == "lecture" || title.to_s.match?(LIEN_ATTENDU)
+  end
+
+  # L'app peut écrire le support d'une étape (29 octobre) : une lecture, ou une fiche, une liste, des phrases, une checklist
+  FICHE_POSSIBLE = /\b(fiche|liste|vocabulaire|phrases?|expressions?|checklist|mots|règles|recette|mémo|résumé|glossaire|lexique|formules?)\b/i
+  # Une étape qui demande d'installer une application : la fiche nomme des applications réelles, avec un lien de recherche
+  APPLICATIONS = /\b(télécharger|installer|application|appli|app)\b/i
+  def fiche_possible?
+    !reponse? && (kind == "lecture" || title.to_s.match?(FICHE_POSSIBLE) || applications?)
+  end
+
+  def applications?
+    !reponse? && title.to_s.match?(APPLICATIONS)
   end
 
   def reponse_acceptee

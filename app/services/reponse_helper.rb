@@ -46,6 +46,18 @@ class ReponseHelper
     def unavailable? = unavailable == true
   end
 
+  # Rien à relire : des réponses d'un ou deux mots sans contenu, sans lien. Le modèle n'est pas appelé.
+  TRIVIAL = /\A(ok|oui|non|fait|faite|c'est fait|c est fait|done|bon|bien|voilà|voila|terminé|termine|fini|rien|\.+|-+)\z/i
+  def self.triviale?(contenus, lien: nil)
+    return false if lien
+    textes = contenus.map { |c| c.to_s.squish }.reject(&:blank?)
+    textes.all? { |t| t.match?(TRIVIAL) || t.length < 3 }
+  end
+
+  def self.sans_contenu(step)
+    Result.new(sufficient: false, help: (step.reponse? ? FALLBACK_HELP : FALLBACK_DETAIL), mot: "", piste: "", raw: "")
+  end
+
   def initialize(step, contenus, lien: nil, chat: ObjectiveSplitter.chat_rapide)
     @step = step
     @contenus = contenus

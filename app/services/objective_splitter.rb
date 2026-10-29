@@ -9,6 +9,8 @@ class ObjectiveSplitter
   FIRST_STEP_KINDS = %w[action quiz].freeze
   CHAMPS_COUNT = 1..3
   CHAMP_LENGTH = 2..60
+  QUESTIONS_COUNT = 3
+  QUESTION_LENGTH = 10..90
   INFINITIVE = /\A(?:s'|se |s’)?\p{L}+(?:er|ir|re|oir)\b/i
 
   SYSTEM_PROMPT = <<~PROMPT
@@ -21,8 +23,11 @@ class ObjectiveSplitter
     la liste des libellés des champs attendus (par exemple ["Compétence 1","Compétence 2","Compétence 3"]), un à trois libellés de 2 à 60 caractères.
     Deux étapes consécutives n'ont jamais le même type. L'étape 1 est de type action ou quiz.
     Les étapes 2 à 5 peuvent être plus larges, mais restent concrètes.
+    Chaque étape qui n'est pas de type reponse porte "questions" : trois questions ouvertes, courtes (10 à 90 caractères), en vouvoyant,
+    que l'application posera quand la personne dira l'avoir faite, pour qu'elle raconte : ce qu'elle a fait précisément (un nom, un titre,
+    un lieu), combien de temps ou combien de fois, et ce qu'elle en pense ou en retient. Propres à l'étape, jamais génériques.
     Chaque intitulé fait entre 8 et 120 caractères. Réponds en français, quelle que soit la langue de l'objectif.
-    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15}, {"numero":2,"type":"reponse","intitule":"…","duree_min":10,"champs":["…","…"]}, …]}.
+    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15,"questions":["…","…","…"]}, {"numero":2,"type":"reponse","intitule":"…","duree_min":10,"champs":["…","…"]}, …]}.
     Pas de texte avant ni après. Ton neutre, aucun jugement, aucun point d'exclamation.
   PROMPT
 
@@ -111,12 +116,15 @@ class ObjectiveSplitter
       next unless step.is_a?(Hash)
 
       kind = step["type"].to_s.strip.downcase
+      # Les champs d'une étape réponse, ou les trois questions de « C'est fait » (29 octobre) : les deux vivent dans champs
+      champs = kind == "reponse" ? Array(step["champs"]) : Array(step["questions"])
+      champs = champs.map { |c| c.to_s.squish }.reject(&:blank?)
       {
         position: step["numero"],
         title: step["intitule"].to_s.squish,
         duration_min: step["duree_min"],
         kind: kind,
-        champs: (kind == "reponse" ? Array(step["champs"]).map { |c| c.to_s.squish } : nil)
+        champs: (champs.any? ? champs : nil)
       }
     end
   rescue JSON::ParserError
@@ -139,6 +147,10 @@ class ObjectiveSplitter
         return "champs manquants : #{step[:title]}" unless CHAMPS_COUNT.cover?(champs.size)
         return "libellé de champ hors longueur : #{champs.inspect}" unless champs.all? { |c| CHAMP_LENGTH.cover?(c.length) }
         return "consigne sur papier : #{step[:title]}" if step[:title].match?(/papier|feuille|carnet|cahier/i)
+      elsif step[:champs]
+        # Les questions sont les bienvenues, jamais exigées : mal formées, l'étape garde celles de son type
+        questions = step[:champs]
+        step[:champs] = nil unless questions.size == QUESTIONS_COUNT && questions.all? { |q| QUESTION_LENGTH.cover?(q.length) }
       end
     end
 

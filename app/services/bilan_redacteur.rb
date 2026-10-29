@@ -3,12 +3,12 @@
 class BilanRedacteur
   SYSTEM_PROMPT = <<~PROMPT
     Une personne vient de terminer un défi personnel en cinq étapes. Tu reçois le défi, ses étapes et, pour chacune,
-    ce qu'elle a écrit après l'avoir faite. Tu écris « son parcours » : deux ou trois phrases, en vouvoyant, qui racontent
-    ce qu'elle a fait, dans l'ordre, en reprenant ses propres mots et détails. Tu n'ajoutes rien qu'elle n'ait écrit,
+    ce qu'elle a écrit après l'avoir faite. Tu écris « son parcours » : deux ou trois phrases, soixante mots au plus, en vouvoyant,
+    qui racontent ce qu'elle a fait, dans l'ordre, en reprenant ses propres mots et détails. Tu n'ajoutes rien qu'elle n'ait écrit,
     tu ne juges pas, tu ne félicites pas, tu ne conseilles pas. Aucun point d'exclamation, aucune adresse web.
     Réponds par le texte seul, sans titre ni guillemets.
   PROMPT
-  MAX = 600
+  MAX = 700
 
   class << self
     # Dans les tests : un faux chat, ou rien du tout (le texte de repli)
@@ -37,7 +37,8 @@ class BilanRedacteur
   def call
     return repli if @chat == :aucun || comptes_rendus.empty?
 
-    texte = @chat.with_instructions(SYSTEM_PROMPT).ask(request_text).content.to_s.gsub("!", "").squish.first(MAX)
+    texte = @chat.with_instructions(SYSTEM_PROMPT).ask(request_text).content.to_s.gsub("!", "").squish
+    texte = couper(texte)
     texte.blank? || texte.match?(ReponseHelper::FORBIDDEN) || texte.match?(ReponseHelper::LIEN) ? repli : texte
   rescue StandardError => e
     Rails.logger.error("BilanRedacteur défi #{@objective.id} : #{e.class} #{e.message}")
@@ -45,6 +46,14 @@ class BilanRedacteur
   end
 
   private
+
+  # Trop long : on garde les phrases entières qui tiennent, jamais une phrase coupée
+  def couper(texte)
+    return texte if texte.length <= MAX
+
+    fin = texte[0, MAX].rindex(/[.?…]/)
+    fin ? texte[0..fin] : texte[0, MAX]
+  end
 
   def steps
     @steps ||= @objective.top_steps.sorted.to_a

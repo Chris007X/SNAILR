@@ -357,7 +357,8 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".spiral-closing .spiral-closing-points[hidden]"
     assert_select ".spiral-closing .spiral-closing-trophee[hidden]"
     assert_select ".spiral-closing .spiral-confetti i", 14
-    assert_select "#stepModal-#{@steps[0].id} .answer-form--note:not([hidden]) button[type=submit]", "Envoyer et valider"
+    assert_select ".btn-done:not([hidden])", "C'est fait"
+    assert_select "#stepModal-#{@steps[0].id} .answer-form--note[hidden] button[type=submit]", "Envoyer et valider"
 
     @steps[0].update!(duration_min: nil)
     get objective_path(@objective)

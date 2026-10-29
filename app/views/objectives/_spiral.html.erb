@@ -97,10 +97,15 @@
           <span class="step-timer-time" data-spiral-target="timerTime">00:00</span>
           <span class="step-timer-hint" data-spiral-target="timerHint">Ça tourne. Revenez quand c'est fait.</span>
         </div>
-        <button type="button" class="btn-primary btn-start"
+        <button type="button" class="btn-secondary btn-start"
                 data-spiral-target="startButton"
                 data-action="spiral#start"
                 data-step-id="<%= current&.id %>"<%= " hidden" unless minutee %>>Je commence</button>
+        <%# « C'est fait » (29 octobre) : ouvre les trois questions de l'étape, dont les réponses relues valident l'étape %>
+        <button type="button" class="btn-primary btn-done"
+                data-spiral-target="doneButton"
+                data-action="spiral#openQuestions"
+                data-step-id="<%= current&.id %>"<%= " hidden" if current.nil? || current.reponse? || current.reponses.any? %>>C'est fait</button>
         <button type="button" class="btn-primary btn-complete"
                 data-spiral-target="completeButton"
                 data-action="spiral#complete"
@@ -305,20 +310,34 @@
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
 
-              <%# Le compte rendu de l'étape (US24, étendu le 29 octobre à toute étape) : une réponse aux champs, ou ce qui a été fait,
-                  avec parfois un lien. Relu par l'app, c'est ce qui finit l'étape et ce qui la prouve.
+              <%# La fiche de l'app (29 octobre) : le support de l'étape, écrit par l'app à la demande, gardé pour tout le monde %>
+              <% if step.fiche_possible? %>
+                <div class="step-fiche" data-step-id="<%= step.id %>">
+                  <button type="button" class="btn-secondary btn-fiche" data-action="spiral#showFiche" data-step-id="<%= step.id %>">Voir la fiche de l'app</button>
+                  <div class="step-fiche-card" data-spiral-target="fiche" data-step-id="<%= step.id %>" hidden>
+                    <p class="step-fiche-kicker">Écrite par l'app · à vérifier en cas de doute</p>
+                    <p class="step-fiche-text"></p>
+                  </div>
+                </div>
+              <% end %>
+
+              <%# Le compte rendu de l'étape (US24, étendu le 29 octobre à toute étape) : les champs d'une étape réponse, ou les trois
+                  questions que « C'est fait » ouvre, avec parfois un lien. Relu par l'app, c'est ce qui finit l'étape et ce qui la prouve.
                   Une étape passée sans compte rendu peut le recevoir après coup. %>
               <% acceptee = step.reponse_acceptee %>
               <% last = step.reponses.order(:created_at).last %>
               <% apres_coup = step.done && acceptee.nil? %>
               <% if step.reponse? || !step.done || apres_coup || acceptee %>
+                <% cache = !step.reponse? && !step.done && (step != current || step.reponses.none?) %>
                 <form class="answer-form<%= " answer-form--note" unless step.reponse? %><%= " answer-form--apres-coup" if apres_coup %>" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
-                      data-action="submit->spiral#sendAnswer"<%= " data-done" if acceptee %><%= " hidden" if !step.done && step != current && !step.reponse? %>>
+                      data-action="submit->spiral#sendAnswer"<%= " data-done" if acceptee %><%= " hidden" if cache %>>
+                  <% unless step.reponse? || acceptee %>
+                    <p class="answer-kicker"><%= apres_coup ? "Cette étape n'a pas été racontée : trois réponses, et c'est fait." : "Racontez en trois réponses, courtes." %></p>
+                  <% end %>
                   <% step.champs_list.each_with_index do |label, i| %>
                     <label class="intention-field">
-                      <span><%= label %><%= " · à ajouter" if apres_coup %></span>
-                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if acceptee %>
-                                placeholder="<%= step.reponse? ? "" : "Un détail concret : un titre, un lieu, une durée, ce que vous en retenez…" %>"><%= (acceptee || last)&.contenus&.dig(i) %></textarea>
+                      <span><%= label %></span>
+                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if acceptee %>><%= (acceptee || last)&.contenus&.dig(i) %></textarea>
                     </label>
                   <% end %>
                   <% if acceptee %>

@@ -1,10 +1,16 @@
 require "test_helper"
+require_relative "../services/objective_splitter_test"
 
 # Répondre à une étape dans sa fenêtre (US24)
 class AnswersTest < ActionDispatch::IntegrationTest
+  FakeChat = ObjectiveSplitterTest::FakeChat
   class FakeHelper
     class << self
-      attr_accessor :results
+      attr_accessor :results, :real
+
+      # Le pré-filtre sans modèle reste celui du vrai service
+      def triviale?(...) = real.triviale?(...)
+      def sans_contenu(...) = real.sans_contenu(...)
     end
 
     def initialize(_step, _contenus, lien: nil, chat: nil) = nil
@@ -25,6 +31,7 @@ class AnswersTest < ActionDispatch::IntegrationTest
 
   def with_fake_helper(*results)
     FakeHelper.results = results
+    FakeHelper.real = @helper_was
     Object.send(:remove_const, :ReponseHelper)
     Object.const_set(:ReponseHelper, FakeHelper)
     yield
@@ -56,15 +63,19 @@ class AnswersTest < ActionDispatch::IntegrationTest
     third = @objective.steps.find_by(position: 3)
 
     get objective_path(@objective)
-    assert_select "#stepModal-#{third.id} .answer-form--note:not([hidden])", 1
-    assert_select "#stepModal-#{third.id} .answer-form label span", "Ce que j'ai fait"
-    assert_select "#stepModal-#{third.id} textarea[name='contenus[]'][placeholder]", 1
+    # « C'est fait » ouvre les trois questions de l'étape (celles de son type, faute de questions propres)
+    assert_select ".btn-done:not([hidden])", "C'est fait"
+    assert_select "#stepModal-#{third.id} .answer-form--note[hidden]", 1, "les questions attendent « C'est fait »"
+    assert_select "#stepModal-#{third.id} .answer-kicker", "Racontez en trois réponses, courtes."
+    assert_equal Step::QUESTIONS["action"], css_select("#stepModal-#{third.id} .answer-form > label > span").map(&:text)
+    assert_select "#stepModal-#{third.id} textarea[name='contenus[]']", 3
     assert_select "#stepModal-#{third.id} details.answer-link:not([open]) input[type=url][name=lien]", 1, "le lien est là, replié : l'étape ne parle pas de lire"
     assert_select "#stepModal-#{third.id} button[type=submit]", "Envoyer et valider"
     assert_select ".btn-complete[hidden]", text: "Passer à la suite"
     assert_select ".btn-already", 0
-    # L'étape 1, passée sans compte rendu : son champ reste ouvert, pour la raconter après coup
-    assert_select "#stepModal-#{@first.id} .answer-form--apres-coup label span", "Ce que j'ai fait · à ajouter"
+    # L'étape 1, passée sans compte rendu : ses questions restent ouvertes, pour la raconter après coup
+    assert_select "#stepModal-#{@first.id} .answer-form--apres-coup:not([hidden]) .answer-kicker", /n'a pas été racontée/
+    assert_equal Step::QUESTIONS["lecture"], css_select("#stepModal-#{@first.id} .answer-form > label > span").map(&:text)
     assert_select "#stepModal-#{@first.id} .answer-form--apres-coup button[type=submit]", "Envoyer"
     assert_select "#stepModal-#{@first.id} .answer-skip", 0
 
@@ -94,10 +105,34 @@ class AnswersTest < ActionDispatch::IntegrationTest
     lire = autre.steps.create!(position: 1, title: "Lire un article sur les techniques de présentation orale", kind: "lecture", duration_min: 15)
     filmer = autre.steps.create!(position: 2, title: "Filmer une démonstration de deux minutes sans interruption", kind: "action", duration_min: 20)
     get objective_path(autre)
-    assert_select "#stepModal-#{lire.id} .answer-form--note:not([hidden]) details.answer-link[open]", 1
+    assert_select "#stepModal-#{lire.id} .answer-form--note[hidden] details.answer-link[open]", 1
     assert_select "#stepModal-#{filmer.id} .answer-form--note[hidden] details.answer-link[open]", 1
     assert_select ".btn-start:not([hidden])", "Je commence"
+    assert_select ".btn-done:not([hidden])", "C'est fait"
     assert_select ".btn-complete[hidden]", text: "Passer à la suite"
+
+    # Une étape dont le découpage a écrit les questions les pose telles quelles ; après une aide, elles restent ouvertes
+    lire.update!(champs: ["Quel article avez-vous lu ?", "Combien de temps ?", "Qu'en retenez-vous ?"])
+    lire.reponses.create!(contenus: ["un article"], verdict: "aidee", aide: "Lequel ?")
+    get objective_path(autre)
+    assert_equal ["Quel article avez-vous lu ?", "Combien de temps ?", "Qu'en retenez-vous ?"], css_select("#stepModal-#{lire.id} .answer-form > label > span").map(&:text)
+    assert_select "#stepModal-#{lire.id} .answer-form--note:not([hidden])", 1
+    assert_select ".btn-done[hidden]", 1
+  end
+
+  test "des réponses sans contenu sont renvoyées sans appel au modèle, et rien du tout n'est refusé en clair (29 octobre)" do
+    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "")) do
+      body = send_answer(["ok", "", "fait"])
+      assert_response :success
+      assert_not body["accepted"]
+      assert_equal @helper_was::FALLBACK_HELP, body["aide"]
+      assert_equal 1, FakeHelper.results.size, "le modèle n'a pas été appelé"
+      assert_equal 1, @step.reponses.count
+
+      body = send_answer(["", "", ""])
+      assert_response :unprocessable_entity
+      assert_equal "Une réponse, même courte, et je regarde.", body["error"]
+    end
   end
 
   test "le lien donné est lu (titre, durée) et gardé ; un modèle indisponible garde le compte rendu et fait l'étape (29 octobre)" do
@@ -208,5 +243,38 @@ class AnswersTest < ActionDispatch::IntegrationTest
     patch mark_step_as_done_step_path(@step), headers: { "Accept" => "application/json" }
     assert_response :success
     assert @step.reload.done, "« Passer à la suite » est un « C'est fait »"
+  end
+
+  test "la fiche de l'app : proposée sur une lecture, écrite à la demande, refusée en clair quand l'app ne peut pas (29 octobre)" do
+    @step.complete!
+    third = @objective.steps.find_by(position: 3)
+    lecture = @objective.steps.create!(position: 4, title: "Lire une fiche de vocabulaire contenant les vingt phrases clés", kind: "lecture", duration_min: 20)
+
+    get objective_path(@objective)
+    assert_select "#stepModal-#{lecture.id} .btn-fiche", "Voir la fiche de l'app"
+    assert_select "#stepModal-#{lecture.id} .step-fiche-card[hidden] .step-fiche-kicker", /Écrite par l'app/
+    assert_select "#stepModal-#{third.id} .btn-fiche", 0, "une action n'a pas de fiche"
+
+    FicheRedacteur.avec(FakeChat.new("Una mesa para dos — Une table pour deux\nLa cuenta — L'addition")) do
+      post fiche_step_path(lecture), headers: { "Accept" => "application/json" }
+    end
+    assert_response :success
+    assert_equal "Una mesa para dos — Une table pour deux\nLa cuenta — L'addition", response.parsed_body["fiche"]
+    assert Event.find_by(name: "fiche_vue").properties["ecrite"]
+
+    post fiche_step_path(lecture), headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+    assert_equal FicheRedacteur::REFUS, response.parsed_body["error"], "sans modèle : l'app dit qu'elle ne peut pas"
+
+    post fiche_step_path(third), headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+
+    # Des applications à installer : la fiche le dit, pour que l'écran ajoute un lien de recherche par ligne
+    appli = @objective.steps.create!(position: 5, title: "Télécharger une application gratuite d'apprentissage de l'espagnol", kind: "action", duration_min: 10)
+    FicheRedacteur.avec(FakeChat.new("Duolingo — gratuite, leçons de cinq minutes\nBabbel — abonnement, cours structurés")) do
+      post fiche_step_path(appli), headers: { "Accept" => "application/json" }
+    end
+    assert_response :success
+    assert response.parsed_body["recherche"]
   end
 end

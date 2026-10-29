@@ -129,4 +129,23 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
     assert_nil ObjectiveSplitter.valider(result.steps)
     assert_match(/étapes au lieu de 5/, ObjectiveSplitter.valider(result.steps.first(4)))
   end
+
+  # Les trois questions de « C'est fait » (29 octobre) : gardées quand elles sont bien formées, sinon celles du type
+  test "les questions d'une étape entrent dans ses champs, les mal formées sont écartées sans faire échouer le découpage" do
+    etapes = [
+      { numero: 1, type: "action", intitule: "Télécharger une application de piano", duree_min: 10,
+        questions: ["Quelle application avez-vous installée ?", "Combien de temps l'avez-vous parcourue ?", "Qu'en pensez-vous ?"] },
+      { numero: 2, type: "reponse", intitule: "Lister trois raisons de vouloir apprendre", duree_min: 10, champs: ["Raison 1", "Raison 2"] },
+      { numero: 3, type: "lecture", intitule: "Lire une fiche sur les notes du clavier", duree_min: 15, questions: ["Trop court", "Deux seulement"] },
+      { numero: 4, type: "defi", intitule: "Placer les sept notes sur le clavier", duree_min: 15 },
+      { numero: 5, type: "reponse", intitule: "Nommer deux morceaux à jouer en premier", duree_min: 10, champs: ["Morceau 1", "Morceau 2"] }
+    ]
+    result = ObjectiveSplitter.new("Apprendre le piano", chat: FakeChat.new({ etapes: etapes }.to_json)).call
+
+    assert result.success?, result.error
+    assert_equal ["Quelle application avez-vous installée ?", "Combien de temps l'avez-vous parcourue ?", "Qu'en pensez-vous ?"], result.steps[0][:champs]
+    assert_equal ["Raison 1", "Raison 2"], result.steps[1][:champs]
+    assert_nil result.steps[2][:champs], "deux questions au lieu de trois : celles du type serviront"
+    assert_nil result.steps[3][:champs]
+  end
 end

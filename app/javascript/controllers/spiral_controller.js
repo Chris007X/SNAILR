@@ -15,9 +15,9 @@ export default class extends Controller {
     "emailInvite", "emailInput", "emailFeedback",
     "answerForm", "answerHelp", "answerSubmit",
     "hint", "hintPosition", "actionsHolder",
-    "timer", "timerTime", "timerHint", "startButton", "stopButton", "closingPoints",
+    "timer", "timerTime", "timerHint", "startButton", "doneButton", "stopButton", "closingPoints",
     "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
-    "helpButton", "helpPanel"
+    "helpButton", "helpPanel", "fiche"
   ]
   static values = { currentId: Number }
 
@@ -50,9 +50,50 @@ export default class extends Controller {
     this.stopButtonTarget.hidden = !running
     this.timerTarget.hidden = !running
     this.completeButtonTarget.hidden = (step.aides || 0) < 2
-    ;[this.startButtonTarget, this.stopButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+    // « C'est fait » ouvre les trois questions ; une fois ouvertes, ou sur une étape réponse, il n'a plus lieu d'être
+    if (this.hasDoneButtonTarget) this.doneButtonTarget.hidden = step.kind === "reponse" || this.questionsOpen(stepId)
+    ;[this.startButtonTarget, this.doneButtonTarget, this.stopButtonTarget].forEach(b => { if (b) b.dataset.stepId = stepId })
 
     running ? this.tick(stepId) : this.clearTick()
+  }
+
+  // La fiche de l'app (29 octobre) : écrite à la demande, une fois ; l'app dit quand elle ne peut pas
+  async showFiche(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const card = this.forStep(this.ficheTargets, stepId)
+    if (!card) return
+    const text = card.querySelector(".step-fiche-text")
+    button.disabled = true
+    button.textContent = "J'écris la fiche"
+
+    const response = await fetch(`/steps/${stepId}/fiche`, { method: "POST", headers: this.headers() })
+    const data = await response.json().catch(() => ({}))
+    if (response.ok && data.recherche) {
+      // Des applications : le nom avant le tiret, et un lien de recherche sûr plutôt qu'une adresse inventée
+      text.innerHTML = data.fiche.split("\n").map(line => {
+        const name = line.split(/\s[—–-]\s|\s:\s/)[0].trim()
+        const url = `https://www.google.com/search?q=${encodeURIComponent(`${name} application`)}`
+        return `<span class="step-fiche-line">${this.escape(line)} <a href="${url}" target="_blank" rel="noopener">Chercher</a></span>`
+      }).join("")
+    } else {
+      text.textContent = response.ok ? data.fiche : (data.error || "Je n'ai pas pu écrire la fiche pour l'instant.")
+    }
+    card.hidden = false
+    button.hidden = true
+  }
+
+  // « C'est fait » (29 octobre) : les trois questions de l'étape se montrent, la première prend le focus
+  openQuestions(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    const form = this.forStep(this.answerFormTargets, stepId)
+    if (form) { form.hidden = false; form.querySelector("textarea")?.focus() }
+    event.currentTarget.hidden = true
+  }
+
+  questionsOpen(stepId) {
+    const form = this.forStep(this.answerFormTargets, stepId)
+    return !!form && !form.hidden
   }
 
   start(event) {
@@ -173,6 +214,13 @@ export default class extends Controller {
 
     const W = container.offsetWidth
     const H = container.offsetHeight
+    // La zone n'a pas encore de taille (page en cours de mise en place) : on réessaie à l'image suivante, vingt fois au plus
+    if (W === 0 || H === 0) {
+      this.renderTries = (this.renderTries || 0) + 1
+      if (this.renderTries < 20) requestAnimationFrame(() => this.renderSpiral())
+      return
+    }
+    this.renderTries = 0
     canvas.width = W
     canvas.height = H
 
@@ -493,10 +541,10 @@ export default class extends Controller {
     if (step) this.showHint(step)
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
-    // Le champ de l'étape (29 octobre) : caché tant que l'étape n'était pas en cours, il se montre maintenant.
+    // Les questions de l'étape (29 octobre) attendent « C'est fait » ; une étape réponse ou déjà entamée les montre tout de suite.
     // « Passer à la suite » n'arrive qu'après deux aides.
     const form = this.forStep(this.answerFormTargets, stepId)
-    if (form) form.hidden = false
+    if (form && step && (step.kind === "reponse" || (step.essais || 0) > 0)) form.hidden = false
     this.completeButtonTarget.textContent = "Passer à la suite"
     this.completeButtonTarget.hidden = !step || (step.aides || 0) < 2
 

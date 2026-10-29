@@ -8,6 +8,10 @@ defis:
       type: action
       intitule: Télécharger une application gratuite de piano virtuel sur un téléphone
       duree_min: 10
+      questions:
+      - Quel est le nom précis de l'application installée ?
+      - Combien de minutes l'avez-vous explorée aujourd'hui ?
+      - Que pensez-vous de la qualité des sons proposés ?
     - numero: 2
       type: reponse
       intitule: Lister trois raisons personnelles de vouloir apprendre le piano
@@ -20,10 +24,18 @@ defis:
       type: lecture
       intitule: Lire une fiche explicative sur la disposition des notes sur un clavier
       duree_min: 15
+      questions:
+      - Quel est le titre de la fiche que vous avez lue ?
+      - Combien de fois avez-vous relu ce document ?
+      - Qu'avez-vous retenu sur le repérage du Do ?
     - numero: 4
       type: defi
       intitule: Placer correctement les sept notes de la gamme majeure sur le clavier virtuel
       duree_min: 15
+      questions:
+      - Dans quel lieu étiez-vous pour réussir ce défi ?
+      - Combien de tentatives vous a-t-il fallu ?
+      - Que pensez-vous de la difficulté de cet exercice ?
     - numero: 5
       type: reponse
       intitule: Nommer deux morceaux simples que vous souhaitez jouer en premier
@@ -39,6 +51,10 @@ defis:
       type: action
       intitule: Créer un fichier nommé index.html sur son ordinateur
       duree_min: 10
+      questions:
+      - Quelle application de piano avez-vous installée ?
+      - Combien de minutes avez-vous mis pour l'installer ?
+      - Qu'avez-vous pensé de sa prise en main ?
     - numero: 2
       type: reponse
       intitule: Lister trois informations à afficher sur la page web
@@ -51,14 +67,26 @@ defis:
       type: lecture
       intitule: Lire un guide court expliquant la structure d'un document HTML
       duree_min: 15
+      questions:
+      - Sur quel site avez-vous lu cette fiche ?
+      - Combien de fois avez-vous relu ce document ?
+      - Que retenez-vous du repérage des notes ?
     - numero: 4
       type: defi
       intitule: Rédiger le code d'un titre et d'un paragraphe dans le fichier
       duree_min: 20
+      questions:
+      - Par quelle note avez-vous commencé la gamme ?
+      - Combien d'essais vous a-t-il fallu ?
+      - Quelle difficulté avez-vous rencontrée ?
     - numero: 5
       type: preuve
       intitule: Capturer une image du rendu de la page dans le navigateur
       duree_min: 5
+      questions:
+      - Dans quel dossier avez-vous enregistré ce fichier ?
+      - Combien de minutes a pris cette création ?
+      - Que pensez-vous du résultat obtenu ?
   apprendre a dessiner un visage:
     titre: Apprendre à dessiner un visage
     categorie: apprendre
@@ -67,6 +95,10 @@ defis:
       type: action
       intitule: Tracer un ovale de visage et ses lignes de proportion de base sur une feuille
       duree_min: 15
+      questions:
+      - Quelle application de piano avez-vous installée ?
+      - Combien de minutes a pris le téléchargement ?
+      - Que pensez-vous de la qualité des sons ?
     - numero: 2
       type: reponse
       intitule: Lister trois éléments du visage à travailler en priorité
@@ -79,14 +111,26 @@ defis:
       type: lecture
       intitule: Lire un guide synthétique sur les proportions anatomiques d'un visage humain
       duree_min: 15
+      questions:
+      - Quel site ou fiche avez-vous consulté ?
+      - Combien de minutes avez-vous lues ?
+      - Que retenez-vous sur la place du Do ?
     - numero: 4
       type: defi
       intitule: Réaliser le croquis d'un visage complet en moins de dix minutes sans effacer
       duree_min: 10
+      questions:
+      - Sur quel type de clavier virtuel jouiez-vous ?
+      - Combien de tentatives pour tout placer ?
+      - Quelle note a été la plus dure à situer ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo votre dessin final de visage pour valider votre progression
       duree_min: 5
+      questions:
+      - Quel est le nom de votre fichier index.html ?
+      - Combien de minutes pour le créer ?
+      - Que retenez-vous de cette première étape ?
   apprendre a jongler avec trois balles:
     titre: Apprendre à jongler avec trois balles
     categorie: apprendre
@@ -95,6 +139,10 @@ defis:
       type: action
       intitule: Fabriquer trois balles de jonglage avec des paires de chaussettes
       duree_min: 10
+      questions:
+      - Quel lieu de votre logement avez-vous choisi pour cela ?
+      - Combien de minutes a pris cette confection ?
+      - Que pensez-vous de la prise en main de vos balles ?
     - numero: 2
       type: reponse
       intitule: Noter deux principes clés pour maintenir une hauteur de lancer constante
@@ -106,14 +154,26 @@ defis:
       type: defi
       intitule: Réussir vingt lancers fluides d'une seule balle d'une main à l'autre
       duree_min: 15
+      questions:
+      - Dans quelle pièce avez-vous réalisé ces lancers ?
+      - Combien de minutes a duré cette session d'exercice ?
+      - Que retenez-vous sur la régularité de votre geste ?
     - numero: 4
       type: lecture
       intitule: Lire les consignes de synchronisation pour le croisement de deux balles
       duree_min: 10
+      questions:
+      - Quel est le titre du document de consigne consulté ?
+      - Combien de fois avez-vous relu ces explications ?
+      - Que pensez-vous de la clarté du principe de croisement ?
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo réalisant une séquence complète de trois lancers réussis avec trois balles
       duree_min: 20
+      questions:
+      - Quel est le nom précis du fichier vidéo enregistré ?
+      - Combien d'essais ont été nécessaires avant la capture ?
+      - Que retenez-vous de votre posture sur cette séquence ?
   apprendre a jouer trois accords de guitare:
     titre: Apprendre à jouer trois accords de guitare
     categorie: apprendre
@@ -122,6 +182,10 @@ defis:
       type: action
       intitule: Former l'accord de Mi mineur sur le manche de votre guitare
       duree_min: 15
+      questions:
+      - Sur quel type de guitare avez-vous posé cet accord ?
+      - Combien de secondes tenez-vous la position sans bouger ?
+      - Que pensez-vous du son obtenu sur les six cordes ?
     - numero: 2
       type: reponse
       intitule: Lister les trois accords faciles que vous souhaitez maîtriser
@@ -134,14 +198,26 @@ defis:
       type: defi
       intitule: Enchaîner le passage entre deux accords pendant deux minutes
       duree_min: 20
+      questions:
+      - Dans quelle pièce avez-vous réalisé cet exercice ?
+      - Combien de fois avez-vous pu enchaîner ces deux accords ?
+      - Que retenez-vous sur la fluidité de votre geste ?
     - numero: 4
       type: lecture
       intitule: Lire un document explicatif sur la position du pouce et des doigts
       duree_min: 10
+      questions:
+      - Quel est le titre du document explicatif consulté ?
+      - Combien de minutes a duré cette lecture ?
+      - Qu'avez-vous retenu sur le placement de votre pouce ?
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo en jouant la chaîne des trois accords appris
       duree_min: 15
+      questions:
+      - Dans quel lieu avez-vous filmé votre performance ?
+      - Combien de prises ont été nécessaires avant la bonne ?
+      - Que pensez-vous de la qualité de votre enchaînement ?
   apprendre a taper au clavier sans regarder:
     titre: Apprendre à taper au clavier sans regarder
     categorie: apprendre
@@ -150,6 +226,10 @@ defis:
       type: action
       intitule: Placer ses index sur les repères tactiles des touches F et J du clavier.
       duree_min: 10
+      questions:
+      - Sur quel type de guitare avez-vous posé vos doigts ?
+      - Combien de temps avez-vous maintenu cet accord ?
+      - Que pensez-vous du son produit par vos cordes ?
     - numero: 2
       type: reponse
       intitule: Lister trois habitudes à éliminer pour ne plus regarder le clavier.
@@ -162,14 +242,26 @@ defis:
       type: defi
       intitule: Taper une phrase entière de dix mots sans regarder ses mains une seule fois.
       duree_min: 15
+      questions:
+      - Dans quelle pièce avez-vous pratiqué cet enchaînement ?
+      - Combien de fois avez-vous répété ce changement ?
+      - Que retenez-vous sur la fluidité de votre geste ?
     - numero: 4
       type: lecture
       intitule: Lire un guide récapitulatif sur l'attribution de chaque touche à un doigt précis.
       duree_min: 15
+      questions:
+      - Quel est le nom du guide que vous avez consulté ?
+      - Combien de minutes a duré cette lecture attentive ?
+      - Que pensez-vous de l'importance du placement du pouce ?
     - numero: 5
       type: preuve
       intitule: Importer une capture d'écran validant un exercice de frappe à l'aveugle réussi.
       duree_min: 20
+      questions:
+      - Quel est le titre de la vidéo que vous avez enregistrée ?
+      - Combien de prises avez-vous faites avant d'avoir la bonne ?
+      - Que retenez-vous de la qualité de votre enchaînement ?
   comprendre comment marche mon budget:
     titre: Comprendre comment marche mon budget
     categorie: apprendre
@@ -178,6 +270,10 @@ defis:
       type: action
       intitule: Télécharger votre dernier relevé bancaire mensuel depuis votre espace client
       duree_min: 10
+      questions:
+      - Depuis quel site bancaire avez-vous téléchargé ce fichier ?
+      - Combien de minutes avez-vous mises à le trouver ?
+      - Que pensez-vous de la lisibilité de ce relevé ?
     - numero: 2
       type: reponse
       intitule: Indiquer vos trois principaux postes de dépenses fixes mensuelles
@@ -190,6 +286,10 @@ defis:
       type: lecture
       intitule: Lire un guide synthétique expliquant la méthode budgétaire du 50/30/20
       duree_min: 15
+      questions:
+      - Quel est le titre exact du guide que vous avez lu ?
+      - Combien de minutes a duré cette lecture ?
+      - Que retenez-vous de la répartition 50/30/20 ?
     - numero: 4
       type: reponse
       intitule: Renseigner le montant total de vos revenus nets mensuels
@@ -200,6 +300,10 @@ defis:
       type: defi
       intitule: Catégoriser l'ensemble de vos dépenses quotidiennes pendant sept jours
       duree_min: 20
+      questions:
+      - Dans quel outil avez-vous classé ces dépenses ?
+      - Combien de transactions avez-vous catégorisées ?
+      - Que pensez-vous de vos habitudes de consommation ?
   lire un livre par mois:
     titre: Lire un livre par mois
     categorie: apprendre
@@ -208,6 +312,10 @@ defis:
       type: action
       intitule: Choisir un livre déjà présent chez soi pour commencer sa lecture.
       duree_min: 10
+      questions:
+      - Sur quel type de clavier de bureau avez-vous posé vos doigts ?
+      - Combien de secondes avez-vous gardé les index ainsi ?
+      - Que pensez-vous du relief de ces deux repères tactiles ?
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires quotidiens pour la lecture.
@@ -220,10 +328,18 @@ defis:
       type: lecture
       intitule: Lire au moins dix pages du livre sélectionné chaque jour.
       duree_min: 15
+      questions:
+      - Quelle est la phrase précise que vous avez tapée ?
+      - Combien de fautes de frappe avez-vous commises ?
+      - Que pensez-vous de votre niveau de concentration ?
     - numero: 4
       type: defi
       intitule: Terminer la lecture du premier livre avant la fin du mois.
       duree_min: 20
+      questions:
+      - Quel est le nom du guide récapitulatif consulté ?
+      - Combien de minutes a pris cette lecture explicative ?
+      - Que retenez-vous sur le rôle de vos auriculaires ?
     - numero: 5
       type: reponse
       intitule: Renseigner le titre et l'auteur du livre du mois suivant.
@@ -239,6 +355,10 @@ defis:
       type: action
       intitule: Observer l'emplacement des sept notes de musique de base sur une portée en clé de sol.
       duree_min: 15
+      questions:
+      - Quel est le titre exact du livre choisi ?
+      - Combien de pages comporte cet ouvrage ?
+      - Pourquoi ce livre a-t-il retenu votre attention ?
     - numero: 2
       type: reponse
       intitule: Nommer les trois premières notes situées sur les lignes de la portée en clé de sol.
@@ -251,10 +371,18 @@ defis:
       type: lecture
       intitule: Lire un guide synthétique sur la valeur des figures de notes principales.
       duree_min: 15
+      questions:
+      - Dans quel lieu avez-vous lu vos dix pages du jour ?
+      - Combien de minutes a duré cette session de lecture ?
+      - Que retenez-vous du passage lu aujourd'hui ?
     - numero: 4
       type: defi
       intitule: Déchiffrer les notes de la première mesure d'une partition simple sans aide.
       duree_min: 20
+      questions:
+      - Où avez-vous lu les dernières pages du livre ?
+      - Combien de jours vous a-t-il fallu au total ?
+      - Que pensez-vous globalement de cette lecture ?
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo où vous lisez à voix haute les notes et le rythme d'une partition.
@@ -267,6 +395,10 @@ defis:
       type: action
       intitule: Explorer le menu des paramètres de notification de son téléphone
       duree_min: 15
+      questions:
+      - Sur quel modèle de téléphone avez-vous exploré ce menu ?
+      - Combien de minutes avez-vous passées dans ce réglage ?
+      - Que pensez-vous du nombre d'alertes autorisées ?
     - numero: 2
       type: reponse
       intitule: Lister trois fonctionnalités découvertes dans les réglages du téléphone
@@ -279,14 +411,26 @@ defis:
       type: lecture
       intitule: Lire un guide en ligne sur l'organisation de l'écran d'accueil
       duree_min: 15
+      questions:
+      - Quel est le titre du guide en ligne que vous avez lu ?
+      - Combien de fois avez-vous relu ce document ?
+      - Que retenez-vous sur le classement des icônes ?
     - numero: 4
       type: defi
       intitule: Configurer le mode ne pas déranger pour les heures de sommeil
       duree_min: 10
+      questions:
+      - À quelle heure précise avez-vous réglé le début du mode ?
+      - Combien de minutes a pris cette configuration ?
+      - Que pensez-vous de la simplicité de ces options ?
     - numero: 5
       type: preuve
       intitule: Capturer l'écran du menu de stockage après nettoyage
       duree_min: 5
+      questions:
+      - Quel est le nom de la catégorie qui occupe le plus d'espace ?
+      - Combien de Mo avez-vous réussi à libérer ?
+      - Que retenez-vous de l'état final de votre mémoire ?
   parler espagnol en voyage:
     titre: Parler espagnol en voyage
     categorie: apprendre
@@ -295,6 +439,10 @@ defis:
       type: action
       intitule: Télécharger une application gratuite d'apprentissage de l'espagnol sur son téléphone.
       duree_min: 10
+      questions:
+      - Quel est le titre exact du livre que vous avez choisi ?
+      - Combien de pages comporte cet ouvrage chez vous ?
+      - Que pensez-vous du style ou du sujet au premier abord ?
     - numero: 2
       type: reponse
       intitule: Lister trois situations de voyage où utiliser l'espagnol sera indispensable.
@@ -307,10 +455,18 @@ defis:
       type: lecture
       intitule: Lire une fiche de vocabulaire contenant les vingt phrases clés pour commander au restaurant.
       duree_min: 20
+      questions:
+      - Dans quel endroit calme avez-vous lu vos dix pages ?
+      - Combien de minutes a duré votre session quotidienne ?
+      - Que retenez-vous du passage que vous venez de lire ?
     - numero: 4
       type: defi
       intitule: Enregistrer un audio de une minute en espagnol pour se présenter brièvement.
       duree_min: 15
+      questions:
+      - Où étiez-vous quand vous avez tourné la dernière page ?
+      - Combien de jours vous a-t-il fallu au total ?
+      - Que pensez-vous globalement de la fin de ce livre ?
     - numero: 5
       type: quiz
       intitule: Répondre à un questionnaire de dix questions sur les expressions courantes en espagnol.
@@ -323,6 +479,10 @@ defis:
       type: action
       intitule: Vérifier le contenu de la trousse de secours du domicile
       duree_min: 15
+      questions:
+      - Où étiez-vous installé pour observer cette portée ?
+      - Combien de minutes êtes-vous resté concentré ?
+      - Que pensez-vous du repérage de la note Sol ?
     - numero: 2
       type: reponse
       intitule: Lister trois numéros d'urgence essentiels à connaître
@@ -335,14 +495,26 @@ defis:
       type: lecture
       intitule: Lire la fiche pratique sur la position latérale de sécurité
       duree_min: 15
+      questions:
+      - Quel est le titre du guide sur les figures de notes ?
+      - Combien de fois l'avez-vous relu pour bien comprendre ?
+      - Que retenez-vous sur la durée d'une noire ?
     - numero: 4
       type: quiz
       intitule: Répondre à un quiz en ligne sur les étapes du massage cardiaque
       duree_min: 10
+      questions:
+      - Quel était le nom de ce morceau de musique ?
+      - Combien de secondes pour trouver toutes les notes ?
+      - Que pensez-vous de la difficulté de cette mesure ?
     - numero: 5
       type: action
       intitule: Réserver une session de formation au PSC1 auprès d'un organisme agréé
       duree_min: 20
+      questions:
+      - Dans quelle pièce avez-vous filmé votre lecture ?
+      - Combien de prises avez-vous faites avant la bonne ?
+      - Que retenez-vous sur le respect du rythme ?
   aller au travail a velo une fois par semaine:
     titre: Aller au travail à vélo une fois par semaine
     categorie: bouger
@@ -351,6 +523,10 @@ defis:
       type: action
       intitule: Vérifier l'état de son vélo et de son éclairage
       duree_min: 15
+      questions:
+      - Quel est le nom précis de l'application installée ?
+      - Combien de minutes a duré votre première leçon ?
+      - Que pensez-vous du format des exercices proposés ?
     - numero: 2
       type: reponse
       intitule: Lister l'itinéraire choisi et le temps de trajet estimé
@@ -362,10 +538,18 @@ defis:
       type: action
       intitule: Préparer sa tenue et son sac de travail la veille du trajet
       duree_min: 10
+      questions:
+      - Sur quel site ou support avez-vous trouvé cette fiche ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Qu'avez-vous retenu pour demander l'addition ?
     - numero: 4
       type: defi
       intitule: Réaliser son premier aller-retour au travail à vélo
       duree_min: 45
+      questions:
+      - Quel est le nom du fichier audio que vous avez créé ?
+      - Combien d'essais ont été nécessaires avant la bonne prise ?
+      - Que pensez-vous de votre prononciation en espagnol ?
     - numero: 5
       type: reponse
       intitule: Analyser le déroulement du trajet et définir les ajustements
@@ -381,6 +565,10 @@ defis:
       type: action
       intitule: Effectuer une séance de dix minutes d'étirements dynamiques dans son salon
       duree_min: 10
+      questions:
+      - Où avez-vous trouvé cette portée de musique ?
+      - Combien de temps avez-vous observé les notes ?
+      - Que pensez-vous du repérage de la clé de sol ?
     - numero: 2
       type: reponse
       intitule: Indiquer votre niveau actuel et votre objectif hebdomadaire
@@ -392,14 +580,26 @@ defis:
       type: lecture
       intitule: Lire un article explicatif sur la gestion du souffle durant la course
       duree_min: 10
+      questions:
+      - Quel est le nom du guide que vous avez consulté ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Que retenez-vous sur la durée d'une noire ?
     - numero: 4
       type: defi
       intitule: Courir une distance de deux kilomètres d'affilée à allure modérée
       duree_min: 20
+      questions:
+      - Quel est le titre du morceau déchiffré ?
+      - Combien de minutes vous a-t-il fallu pour cette mesure ?
+      - Que pensez-vous de la difficulté de ce déchiffrage ?
     - numero: 5
       type: preuve
       intitule: Téléverser le récapitulatif de la course de cinq kilomètres depuis une application
       duree_min: 45
+      questions:
+      - Dans quel lieu avez-vous filmé votre démonstration ?
+      - Combien de prises avez-vous enregistrées ?
+      - Que retenez-vous de la justesse de votre rythme ?
   danser quinze minutes par jour:
     titre: Danser quinze minutes par jour
     categorie: bouger
@@ -408,6 +608,10 @@ defis:
       type: action
       intitule: Danser pendant quinze minutes sur sa musique préférée
       duree_min: 15
+      questions:
+      - Quelle est la marque de la trousse que vous avez vérifiée ?
+      - Combien d'éléments périmés y avez-vous trouvés ?
+      - Que pensez-vous de l'état général de votre trousse ?
     - numero: 2
       type: reponse
       intitule: Identifier trois créneaux horaires favorables pour votre session quotidienne
@@ -420,14 +624,26 @@ defis:
       type: lecture
       intitule: Lire un guide court sur les bienfaits d'une pratique quotidienne du mouvement
       duree_min: 5
+      questions:
+      - Quel est le nom du site où vous avez lu cette fiche ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Que retenez-vous sur le basculement de la tête ?
     - numero: 4
       type: defi
       intitule: Réaliser une session de danse de quinze minutes sans interrompre le rythme
       duree_min: 15
+      questions:
+      - Quel est le nom de l'organisme qui propose ce quiz ?
+      - Combien de réponses correctes avez-vous obtenues sur dix ?
+      - Que pensez-vous de votre compréhension du rythme des compressions ?
     - numero: 5
       type: preuve
       intitule: Envoyer une photo de votre espace de danse prêt pour la session du lendemain
       duree_min: 5
+      questions:
+      - Dans quelle ville se déroulera la formation réservée ?
+      - Combien d'heures va durer cette session au total ?
+      - Que retenez-vous de la facilité d'inscription ?
   faire dix minutes d'etirements chaque matin:
     titre: Faire dix minutes d'étirements chaque matin
     categorie: bouger
@@ -436,6 +652,10 @@ defis:
       type: action
       intitule: Dégager un espace au sol suffisant dans son logement
       duree_min: 10
+      questions:
+      - Où est rangée votre trousse de secours chez vous ?
+      - Combien d'éléments périmés y avez-vous trouvés ?
+      - Que pensez-vous de l'état global de son contenu ?
     - numero: 2
       type: reponse
       intitule: Lister trois étirements simples adaptés au réveil
@@ -448,14 +668,26 @@ defis:
       type: defi
       intitule: Effectuer dix minutes d'étirements dès le réveil
       duree_min: 10
+      questions:
+      - Sur quel site avez-vous consulté cette fiche pratique ?
+      - Combien de minutes a duré votre lecture ?
+      - Que retenez-vous sur la position de la tête ?
     - numero: 4
       type: preuve
       intitule: Prendre une photo de son espace d'étirement installé
       duree_min: 5
+      questions:
+      - Quel est le nom du site où vous avez fait ce quiz ?
+      - Combien de réponses correctes avez-vous obtenues ?
+      - Que pensez-vous du rythme à garder lors du massage ?
     - numero: 5
       type: lecture
       intitule: Lire un court article sur les bienfaits des étirements
       duree_min: 10
+      questions:
+      - Auprès de quel organisme avez-vous réservé ce stage ?
+      - Combien d'heures va durer la formation prévue ?
+      - Que pensez-vous du tarif de cette inscription ?
   faire dix pompes d'affilee:
     titre: Faire dix pompes d'affilée
     categorie: bouger
@@ -464,6 +696,10 @@ defis:
       type: action
       intitule: Tester son maximum actuel de pompes sur les genoux ou contre un mur
       duree_min: 10
+      questions:
+      - Quel endroit de votre logement avez-vous inspecté ?
+      - Combien d'éléments périmés avez-vous retirés ?
+      - Que pensez-vous de l'état global de cette trousse ?
     - numero: 2
       type: reponse
       intitule: Indiquer son résultat initial et sa fréquence d'entraînement visée
@@ -475,14 +711,26 @@ defis:
       type: lecture
       intitule: Lire une fiche explicative sur la posture correcte pendant la pompe
       duree_min: 10
+      questions:
+      - Quel est le titre du document ou site consulté ?
+      - Combien de minutes a duré votre lecture attentive ?
+      - Que retenez-vous sur le placement des bras de la victime ?
     - numero: 4
       type: defi
       intitule: Effectuer trois séries de cinq pompes adaptées durant la journée
       duree_min: 15
+      questions:
+      - Sur quel site ou plateforme avez-vous fait ce quiz ?
+      - Combien de bonnes réponses sur dix avez-vous obtenues ?
+      - Que pensez-vous du rythme à garder lors du massage ?
     - numero: 5
       type: preuve
       intitule: Filmer une série de dix pompes d'affilée pour valider la réussite
       duree_min: 5
+      questions:
+      - Dans quelle ville ou centre avez-vous réservé la session ?
+      - Combien d'heures va durer cette formation au PSC1 ?
+      - Que retenez-vous des conditions d'inscription ?
   marcher 10 000 pas par jour pendant un mois:
     titre: Marcher 10 000 pas par jour pendant un mois
     categorie: bouger
@@ -491,6 +739,10 @@ defis:
       type: action
       intitule: Installer une application de podomètre sur son téléphone portable
       duree_min: 10
+      questions:
+      - Quel endroit précis de la maison avez-vous aménagé ?
+      - Combien de minutes a pris la mise en place ?
+      - Que pensez-vous du confort de cette zone ?
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires quotidiens propices à la marche
@@ -503,14 +755,26 @@ defis:
       type: defi
       intitule: Atteindre l'objectif de 10 000 pas pendant trois jours d'affilée
       duree_min: 90
+      questions:
+      - Dans quelle pièce avez-vous réalisé ces étirements ?
+      - Combien de minutes d'exercice avez-vous accomplies ?
+      - Que retenez-vous sur la souplesse de votre corps ?
     - numero: 4
       type: preuve
       intitule: Transmettre une capture d'écran du bilan hebdomadaire affichant la moyenne de pas
       duree_min: 5
+      questions:
+      - Dans quel angle de la pièce avez-vous pris le cliché ?
+      - Combien de photos avez-vous faites avant d'envoyer ?
+      - Que pensez-vous de la luminosité du cliché ?
     - numero: 5
       type: lecture
       intitule: Lire un article sur la récupération physique après un mois de marche quotidienne
       duree_min: 15
+      questions:
+      - Quel est le titre de l'article que vous avez lu ?
+      - Combien de minutes avez-vous passées sur ce texte ?
+      - Que retenez-vous sur l'impact des étirements ?
   marcher trente minutes chaque jour:
     titre: Marcher trente minutes chaque jour
     categorie: bouger
@@ -519,6 +783,10 @@ defis:
       type: action
       intitule: Marcher dix minutes autour de son domicile pour amorcer la routine
       duree_min: 10
+      questions:
+      - Quel est le nom de la marque de votre vélo ?
+      - Combien de minutes a pris cette vérification ?
+      - Que pensez-vous de l'état de votre matériel ?
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires possibles dans la journée pour marcher
@@ -531,10 +799,18 @@ defis:
       type: defi
       intitule: Accomplir une marche de trente minutes en continu sans consulter son téléphone
       duree_min: 30
+      questions:
+      - Dans quel sac avez-vous rangé vos affaires ?
+      - Combien de minutes avez-vous mises à tout préparer ?
+      - Que pensez-vous de votre organisation la veille ?
     - numero: 4
       type: preuve
       intitule: Prendre en photo ses chaussures de marche à la fin d'une session
       duree_min: 30
+      questions:
+      - Quel est le nom de votre lieu de travail ?
+      - Combien de minutes a duré le trajet aller-retour ?
+      - Que retenez-vous de cette première expérience ?
     - numero: 5
       type: pause
       intitule: Effectuer cinq minutes d'étirements doux des jambes après la marche
@@ -547,6 +823,10 @@ defis:
       type: action
       intitule: Monter et descendre une marche d'escalier pendant trois minutes à rythme régulier
       duree_min: 10
+      questions:
+      - Quel endroit de votre logement avez-vous choisi d'étirer ?
+      - Combien de minutes a pris le rangement de cet espace ?
+      - Que pensez-vous du confort du sol à cet endroit ?
     - numero: 2
       type: reponse
       intitule: Noter votre niveau d'essoufflement et le nombre de montées effectuées
@@ -558,14 +838,26 @@ defis:
       type: lecture
       intitule: Lire un article sur les techniques de respiration pendant l'effort cardiovasculaire
       duree_min: 10
+      questions:
+      - Dans quelle pièce avez-vous réalisé cette séance du matin ?
+      - Combien d'exercices différents avez-vous enchaînés ?
+      - Que retenez-vous du niveau de raideur au réveil ?
     - numero: 4
       type: defi
       intitule: Réaliser vingt montées de marche chaque matin pendant trois jours consécutifs
       duree_min: 15
+      questions:
+      - Dans quel angle de la pièce la photo a-t-elle été prise ?
+      - Combien de clichés avez-vous faits avant de choisir ?
+      - Que pensez-vous du rendu visuel de votre coin tapis ?
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo en train de monter deux étages sans faire de pause
       duree_min: 5
+      questions:
+      - Quel est le titre de l'article que vous avez consulté ?
+      - Combien de temps avez-vous mis pour tout lire ?
+      - Que retenez-vous sur la durée idéale d'un maintien ?
   nager vingt longueurs:
     titre: Nager vingt longueurs
     categorie: bouger
@@ -574,6 +866,10 @@ defis:
       type: action
       intitule: Inspecter son maillot de bain et ses lunettes de natation pour vérifier leur état
       duree_min: 10
+      questions:
+      - Dans quelle pièce avez-vous fait cette séance ?
+      - Combien de minutes sont restées consacrées à l'exercice ?
+      - Que pensez-vous de la souplesse de vos jambes ?
     - numero: 2
       type: reponse
       intitule: Inscrire trois créneaux horaires possibles pour aller à la piscine cette semaine
@@ -586,14 +882,26 @@ defis:
       type: action
       intitule: Nager dix longueurs sans s'arrêter lors de la première séance à la piscine
       duree_min: 45
+      questions:
+      - Quel est le titre de l'article que vous avez consulté ?
+      - Combien de fois avez-vous relu les passages clés ?
+      - Que retenez-vous sur l'expiration durant la course ?
     - numero: 4
       type: preuve
       intitule: Prendre en photo le ticket d'entrée de la piscine après la deuxième séance
       duree_min: 5
+      questions:
+      - Dans quel parc ou rue avez-vous couru cette distance ?
+      - Combien de minutes avez-vous mises pour parcourir ces kilomètres ?
+      - Que pensez-vous de votre niveau de fatigue à l'arrivée ?
     - numero: 5
       type: defi
       intitule: Effectuer vingt longueurs complètes lors d'une même session de natation
       duree_min: 60
+      questions:
+      - Quel est le nom de l'application de course utilisée ?
+      - Combien de kilomètres affiche le compteur exact ?
+      - Que retenez-vous de votre vitesse moyenne globale ?
   reprendre le sport en douceur:
     titre: Reprendre le sport en douceur
     categorie: bouger
@@ -602,6 +910,10 @@ defis:
       type: action
       intitule: Effectuer une séance de dix minutes d'étirements doux sur un tapis ou une serviette
       duree_min: 10
+      questions:
+      - Dans quelle pièce de votre maison avez-vous fait ce test ?
+      - Combien de pompes avez-vous réussi à faire ?
+      - Que pensez-vous de votre force actuelle ?
     - numero: 2
       type: reponse
       intitule: Identifier deux activités physiques adaptées à son emploi du temps
@@ -613,10 +925,18 @@ defis:
       type: action
       intitule: Planifier deux créneaux de vingt minutes de marche rapide dans son agenda
       duree_min: 5
+      questions:
+      - Sur quel site avez-vous lu cette fiche explicative ?
+      - Combien de minutes a duré votre lecture attentive ?
+      - Que retenez-vous sur le placement de votre dos ?
     - numero: 4
       type: defi
       intitule: Réaliser une marche continue de trente minutes à allure modérée
       duree_min: 30
+      questions:
+      - Où avez-vous réalisé ces trois séries de pompes ?
+      - Combien de minutes de pause avez-vous prises entre chaque ?
+      - Que pensez-vous de votre niveau de fatigue ?
     - numero: 5
       type: reponse
       intitule: Évaluer son niveau de fatigue après les premières séances
@@ -632,6 +952,10 @@ defis:
       type: action
       intitule: Faire un premier test de planche sur un tapis
       duree_min: 10
+      questions:
+      - Sur quel support avez-vous fait ce test de niveau ?
+      - Combien de pompes avez-vous pu réaliser ?
+      - Que pensez-vous de l'effort ressenti dans les bras ?
     - numero: 2
       type: reponse
       intitule: Indiquer votre temps actuel et votre objectif
@@ -643,14 +967,26 @@ defis:
       type: lecture
       intitule: Lire les règles d'alignement du corps pour la planche
       duree_min: 10
+      questions:
+      - Quel est le nom du site ou du guide que vous avez lu ?
+      - Combien de temps avez-vous consacré à cette lecture ?
+      - Que retenez-vous sur le placement du bassin ?
     - numero: 4
       type: defi
       intitule: Réaliser trois séries de trente secondes dans la journée
       duree_min: 15
+      questions:
+      - Dans quel lieu avez-vous réparti vos trois séries ?
+      - Combien de minutes de repos avez-vous prises ?
+      - Que pensez-vous de la gestion de votre fatigue ?
     - numero: 5
       type: preuve
       intitule: Filmer un essai complet de planche d'une minute
       duree_min: 5
+      questions:
+      - Dans quel endroit de chez vous a été prise la vidéo ?
+      - Combien de tentatives pour réussir les dix pompes ?
+      - Que retenez-vous de la qualité de votre posture ?
   toucher mes pieds sans plier les genoux:
     titre: Toucher mes pieds sans plier les genoux
     categorie: bouger
@@ -659,6 +995,10 @@ defis:
       type: action
       intitule: Mesurer la distance actuelle entre le bout de vos doigts et le sol.
       duree_min: 10
+      questions:
+      - Dans quelle pièce de chez vous avez-vous pris ce premier repère ?
+      - Combien de centimètres vous séparaient du sol lors du test ?
+      - Que pensez-vous de la raideur ressentie derrière les cuisses ?
     - numero: 2
       type: reponse
       intitule: Indiquer votre point de départ pour suivre votre progression de souplesse.
@@ -670,14 +1010,26 @@ defis:
       type: lecture
       intitule: Lire les conseils de sécurité concernant l'étirement des ischio-jambiers.
       duree_min: 10
+      questions:
+      - Quel est le nom du site ou du guide que vous avez consulté ?
+      - Combien de minutes a pris votre lecture de ces conseils ?
+      - Que retenez-vous sur la position du bas du dos à respecter ?
     - numero: 4
       type: action
       intitule: Pratiquer quotidiennement trois exercices d'étirement de la chaîne postérieure.
       duree_min: 15
+      questions:
+      - Dans quel endroit avez-vous réalisé ces étirements quotidiens ?
+      - Combien de minutes d'effort avez-vous cumulées par session ?
+      - Que pensez-vous des progrès ressentis jour après jour ?
     - numero: 5
       type: preuve
       intitule: Prendre une photo de votre posture en touchant vos pieds sans plier les genoux.
       duree_min: 5
+      questions:
+      - Dans quel lieu précis avez-vous pris cette photo de validation ?
+      - Combien d'essais ont été nécessaires pour réussir le cliché ?
+      - Que retenez-vous sur l'effort fourni pour toucher le sol ?
   composer une chanson simple:
     titre: Composer une chanson simple
     categorie: creer
@@ -686,6 +1038,10 @@ defis:
       type: action
       intitule: Choisir le thème principal de la chanson parmi trois idées
       duree_min: 15
+      questions:
+      - Où avez-vous mesuré la distance avec le sol ?
+      - Combien de centimètres vous séparaient du sol ?
+      - Que pensez-vous de la souplesse de votre dos ?
     - numero: 2
       type: reponse
       intitule: Définir l'idée centrale du couplet et du refrain
@@ -697,10 +1053,18 @@ defis:
       type: defi
       intitule: Trouver une suite de quatre accords simples
       duree_min: 30
+      questions:
+      - Quel est le nom du site où vous avez lu les conseils ?
+      - Combien de minutes a duré cette lecture attentive ?
+      - Que retenez-vous sur le risque de trop forcer ?
     - numero: 4
       type: preuve
       intitule: Enregistrer une maquette audio brute de la chanson sur un téléphone
       duree_min: 15
+      questions:
+      - Dans quelle pièce faites-vous ces étirements ?
+      - Combien de minutes dure chaque séance quotidienne ?
+      - Que pensez-vous des sensations après la séance ?
     - numero: 5
       type: reponse
       intitule: Noter trois points d'amélioration pour la version finale
@@ -717,6 +1081,10 @@ defis:
       type: action
       intitule: Rassembler le matériel de couture disponible à la maison
       duree_min: 15
+      questions:
+      - Quel est le titre provisoire de la chanson retenue ?
+      - Combien de minutes avez-vous hésité entre les propositions ?
+      - Que pensez-vous du potentiel de ce thème ?
     - numero: 2
       type: reponse
       intitule: Indiquer les dimensions souhaitées pour le sac
@@ -728,10 +1096,18 @@ defis:
       type: action
       intitule: Découper deux rectangles de tissu selon ces dimensions
       duree_min: 20
+      questions:
+      - Dans quelle pièce étiez-vous pour chercher ces enchaînements ?
+      - Combien de minutes avez-vous jouées pour fixer la suite ?
+      - Que pensez-vous de la sonorité de cet enchaînement ?
     - numero: 4
       type: defi
       intitule: Assembler les pièces de tissu par une couture sur trois côtés
       duree_min: 45
+      questions:
+      - Quel est le nom du fichier audio enregistré sur l'appareil ?
+      - Combien de prises ont été faites avant la version finale ?
+      - Que retenez-vous de l'écoute de cette version brute ?
     - numero: 5
       type: preuve
       intitule: Prendre une photo du sac terminé pour valider sa confection
@@ -744,6 +1120,10 @@ defis:
       type: action
       intitule: Mesurer l'emplacement réservé au meuble avec un mètre ruban
       duree_min: 15
+      questions:
+      - Quel sujet précis avez-vous choisi pour ce morceau ?
+      - Combien de minutes d'hésitation avez-vous eues ?
+      - Que pensez-vous du potentiel d'inspiration de ce thème ?
     - numero: 2
       type: reponse
       intitule: Lister les dimensions souhaitées pour le projet
@@ -756,10 +1136,18 @@ defis:
       type: lecture
       intitule: Consulter un guide pratique sur l'assemblage du bois
       duree_min: 20
+      questions:
+      - Dans quel lieu avez-vous cherché cet enchaînement ?
+      - Combien de minutes vous a-t-il fallu pour trouver ?
+      - Que pensez-vous de l'harmonie obtenue avec ces accords ?
     - numero: 4
       type: action
       intitule: Acheter les planches de bois dans un magasin spécialisé
       duree_min: 60
+      questions:
+      - Quel est le nom exact du fichier enregistré ?
+      - Combien de prises avez-vous faites avant d'avoir la bonne ?
+      - Que retenez-vous de la clarté de votre voix ou mélodie ?
     - numero: 5
       type: preuve
       intitule: Photographier le meuble terminé pour valider l'étape
@@ -772,6 +1160,10 @@ defis:
       type: action
       intitule: Rassembler trois objets du quotidien pouvant servir d'outil pour le modelage
       duree_min: 15
+      questions:
+      - Quel est le titre du thème retenu pour la chanson ?
+      - Combien de minutes avez-vous hésité entre les idées ?
+      - Que pensez-vous du potentiel d'inspiration de ce thème ?
     - numero: 2
       type: reponse
       intitule: Lister trois ustensiles de cuisine retenus comme outils de façonnage
@@ -784,10 +1176,18 @@ defis:
       type: lecture
       intitule: Lire un guide pratique sur les étapes de séchage et de lissage de l'argile
       duree_min: 15
+      questions:
+      - Dans quelle pièce avez-vous testé ces enchaînements ?
+      - Combien d'essais ont été nécessaires pour les choisir ?
+      - Que pensez-vous de l'harmonie produite par ces accords ?
     - numero: 4
       type: action
       intitule: Façonner la terre en forme de bol en utilisant la technique du pincé
       duree_min: 45
+      questions:
+      - Sur quelle application téléphone avez-vous fait la prise ?
+      - Combien de minutes d'enregistrement comporte cette maquette ?
+      - Que retenez-vous de la qualité globale de votre voix ?
     - numero: 5
       type: preuve
       intitule: Prendre une photo du bol terminé pour valider la forme et l'épaisseur des parois
@@ -800,6 +1200,10 @@ defis:
       type: action
       intitule: Rassembler toutes les vidéos et photos de vacances dans un dossier dédié sur son téléphone ou ordinateur
       duree_min: 20
+      questions:
+      - Dans quelle pièce avez-vous installé votre matériel ?
+      - Combien d'accessoires différents avez-vous rassemblés ?
+      - Que pensez-vous de la qualité du fil sélectionné ?
     - numero: 2
       type: reponse
       intitule: Identifier le titre et la musique d'accompagnement de la vidéo
@@ -811,14 +1215,26 @@ defis:
       type: action
       intitule: Sélectionner les 15 meilleures séquences vidéo à conserver pour le montage
       duree_min: 30
+      questions:
+      - De quel type de tissu provenaient ces pièces ?
+      - Combien de centimètres mesurent vos rectangles ?
+      - Que pensez-vous de la précision de votre découpe ?
     - numero: 4
       type: defi
       intitule: Assembler les séquences choisies dans un logiciel de montage en moins de 30 minutes
       duree_min: 30
+      questions:
+      - Quel type de point avez-vous utilisé sur la machine ?
+      - Combien de minutes a pris cet assemblage complet ?
+      - Que pensez-vous de la solidité des trois coutures ?
     - numero: 5
       type: action
       intitule: Exporter la vidéo finale au format MP4 pour la conserver et la partager
       duree_min: 15
+      questions:
+      - Dans quel endroit avez-vous placé le sac pour la photo ?
+      - Combien de clichés avez-vous pris avant le choix final ?
+      - Que retenez-vous de cette première création textile ?
   peindre une aquarelle de mon quartier:
     titre: Peindre une aquarelle de mon quartier
     categorie: creer
@@ -827,6 +1243,10 @@ defis:
       type: action
       intitule: Ressortir le matériel de dessin disponible chez soi pour préparer l'espace de travail
       duree_min: 15
+      questions:
+      - Où avez-vous rassemblé tout votre matériel chez vous ?
+      - Combien d'outils de couture avez-vous réunis ?
+      - Que pensez-vous de la qualité de vos fournitures ?
     - numero: 2
       type: reponse
       intitule: Lister trois éléments visuels caractéristiques de votre quartier à peindre
@@ -839,14 +1259,26 @@ defis:
       type: action
       intitule: Esquisser au crayon la perspective principale de la scène choisie
       duree_min: 30
+      questions:
+      - Dans quelle pièce avez-vous découpé ces pièces ?
+      - Combien de centimètres mesurent vos rectangles ?
+      - Que pensez-vous de la précision de votre découpe ?
     - numero: 4
       type: defi
       intitule: Appliquer la première couche de peinture diluée sur l'ensemble du dessin en moins de vingt minutes
       duree_min: 20
+      questions:
+      - Quel outil avez-vous utilisé pour cette couture ?
+      - Combien de minutes avez-vous mises pour coudre ?
+      - Que pensez-vous de la solidité de votre assemblage ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo l'aquarelle terminée une fois le papier entièrement sec
       duree_min: 5
+      questions:
+      - Dans quel endroit avez-vous installé votre sac ?
+      - Combien de photos avez-vous prises au total ?
+      - Que retenez-vous de l'aspect final de votre création ?
   photographier un objet par jour pendant un mois:
     titre: Photographier un objet par jour pendant un mois
     categorie: creer
@@ -855,6 +1287,10 @@ defis:
       type: action
       intitule: Photographier un premier objet du quotidien situé dans votre pièce actuelle
       duree_min: 10
+      questions:
+      - Quel est le nom de l'objet du quotidien choisi pour ce premier cliché ?
+      - Combien de secondes avez-vous prises pour faire le réglage de la photo ?
+      - Que pensez-vous de la luminosité de cette pièce sur le cliché ?
     - numero: 2
       type: reponse
       intitule: Lister trois thèmes d'objets à explorer pendant le mois
@@ -867,14 +1303,26 @@ defis:
       type: defi
       intitule: Capturer un objet quotidien différent chaque jour pendant sept jours
       duree_min: 35
+      questions:
+      - Dans quels endroits de votre logement avez-vous dénichotté ces sept objets ?
+      - Combien de minutes par jour avez-vous consacrées à cet exercice visuel ?
+      - Que retenez-vous de votre capacité à observer les détails du quotidien ?
     - numero: 4
       type: lecture
       intitule: Lire un guide de composition pour varier vos angles de vue
       duree_min: 15
+      questions:
+      - Quel est le titre ou le nom de l'auteur du guide de composition lu ?
+      - Combien de minutes avez-vous passées à étudier ces conseils d'angles ?
+      - Que pensez-vous de la règle des tiers pour valoriser un objet banal ?
     - numero: 5
       type: preuve
       intitule: Téléverser la mosaïque récapitulative de vos trente photos du mois
       duree_min: 20
+      questions:
+      - Dans quel dossier ou application avez-vous assemblé votre mosaïque finale ?
+      - Combien d'heures avez-vous cumulées pour réunir ces trente images du mois ?
+      - Que retenez-vous de votre régularité tout au long de cette expérience ?
   tenir un carnet de dessin:
     titre: Tenir un carnet de dessin
     categorie: creer
@@ -883,6 +1331,10 @@ defis:
       type: action
       intitule: Rassembler un cahier vierge et un crayon pour constituer votre matériel de départ.
       duree_min: 10
+      questions:
+      - Dans quelle pièce de chez vous allez-vous mettre ce meuble ?
+      - Combien de centimètres mesurent la largeur et la hauteur ?
+      - Que pensez-vous de l'espace disponible à cet endroit ?
     - numero: 2
       type: reponse
       intitule: Lister trois sujets simples que vous aimeriez dessiner cette semaine.
@@ -895,14 +1347,26 @@ defis:
       type: defi
       intitule: Dessiner un objet du quotidien en cinq minutes chrono sans utiliser de gomme.
       duree_min: 5
+      questions:
+      - Quel est le nom du guide que vous avez consulté ?
+      - Combien de minutes a duré cette lecture pratique ?
+      - Que retenez-vous sur les techniques de fixation du bois ?
     - numero: 4
       type: lecture
       intitule: Lire les conseils de base sur l'observation des formes et des ombres.
       duree_min: 15
+      questions:
+      - Dans quel magasin spécialisé avez-vous acheté ce bois ?
+      - Combien de planches avez-vous ramenées chez vous ?
+      - Que pensez-vous de la qualité du bois que vous avez choisi ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo la première page complétée de votre carnet de dessin.
       duree_min: 5
+      questions:
+      - Dans quel angle de la pièce votre meuble est-il photographié ?
+      - Combien de photos avez-vous prises pour le résultat final ?
+      - Que retenez-vous de l'aspect général de votre création ?
   tricoter une echarpe:
     titre: Tricoter une écharpe
     categorie: creer
@@ -911,6 +1375,10 @@ defis:
       type: action
       intitule: Mesurer la longueur et la largeur d'une écharpe que vous aimez chez vous.
       duree_min: 10
+      questions:
+      - Sur quel support avez-vous fait vos premières esquisses ?
+      - Combien de feuilles de papier avez-vous préparées ?
+      - Que pensez-vous de la prise en main de votre matériel ?
     - numero: 2
       type: reponse
       intitule: Indiquer les dimensions et la couleur souhaitées pour votre future écharpe.
@@ -923,14 +1391,26 @@ defis:
       type: lecture
       intitule: Lire un tutoriel explicatif sur le choix de la laine et des aiguilles.
       duree_min: 15
+      questions:
+      - Quel objet de votre bureau avez-vous choisi de croquer ?
+      - Combien de minutes avez-vous gardé le crayon en main ?
+      - Que retenez-vous de l'expérience de dessiner sans gommer ?
     - numero: 4
       type: action
       intitule: Monter les premières mailles sur vos aiguilles pour démarrer le tricot.
       duree_min: 30
+      questions:
+      - Quel est le nom de l'ouvrage ou du site que vous avez lu ?
+      - Combien de temps avez-vous consacré à cette lecture ?
+      - Que pensez-vous du principe d'observation des ombres ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo votre premier centimètre de tricot pour valider le début.
       duree_min: 5
+      questions:
+      - Dans quel lieu avez-vous photographié la page du carnet ?
+      - Combien de clichés avez-vous faits pour avoir une vue nette ?
+      - Que retenez-vous du résultat de cette toute première page ?
   ecrire l'histoire de ma famille pour mes petits-enfants:
     titre: Écrire l'histoire de ma famille pour mes petits-enfants
     categorie: creer
@@ -939,6 +1419,10 @@ defis:
       type: action
       intitule: Rassembler cinq photographies marquantes de la famille
       duree_min: 15
+      questions:
+      - Où avez-vous trouvé ces photographies de famille ?
+      - Combien de minutes avez-vous consacrées au tri ?
+      - Que pensez-vous de l'état de ces photos anciennes ?
     - numero: 2
       type: reponse
       intitule: Noter trois périodes clés de la vie familiale à raconter
@@ -951,14 +1435,26 @@ defis:
       type: defi
       intitule: Rédiger le premier chapitre sur son enfance et sa jeunesse
       duree_min: 60
+      questions:
+      - Dans quelle pièce avez-vous écrit ce texte ?
+      - Combien de pages comporte ce premier chapitre ?
+      - Que retenez-vous de ces souvenirs de jeunesse ?
     - numero: 4
       type: lecture
       intitule: Lire un guide pratique sur la structuration d'un récit de vie
       duree_min: 15
+      questions:
+      - Quel est le titre du guide sur le récit de vie que vous avez lu ?
+      - Combien de temps avez-vous passé sur cette lecture ?
+      - Que pensez-vous de la structure proposée par l'auteur ?
     - numero: 5
       type: preuve
       intitule: Envoyer le texte du premier chapitre à un proche pour relecture
       duree_min: 10
+      questions:
+      - Quel est le prénom du proche qui a reçu votre texte ?
+      - Combien de temps a pris l'envoi de votre chapitre ?
+      - Que retenez-vous des premiers retours reçus ?
   ecrire un poeme par semaine:
     titre: Écrire un poème par semaine
     categorie: creer
@@ -967,6 +1463,10 @@ defis:
       type: action
       intitule: Rédiger un premier poème de quatre vers sur un sujet du quotidien
       duree_min: 15
+      questions:
+      - Quel sujet du quotidien avez-vous choisi pour ce premier texte ?
+      - Combien de minutes avez-vous consacrées à cette rédaction ?
+      - Que pensez-vous du rythme obtenu sur vos quatre vers ?
     - numero: 2
       type: reponse
       intitule: Lister trois thèmes inspirants pour les semaines à venir
@@ -979,14 +1479,26 @@ defis:
       type: defi
       intitule: Écrire un poème en utilisant au moins trois métaphores différentes
       duree_min: 20
+      questions:
+      - Dans quelle pièce étiez-vous pour écrire ces strophes ?
+      - Combien d'essais ont été nécessaires pour placer les métaphores ?
+      - Que pensez-vous de l'image créée par vos trois métaphores ?
     - numero: 4
       type: lecture
       intitule: Lire deux poèmes d'un auteur classique pour analyser leur structure
       duree_min: 15
+      questions:
+      - Quel est le nom de l'auteur classique que vous avez lu ?
+      - Combien de fois avez-vous relu ces deux poèmes d'exemple ?
+      - Que retenez-vous de la structure des strophes étudiées ?
     - numero: 5
       type: preuve
       intitule: Téléverser une photo du poème manuscrit écrit cette semaine
       duree_min: 5
+      questions:
+      - Dans quel cahier ou carnet avez-vous pris cette photo ?
+      - Combien de clichés avez-vous faits pour que le texte soit lisible ?
+      - Que retenez-vous de la lisibilité de votre écriture manuscrite ?
   ecrire une nouvelle de dix pages:
     titre: Écrire une nouvelle de dix pages
     categorie: creer
@@ -995,6 +1507,10 @@ defis:
       type: action
       intitule: Rédiger le sujet principal de la nouvelle en deux phrases
       duree_min: 15
+      questions:
+      - Quel est le nom du lieu ou du sujet choisi pour ce poème ?
+      - Combien de minutes avez-vous mises à rédiger ces quatre vers ?
+      - Que pensez-vous du rythme des rimes trouvées ?
     - numero: 2
       type: reponse
       intitule: Lister les trois personnages principaux de l'histoire
@@ -1007,14 +1523,26 @@ defis:
       type: defi
       intitule: Écrire les deux premières pages de la nouvelle sans vous interrompre
       duree_min: 45
+      questions:
+      - Dans quelle pièce étiez-vous installé pour rédiger ?
+      - Combien de strophes comporte ce poème à métaphores ?
+      - Que retenez-vous de la recherche de ces images poétiques ?
     - numero: 4
       type: lecture
       intitule: Relire l'intégralité du texte rédigé pour repérer les incohérences
       duree_min: 30
+      questions:
+      - Quel est le nom du poète classique que vous avez lu ?
+      - Combien de minutes a duré votre analyse de sa structure ?
+      - Que pensez-vous de la métrique employée par cet auteur ?
     - numero: 5
       type: preuve
       intitule: Exporter le fichier final de la nouvelle de dix pages complétée
       duree_min: 10
+      questions:
+      - Sur quel type de papier avez-vous recopié votre poème ?
+      - Combien de photos avez-vous prises avant d'envoyer la bonne ?
+      - Que retenez-vous du rendu visuel de votre écriture ?
   changer de metier:
     titre: Changer de métier
     categorie: avenir
@@ -1023,6 +1551,10 @@ defis:
       type: action
       intitule: Rédiger une liste brute de vos compétences actuelles sur une feuille de papier.
       duree_min: 15
+      questions:
+      - Quel est le sujet du quotidien choisi pour ce poème ?
+      - Combien de minutes a pris la rédaction de ces quatre vers ?
+      - Que pensez-vous du rythme de cette première strophe ?
     - numero: 2
       type: reponse
       intitule: Indiquer les trois critères les plus importants pour votre futur métier
@@ -1035,14 +1567,26 @@ defis:
       type: lecture
       intitule: Consulter un répertoire de fiches métiers pour explorer trois pistes professionnelles
       duree_min: 20
+      questions:
+      - Dans quel endroit étiez-vous pour écrire ces vers ?
+      - Combien de temps avez-vous mis à trouver les métaphores ?
+      - Que retenez-vous de l'utilisation de ces images ?
     - numero: 4
       type: defi
       intitule: Contacter un professionnel du secteur visé pour lui poser trois questions
       duree_min: 30
+      questions:
+      - Quel est le nom du poète classique que vous avez lu ?
+      - Combien de fois avez-vous relu ces deux poèmes ?
+      - Que pensez-vous de la structure de ces œuvres ?
     - numero: 5
       type: preuve
       intitule: Rédiger la première version de votre nouveau CV adapté au métier ciblé
       duree_min: 45
+      questions:
+      - Sur quel type de papier avez-vous écrit ce poème ?
+      - Combien de photos avez-vous prises avant de téléverser ?
+      - Que retenez-vous de la qualité de votre écriture manuscrite ?
   demander une augmentation:
     titre: Demander une augmentation
     categorie: avenir
@@ -1051,6 +1595,10 @@ defis:
       type: action
       intitule: Lister vos trois principales réussites professionnelles de l'année écoulée
       duree_min: 15
+      questions:
+      - Quel lieu de votre domicile avez-vous choisi pour poser vos notes ?
+      - Combien de minutes avez-vous consacrées à cet inventaire de vos forces ?
+      - Que pensez-vous de la diversité de votre parcours à ce stade ?
     - numero: 2
       type: reponse
       intitule: Inscrire le pourcentage d'augmentation visé et l'argument financier principal
@@ -1062,14 +1610,26 @@ defis:
       type: action
       intitule: Rédiger le courriel de demande d'entretien individuel à l'intention de votre responsable
       duree_min: 20
+      questions:
+      - Quel est le nom de la plateforme ou du site consulté pour vos recherches ?
+      - Combien de temps avez-vous passé à lire l'ensemble des fiches métiers ?
+      - Que retenez-vous de l'écart entre votre profil et ces parcours ?
     - numero: 4
       type: defi
       intitule: S'entraîner à voix haute à présenter vos arguments en moins de trois minutes
       duree_min: 10
+      questions:
+      - Quel est le titre ou le poste exact de la personne contactée ?
+      - Combien de minutes a duré cet échange informel par message ou appel ?
+      - Que pensez-vous de la réalité du quotidien décrite par ce pro ?
     - numero: 5
       type: preuve
       intitule: Envoyer la demande d'entretien par courriel et ajouter une capture d'écran comme confirmation
       duree_min: 5
+      questions:
+      - Quel est le nom du fichier PDF ou document texte que vous avez créé ?
+      - Combien de lignes avez-vous modifiées par rapport à votre ancien CV ?
+      - Que retenez-vous sur la mise en valeur de votre profil pour ce projet ?
   lancer une petite activite a cote de mon travail:
     titre: Lancer une petite activité à côté de mon travail
     categorie: avenir
@@ -1078,6 +1638,10 @@ defis:
       type: action
       intitule: Rédiger une liste de trois idées d'activités selon ses compétences actuelles.
       duree_min: 15
+      questions:
+      - Sur quel support de papier avez-vous rédigé ce résumé ?
+      - Combien de minutes avez-vous mises pour formuler l'idée ?
+      - Que pensez-vous du potentiel captivant de cette intrigue ?
     - numero: 2
       type: reponse
       intitule: Inscrire les deux atouts principaux de l'idée sélectionnée.
@@ -1089,14 +1653,26 @@ defis:
       type: lecture
       intitule: Consulter la fiche officielle sur le cumul d'emploi et de micro-entreprise.
       duree_min: 20
+      questions:
+      - Dans quel endroit calme avez-vous rédigé ces deux pages ?
+      - Combien de minutes a duré votre session d'écriture continue ?
+      - Que retenez-vous de votre niveau d'inspiration durant l'effort ?
     - numero: 4
       type: defi
       intitule: Présenter son concept à deux personnes pour obtenir un premier avis.
       duree_min: 30
+      questions:
+      - Où étiez-vous installé pour effectuer cette relecture ?
+      - Combien d'erreurs ou d'incohérences avez-vous corrigées ?
+      - Que pensez-vous de la fluidité globale de votre texte ?
     - numero: 5
       type: preuve
       intitule: Déposer une capture d'écran d'une première offre rédigée sur une plateforme.
       duree_min: 40
+      questions:
+      - Dans quel dossier de votre ordinateur réside le document final ?
+      - Combien de mots totalise votre texte de dix pages ?
+      - Que retenez-vous de l'aboutissement de ce projet d'écriture ?
   mettre 50 euros de cote chaque mois:
     titre: Mettre 50 euros de côté chaque mois
     categorie: avenir
@@ -1105,6 +1681,10 @@ defis:
       type: action
       intitule: Ouvrir son application bancaire pour localiser la rubrique des virements
       duree_min: 10
+      questions:
+      - Quel est le titre provisoire donné à votre histoire ?
+      - Combien de minutes a pris la rédaction de ces phrases ?
+      - Que pensez-vous du potentiel captivant de cette idée ?
     - numero: 2
       type: reponse
       intitule: Identifier deux dépenses récurrentes secondaires à réduire ou supprimer
@@ -1116,14 +1696,26 @@ defis:
       type: action
       intitule: Mettre en place un virement mensuel automatique de 50 euros
       duree_min: 10
+      questions:
+      - Dans quelle pièce étiez-vous pour rédiger ces deux pages ?
+      - Combien de minutes d'écriture continue avez-vous tenues ?
+      - Que pensez-vous de la fluidité de votre premier jet ?
     - numero: 4
       type: preuve
       intitule: Fournir une capture d'écran du virement mensuel récurrent configuré
       duree_min: 5
+      questions:
+      - Où vous êtes-vous installé pour faire cette relecture ?
+      - Combien d'incohérences principales avez-vous décelées ?
+      - Que retenez-vous des corrections apportées au texte ?
     - numero: 5
       type: defi
       intitule: Consulter son solde d'épargne après le premier virement effectué
       duree_min: 5
+      questions:
+      - Dans quel dossier de votre ordinateur se trouve ce fichier ?
+      - Combien de mots contient au total votre nouvelle finale ?
+      - Que retenez-vous de votre capacité à boucler ce récit ?
   preparer le code de la route:
     titre: Préparer le code de la route
     categorie: avenir
@@ -1132,6 +1724,10 @@ defis:
       type: action
       intitule: Télécharger une application gratuite de révision du code de la route
       duree_min: 10
+      questions:
+      - Sur quel support papier avez-vous dressé cette liste ?
+      - Combien de compétences avez-vous comptabilisées ?
+      - Que pensez-vous de la valeur de votre parcours ?
     - numero: 2
       type: reponse
       intitule: Identifier deux thématiques du code de la route à réviser en priorité
@@ -1143,14 +1739,26 @@ defis:
       type: lecture
       intitule: Lire le chapitre consacré aux panneaux de signalisation routière
       duree_min: 20
+      questions:
+      - Quel est le nom du site de fiches métiers consulté ?
+      - Combien de temps avez-vous passé à lire ces fiches ?
+      - Que retenez-vous des conditions de ces nouveaux métiers ?
     - numero: 4
       type: quiz
       intitule: Effectuer une série d'entraînement de quarante questions
       duree_min: 30
+      questions:
+      - Quel est le titre ou le poste du professionnel contacté ?
+      - Combien de minutes a duré votre échange avec lui ?
+      - Que pensez-vous des réponses qu'il vous a apportées ?
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran d'un examen blanc réussi
       duree_min: 5
+      questions:
+      - Dans quel logiciel avez-vous mis en page votre nouveau CV ?
+      - Combien d'heures avez-vous consacrées à cette rédaction ?
+      - Que retenez-vous de la qualité de votre nouvelle présentation ?
   preparer un entretien d'embauche:
     titre: Préparer un entretien d'embauche
     categorie: avenir
@@ -1159,6 +1767,10 @@ defis:
       type: action
       intitule: Relire attentivement l'offre d'emploi pour en extraire les compétences clés
       duree_min: 15
+      questions:
+      - Dans quelle pièce étiez-vous pour lister ces succès ?
+      - Combien de minutes a pris la rédaction de cette liste ?
+      - Que pensez-vous de l'impact de ces trois résultats ?
     - numero: 2
       type: reponse
       intitule: Lister trois compétences clés de votre parcours adaptées au poste
@@ -1171,10 +1783,18 @@ defis:
       type: lecture
       intitule: Consulter le site web de l'entreprise pour comprendre ses activités récentes
       duree_min: 20
+      questions:
+      - Quel est le nom du destinataire de votre message ?
+      - Combien de phrases comporte le courriel préparé ?
+      - Que pensez-vous du ton employé dans ce message ?
     - numero: 4
       type: defi
       intitule: S'entraîner à présenter son parcours professionnel en moins de deux minutes
       duree_min: 15
+      questions:
+      - Dans quel endroit vous êtes-vous entraîné à parler ?
+      - Combien d'essais ont été nécessaires pour réussir ?
+      - Que retenez-vous de la clarté de votre prestation ?
     - numero: 5
       type: reponse
       intitule: Rédiger deux questions à poser au recruteur lors de l'échange
@@ -1190,6 +1810,10 @@ defis:
       type: action
       intitule: Rechercher sur Internet les fiches métiers de trois travaux manuels.
       duree_min: 20
+      questions:
+      - Quel est le nom précis des trois métiers que vous avez cherchés ?
+      - Combien de minutes a duré votre recherche d'informations ?
+      - Que pensez-vous des compétences requises pour ces activités ?
     - numero: 2
       type: reponse
       intitule: Indiquer les trois métiers manuels qui vous attirent le plus.
@@ -1202,14 +1826,26 @@ defis:
       type: lecture
       intitule: Lire un article d'information sur le financement de la reconversion.
       duree_min: 15
+      questions:
+      - Quel est le titre ou l'adresse du site consulté pour cet article ?
+      - Combien de temps avez-vous passé à étudier les aides de financement ?
+      - Que retenez-vous sur les dispositifs d'aide financière disponibles ?
     - numero: 4
       type: defi
       intitule: Contacter un professionnel du secteur manuel pour solliciter un échange.
       duree_min: 30
+      questions:
+      - Quel est le métier exercé par l'artisan ou le professionnel contacté ?
+      - Combien de temps avez-vous mis pour rédiger votre message d'approche ?
+      - Que pensez-vous de la première impression laissée par cette démarche ?
     - numero: 5
       type: preuve
       intitule: Soumettre une preuve de prise de rendez-vous avec un conseiller en évolution professionnelle.
       duree_min: 15
+      questions:
+      - Quel est le nom de l'organisme auprès duquel le RDV est confirmé ?
+      - Combien de jours devez-vous attendre avant votre entretien ?
+      - Que retenez-vous de l'accueil reçu lors de cette prise de contact ?
   refaire mon cv:
     titre: Refaire mon CV
     categorie: avenir
@@ -1218,6 +1854,10 @@ defis:
       type: action
       intitule: Retrouver le fichier de votre CV actuel sur votre ordinateur
       duree_min: 10
+      questions:
+      - Quel est le nom de la première idée retenue sur votre liste ?
+      - Combien de minutes avez-vous consacrées à ce remue-méninges ?
+      - Que pensez-vous du potentiel de cette première sélection ?
     - numero: 2
       type: reponse
       intitule: Lister trois réussites professionnelles récentes à intégrer dans le CV
@@ -1230,14 +1870,26 @@ defis:
       type: lecture
       intitule: Lire un article sur les tendances actuelles de mise en page de CV
       duree_min: 15
+      questions:
+      - Sur quel site officiel avez-vous consulté ce texte de loi ?
+      - Combien de minutes a duré cette lecture juridique ?
+      - Que retenez-vous sur les conditions de cumul d'activités ?
     - numero: 4
       type: action
       intitule: Rédiger le texte révisé du CV directement dans un modèle choisi
       duree_min: 45
+      questions:
+      - Où s'est déroulée cette présentation informelle de votre projet ?
+      - Combien de minutes ont duré vos deux échanges au total ?
+      - Que pensez-vous des retours reçus sur votre concept ?
     - numero: 5
       type: preuve
       intitule: Exporter le document final révisé au format PDF
       duree_min: 5
+      questions:
+      - Sur quelle plateforme avez-vous rédigé votre première offre ?
+      - Combien de minutes avez-vous mises pour publier ce texte ?
+      - Que retenez-vous de la qualité de votre présentation ?
   rencontrer trois personnes qui font le metier qui m'attire:
     titre: Rencontrer trois personnes qui font le métier qui m'attire
     categorie: avenir
@@ -1246,6 +1898,10 @@ defis:
       type: action
       intitule: Rédiger un modèle de message de demande d'entretien réseau.
       duree_min: 20
+      questions:
+      - Quel est le nom de la plateforme où vous avez rédigé cette liste ?
+      - Combien de minutes a pris votre réflexion sur vos idées ?
+      - Que pensez-vous du potentiel commercial de ces pistes ?
     - numero: 2
       type: reponse
       intitule: Lister trois profils de professionnels à contacter.
@@ -1258,6 +1914,10 @@ defis:
       type: defi
       intitule: Envoyer votre message de prise de contact aux trois personnes.
       duree_min: 15
+      questions:
+      - Sur quel site officiel avez-vous consulté cette fiche ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Que retenez-vous sur les règles d'accord de votre employeur ?
     - numero: 4
       type: reponse
       intitule: Formuler trois questions à poser durant vos échanges.
@@ -1270,6 +1930,10 @@ defis:
       type: preuve
       intitule: Téléverser les notes résumant vos trois entretiens réalisés.
       duree_min: 180
+      questions:
+      - Sur quel site ou plateforme avez-vous mis votre offre en ligne ?
+      - Combien d'essais de rédaction avez-vous faits avant la capture ?
+      - Que retenez-vous de la clarté de votre annonce ?
   savoir ce que je veux faire apres le bac:
     titre: Savoir ce que je veux faire après le bac
     categorie: avenir
@@ -1278,6 +1942,10 @@ defis:
       type: action
       intitule: Lister vos trois matières scolaires préférées actuelles
       duree_min: 10
+      questions:
+      - Dans quel répertoire de votre appareil avez-vous retrouvé ce fichier ?
+      - Combien de mois ou d'années datat sa dernière version ?
+      - Que pensez-vous du contenu de votre ancienne version ?
     - numero: 2
       type: reponse
       intitule: Indiquer vos préférences concernant la durée des études et l'environnement
@@ -1289,14 +1957,26 @@ defis:
       type: lecture
       intitule: Lire la fiche descriptive de trois domaines professionnels inspirants
       duree_min: 20
+      questions:
+      - Quel est le nom du site où vous avez lu cet article de mise en page ?
+      - Combien de minutes a pris la lecture des conseils visuels ?
+      - Que retenez-vous sur les couleurs ou structures recommandées ?
     - numero: 4
       type: defi
       intitule: Contacter une personne exerçant un métier attirant pour lui poser deux questions
       duree_min: 30
+      questions:
+      - Quel est le nom du modèle ou du logiciel que vous avez rempli ?
+      - Combien de rubriques avez-vous entièrement réécrites ?
+      - Que pensez-vous de la nouvelle formulation de vos expériences ?
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran de trois formations retenues sur un site d'orientation
       duree_min: 15
+      questions:
+      - Sous quel nom exact avez-vous enregistré le fichier PDF ?
+      - Combien de pages comporte votre document final une fois exporté ?
+      - Que retenez-vous du rendu visuel de votre CV révisé ?
   soigner mon profil professionnel en ligne:
     titre: Soigner mon profil professionnel en ligne
     categorie: avenir
@@ -1305,6 +1985,10 @@ defis:
       type: action
       intitule: Prendre une photo de profil nette sur un fond neutre
       duree_min: 15
+      questions:
+      - Quelle est le nom de la première matière inscrite sur votre liste ?
+      - Combien de minutes avez-vous consacrées à ce choix ?
+      - Que pensez-vous de la pertinence de vos options ?
     - numero: 2
       type: reponse
       intitule: Rédiger trois réalisations marquantes de son parcours
@@ -1317,14 +2001,26 @@ defis:
       type: lecture
       intitule: Lire un guide synthétique sur l'optimisation des mots-clés
       duree_min: 10
+      questions:
+      - Quel est le nom du premier domaine professionnel que vous avez étudié ?
+      - Combien de minutes a pris la lecture des trois fiches ?
+      - Que retenez-vous des débouchés offerts par ces domaines ?
     - numero: 4
       type: defi
       intitule: Demander une recommandation écrite à un ancien collègue
       duree_min: 10
+      questions:
+      - Quel est le métier précis de la personne que vous avez contactée ?
+      - Combien de temps a duré votre échange de questions avec elle ?
+      - Que pensez-vous des réponses obtenues sur la réalité du métier ?
     - numero: 5
       type: preuve
       intitule: Transmettre le lien de son profil professionnel mis à jour
       duree_min: 5
+      questions:
+      - Quel est le nom du site d'orientation figurant sur la capture ?
+      - Combien de formations différentes avez-vous comparées ?
+      - Que retenez-vous de la qualité des cursus sélectionnés ?
   trouver un stage dans mon domaine:
     titre: Trouver un stage dans mon domaine
     categorie: avenir
@@ -1333,6 +2029,10 @@ defis:
       type: action
       intitule: Mettre à jour le titre et l'en-tête de son CV actuel
       duree_min: 15
+      questions:
+      - Dans quel lieu ou pièce chez vous avez-vous pris ce cliché ?
+      - Combien de prises avez-vous faites avant de choisir la bonne ?
+      - Que pensez-vous du rendu professionnel de cette image ?
     - numero: 2
       type: reponse
       intitule: Lister trois entreprises de son secteur à cibler en priorité
@@ -1345,14 +2045,26 @@ defis:
       type: lecture
       intitule: Lire un article sur les bonnes pratiques pour rédiger un e-mail de candidature
       duree_min: 10
+      questions:
+      - Quel est le titre du guide d'optimisation que vous avez lu ?
+      - Combien de minutes a duré cette lecture stratégique ?
+      - Que retenez-vous sur le choix des termes pour votre secteur ?
     - numero: 4
       type: defi
       intitule: Envoyer cinq candidatures spontanées ou réponses à des offres dans la semaine
       duree_min: 60
+      questions:
+      - Quel est le prénom de cet ancien collègue sollicité ?
+      - Combien de temps avez-vous mis pour rédiger votre message ?
+      - Que pensez-vous de votre démarche auprès de ce réseau ?
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran du tableau de suivi de ses candidatures
       duree_min: 5
+      questions:
+      - Quel est le nom de la plateforme où votre profil est hébergé ?
+      - Combien de rubriques avez-vous enrichies au total ?
+      - Que retenez-vous de la qualité globale de votre profil ?
   cuisiner un vrai repas par semaine:
     titre: Cuisiner un vrai repas par semaine
     categorie: chez-soi
@@ -1361,6 +2073,10 @@ defis:
       type: action
       intitule: Inventorier les ustensiles et ingrédients de base disponibles dans sa cuisine
       duree_min: 15
+      questions:
+      - Où avez-vous pris cette photo dans votre logement ?
+      - Combien de prises avez-vous faites avant de choisir la bonne ?
+      - Que pensez-vous de votre expression visuelle sur cette image ?
     - numero: 2
       type: reponse
       intitule: Lister deux recettes simples à tester ce mois-ci
@@ -1372,14 +2088,26 @@ defis:
       type: action
       intitule: Acheter les ingrédients nécessaires pour la première recette
       duree_min: 30
+      questions:
+      - Quel est le nom du site ou du guide que vous avez consulté ?
+      - Combien de temps avez-vous passé à lire ces consignes ?
+      - Que retenez-vous sur le placement des termes importants ?
     - numero: 4
       type: defi
       intitule: Cuisiner le repas choisi en suivant la recette étape par étape
       duree_min: 45
+      questions:
+      - Quel est le prénom du collègue auquel vous avez écrit ?
+      - Combien de minutes avez-vous mises à rédiger votre message ?
+      - Que pensez-vous de la qualité de votre relation professionnelle ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo le plat cuisiné pour valider l'objectif hebdomadaire
       duree_min: 5
+      questions:
+      - Quel est le nom du réseau social professionnel mis à jour ?
+      - Combien de rubriques avez-vous modifiées durant cette session ?
+      - Que retenez-vous de la nouvelle présentation de votre profil ?
   demarrer un compost:
     titre: Démarrer un compost
     categorie: chez-soi
@@ -1388,6 +2116,10 @@ defis:
       type: action
       intitule: Choisir un récipient à couvercle dans la cuisine pour collecter les épluchures
       duree_min: 10
+      questions:
+      - Dans quelle pièce avez-vous fait cet inventaire ?
+      - Combien d'ingrédients de base avez-vous comptés ?
+      - Que pensez-vous de l'état de votre matériel ?
     - numero: 2
       type: reponse
       intitule: Lister trois déchets organiques produits quotidiennement chez soi
@@ -1400,14 +2132,26 @@ defis:
       type: lecture
       intitule: Lire les règles élémentaires sur l'équilibre entre matière verte et matière brune
       duree_min: 10
+      questions:
+      - Dans quel magasin avez-vous fait vos achats ?
+      - Combien de produits différents avez-vous achetés ?
+      - Que pensez-vous du coût total de ces courses ?
     - numero: 4
       type: action
       intitule: Installer le bac à compost extérieur dans une zone ombragée du jardin
       duree_min: 20
+      questions:
+      - Quel était le nom précis de la recette préparée ?
+      - Combien de minutes a duré la préparation en cuisine ?
+      - Que pensez-vous du résultat gustatif de votre plat ?
     - numero: 5
       type: preuve
       intitule: Téléverser une photo du premier dépôt de déchets dans le composteur
       duree_min: 5
+      questions:
+      - Dans quelle pièce avez-vous pris cette photo ?
+      - Combien d'essais avez-vous faits pour le cliché ?
+      - Que retenez-vous de la présentation visuelle de l'assiette ?
   faire mon pain moi-meme:
     titre: Faire mon pain moi-même
     categorie: chez-soi
@@ -1416,6 +2160,10 @@ defis:
       type: action
       intitule: Vérifier la présence de farine, sel et levure dans ses placards
       duree_min: 10
+      questions:
+      - Dans quelle pièce de chez vous avez-vous fait cet inventaire ?
+      - Combien de minutes a pris le contrôle de vos placards ?
+      - Que pensez-vous de la qualité de votre équipement de départ ?
     - numero: 2
       type: reponse
       intitule: Lister deux ustensiles de cuisine nécessaires à la préparation
@@ -1427,14 +2175,26 @@ defis:
       type: lecture
       intitule: Lire les étapes d'une recette de pain maison sans pétrissage
       duree_min: 15
+      questions:
+      - Dans quel magasin ou marché avez-vous fait ces achats ?
+      - Combien d'ingrédients différents avez-vous achetés ?
+      - Que pensez-vous du coût total de ces fournitures ?
     - numero: 4
       type: action
       intitule: Mélanger la farine, l'eau, le sel et la levure dans un saladier
       duree_min: 15
+      questions:
+      - Quel est le nom précis du plat que vous avez cuisiné ?
+      - Combien de minutes avez-vous passées en cuisine ?
+      - Que pensez-vous de la réussite de votre préparation ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo le pain cuit à sa sortie du four
       duree_min: 5
+      questions:
+      - Dans quel endroit de la table avez-vous posé l'assiette ?
+      - Combien de photos avez-vous prises pour ce cliché ?
+      - Que retenez-vous de la présentation finale du plat ?
   faire pousser des herbes aromatiques sur mon balcon:
     titre: Faire pousser des herbes aromatiques sur mon balcon
     categorie: chez-soi
@@ -1443,6 +2203,10 @@ defis:
       type: action
       intitule: Inspecter l'emplacement disponible et l'ensoleillement du balcon
       duree_min: 15
+      questions:
+      - Quel endroit précis de votre cuisine avez-vous inspecté ?
+      - Combien d'ustensiles exploitables avez-vous comptabilisés ?
+      - Que pensez-vous de la variété de vos ingrédients de base ?
     - numero: 2
       type: reponse
       intitule: Lister trois herbes aromatiques adaptées à vos goûts
@@ -1455,14 +2219,26 @@ defis:
       type: action
       intitule: Acheter le terreau, les pots et les plants d'herbes aromatiques
       duree_min: 45
+      questions:
+      - Dans quel magasin ou marché avez-vous fait ces achats ?
+      - Combien de produits figuraient sur votre liste de courses ?
+      - Que pensez-vous de la fraîcheur des ingrédients trouvés ?
     - numero: 4
       type: preuve
       intitule: Rempoter les herbes aromatiques et prendre une photo du résultat
       duree_min: 30
+      questions:
+      - Quel est le nom exact du plat que vous avez cuisiné ?
+      - Combien de minutes avez-vous passées derrière les fourneaux ?
+      - Que pensez-vous du goût et de la réussite de ce repas ?
     - numero: 5
       type: defi
       intitule: Arroser les herbes aromatiques selon leurs besoins pendant une semaine
       duree_min: 5
+      questions:
+      - Sur quelle table ou meuble avez-vous posé l'assiette pour la photo ?
+      - Combien de prises avez-vous faites pour valoriser le plat ?
+      - Que retenez-vous de cette première expérience culinaire ?
   preparer mes repas de la semaine le dimanche:
     titre: Préparer mes repas de la semaine le dimanche
     categorie: chez-soi
@@ -1471,6 +2247,10 @@ defis:
       type: action
       intitule: Faire l'inventaire des boîtes de conservation disponibles dans sa cuisine
       duree_min: 15
+      questions:
+      - Quel endroit précis de votre balcon avez-vous observé ?
+      - Combien de heures de soleil direct avez-vous mesurées ?
+      - Que pensez-vous de la luminosité de cet espace ?
     - numero: 2
       type: reponse
       intitule: Lister trois repas simples à préparer pour les déjeuners de la semaine
@@ -1483,14 +2263,26 @@ defis:
       type: lecture
       intitule: Lire un guide rapide sur la conservation des aliments cuits au réfrigérateur
       duree_min: 10
+      questions:
+      - Dans quelle jardinerie avez-vous acheté vos fournitures ?
+      - Combien d'espèces d'herbes différentes avez-vous choisies ?
+      - Que pensez-vous de la fraîcheur de ces plants ?
     - numero: 4
       type: action
       intitule: Acheter les ingrédients nécessaires pour les recettes planifiées
       duree_min: 45
+      questions:
+      - Dans quel type de pots avez-vous installé vos herbes ?
+      - Combien de minutes avez-vous mises pour rempoter ?
+      - Que pensez-vous de l'aspect visuel de votre balcon ?
     - numero: 5
       type: preuve
       intitule: Prendre une photo des repas préparés et rangés dans le réfrigérateur
       duree_min: 5
+      questions:
+      - Dans quelle pièce avez-vous rangé votre arrosoir ?
+      - Combien de fois avez-vous arrosé durant cette semaine ?
+      - Que retenez-vous de la vitalité de vos plantes ?
   ranger une piece que je repousse depuis des mois:
     titre: Ranger une pièce que je repousse depuis des mois
     categorie: chez-soi
@@ -1499,6 +2291,10 @@ defis:
       type: action
       intitule: Jeter cinq objets manifestement inutiles ou périmés présents dans la pièce
       duree_min: 15
+      questions:
+      - Dans quelle pièce se situe la zone du balcon à aménager ?
+      - Combien de minutes avez-vous observées l'ensoleillement ?
+      - Que pensez-vous du potentiel d'exposition de cet endroit ?
     - numero: 2
       type: reponse
       intitule: Identifier trois zones distinctes à traiter progressivement dans cette pièce
@@ -1511,14 +2307,26 @@ defis:
       type: action
       intitule: Trier l'intégralité des objets situés dans la première zone
       duree_min: 30
+      questions:
+      - Dans quel commerce ou jardinerie avez-vous fait vos achats ?
+      - Combien de pots et de plants différents avez-vous achetés ?
+      - Que pensez-vous de la qualité des végétaux choisis ?
     - numero: 4
       type: defi
       intitule: Ranger tous les objets de la deuxième zone en un maximum de quinze minutes
       duree_min: 15
+      questions:
+      - Où avez-vous posé vos pots pour effectuer le rempotage ?
+      - Combien de photos avez-vous faites de votre installation ?
+      - Que retenez-vous de la qualité de votre travail de plantation ?
     - numero: 5
       type: preuve
       intitule: Photographier la pièce une fois le rangement complètement terminé
       duree_min: 5
+      questions:
+      - Dans quel récipient ou arrosoir avez-vous pris l'eau ?
+      - Combien de fois avez-vous arrosé durant ces sept jours ?
+      - Que pensez-vous de la fraîcheur actuelle de vos herbes ?
   recoudre un bouton et faire un ourlet:
     titre: Recoudre un bouton et faire un ourlet
     categorie: chez-soi
@@ -1527,6 +2335,10 @@ defis:
       type: action
       intitule: Rassembler une aiguille, du fil, des ciseaux, un bouton et un morceau de tissu ou un vêtement
       duree_min: 10
+      questions:
+      - Dans quelle pièce se trouve le placard où vous avez fouillé ?
+      - Combien de boîtes hermétiques avez-vous dénombrées ?
+      - Que pensez-vous de l'état général de vos récipients ?
     - numero: 2
       type: reponse
       intitule: Identifier le vêtement qui a besoin d'un bouton et celui qui nécessite un ourlet
@@ -1538,14 +2350,26 @@ defis:
       type: action
       intitule: Recoudre le bouton tombé ou manquant sur le premier vêtement
       duree_min: 20
+      questions:
+      - Quel est le nom du site ou du guide que vous avez lu ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Que retenez-vous sur la durée maximale de conservation ?
     - numero: 4
       type: preuve
       intitule: Prendre en photo le bouton solidement recousu sur le vêtement
       duree_min: 5
+      questions:
+      - Dans quel magasin ou supermarché avez-vous fait vos courses ?
+      - Combien d'ingrédients figurant sur votre liste avez-vous trouvés ?
+      - Que pensez-vous du budget consacré à ces achats hebdomadaires ?
     - numero: 5
       type: action
       intitule: Réaliser l'ourlet à la main ou à la machine sur le second vêtement
       duree_min: 30
+      questions:
+      - Dans quelle partie de votre réfrigérateur avez-vous empilé ces boîtes ?
+      - Combien de repas prêts à consommer apparaissent sur le cliché ?
+      - Que retenez-vous de la satisfaction d'avoir tout planifié ?
   repeindre une piece:
     titre: Repeindre une pièce
     categorie: chez-soi
@@ -1554,6 +2378,10 @@ defis:
       type: action
       intitule: Mesurer la surface totale des murs de la pièce à peindre
       duree_min: 15
+      questions:
+      - Quel est le nom de la pièce où vous avez jeté ces cinq objets ?
+      - Combien de minutes avez-vous mises pour faire ce tri rapide ?
+      - Que pensez-vous du volume d'espace libéré par ce geste ?
     - numero: 2
       type: reponse
       intitule: Renseigner la couleur souhaitée et le budget prévisionnel
@@ -1565,14 +2393,26 @@ defis:
       type: action
       intitule: Poser une bâche de protection sur l'ensemble du sol
       duree_min: 30
+      questions:
+      - Dans quelle zone précise de la pièce avez-vous trié ces objets ?
+      - Combien d'objets avez-vous décidé de conserver dans cette zone ?
+      - Que pensez-vous de la quantité de choses accumulées là ?
     - numero: 4
       type: preuve
       intitule: Téléverser une photo des murs prêts avec le ruban adhésif posé
       duree_min: 5
+      questions:
+      - Quel est le nom du meuble ou coin rangé durant ce chrono ?
+      - Combien de minutes exactes avez-vous mises pour tout ranger ?
+      - Que retenez-vous de votre efficacité sous cette contrainte ?
     - numero: 5
       type: action
       intitule: Appliquer la première couche de peinture sur tous les murs
       duree_min: 90
+      questions:
+      - Depuis quel angle de la pièce avez-vous pris cette photo finale ?
+      - Combien de photos avez-vous faites avant de valider la meilleure ?
+      - Que pensez-vous de la transformation visuelle de la pièce ?
   reduire mes dechets de moitie:
     titre: Réduire mes déchets de moitié
     categorie: chez-soi
@@ -1581,6 +2421,10 @@ defis:
       type: action
       intitule: Inspecter sa poubelle principale pour identifier les trois types de déchets les plus présents.
       duree_min: 15
+      questions:
+      - Quelle est la pièce précise de votre logement que vous avez ciblée ?
+      - Combien de minutes a pris cet inventaire de vos déchets ?
+      - Que pensez-vous du volume de plastique ou papier jeté ?
     - numero: 2
       type: reponse
       intitule: Lister les trois objets jetables les plus fréquents observés dans la poubelle.
@@ -1593,14 +2437,26 @@ defis:
       type: defi
       intitule: Remplacer un produit jetable de la cuisine par une alternative réutilisable pendant sept jours.
       duree_min: 15
+      questions:
+      - Quel produit jetable précis avez-vous remplacé cette semaine ?
+      - Combien de fois avez-vous utilisé l'alternative réutilisable ?
+      - Que pensez-vous de la praticité de cet objet réutilisable ?
     - numero: 4
       type: lecture
       intitule: Lire un guide synthétique sur la mise en place du compostage des déchets organiques.
       duree_min: 15
+      questions:
+      - Quel est le titre ou l'auteur du guide de compostage lu ?
+      - Combien de minutes avez-vous consacrées à cette lecture ?
+      - Que retenez-vous sur la différence entre déchets verts et bruns ?
     - numero: 5
       type: preuve
       intitule: Prendre en photo sa zone de tri domestique réorganisée avec ses nouveaux bacs d'apport.
       duree_min: 10
+      questions:
+      - Dans quelle pièce de chez vous est installée cette nouvelle zone ?
+      - Combien de bacs de tri différents voit-on sur le cliché ?
+      - Que retenez-vous de l'organisation visuelle de cet espace ?
   reparer ce qui traine depuis des mois a la maison:
     titre: Réparer ce qui traîne depuis des mois à la maison
     categorie: chez-soi
@@ -1609,6 +2465,10 @@ defis:
       type: action
       intitule: Inspecter son logement pendant quinze minutes pour repérer tous les objets cassés.
       duree_min: 15
+      questions:
+      - Dans quelle pièce de chez vous se trouvent ces cinq objets ?
+      - Combien de minutes vous a-t-il fallu pour les identifier ?
+      - Que pensez-vous du volume d'espace libéré immédiatement ?
     - numero: 2
       type: reponse
       intitule: Lister les trois objets à réparer en priorité dans le logement.
@@ -1621,14 +2481,26 @@ defis:
       type: defi
       intitule: Consacrer une heure complète sans distraction à la réparation du premier objet.
       duree_min: 60
+      questions:
+      - Quel est le nom ou la fonction de cette première zone triée ?
+      - Combien d'objets avez-vous décidé de conserver dans cette zone ?
+      - Que pensez-vous du niveau de désordre restant dans cette zone ?
     - numero: 4
       type: preuve
       intitule: Prendre une photo de l'objet réparé pour attester de sa remise en état.
       duree_min: 5
+      questions:
+      - Dans quelle partie de la pièce s'est déroulé ce rangement express ?
+      - Combien de minutes exactes avez-vous mises pour tout ranger ?
+      - Que retenez-vous de votre efficacité sous cette contrainte de temps ?
     - numero: 5
       type: pause
       intitule: Accorder vingt minutes de pause pour savourer le travail accompli.
       duree_min: 20
+      questions:
+      - Dans quel angle de la pièce vous êtes-vous placé pour le cliché ?
+      - Combien de photos avez-vous prises pour montrer le résultat ?
+      - Que retenez-vous de l'atmosphère globale de votre pièce libérée ?
   trier mes papiers une fois pour toutes:
     titre: Trier mes papiers une fois pour toutes
     categorie: chez-soi
@@ -1637,6 +2509,10 @@ defis:
       type: action
       intitule: Rassembler tous les papiers dispersés dans une seule boîte
       duree_min: 20
+      questions:
+      - Dans quelle pièce avez-vous cherché vos objets abîmés ?
+      - Combien d'objets à réparer avez-vous répertoriés au total ?
+      - Que pensez-vous de la nature des réparations à faire ?
     - numero: 2
       type: reponse
       intitule: Identifier trois catégories principales pour classer les documents
@@ -1649,14 +2525,26 @@ defis:
       type: defi
       intitule: Jeter ou recycler vingt documents périmés en moins de quinze minutes
       duree_min: 15
+      questions:
+      - Où vous êtes-vous installé pour effectuer ce travail ?
+      - Combien de minutes exactes avez-vous passées sur cet objet ?
+      - Que pensez-vous du fonctionnement de l'objet après réparation ?
     - numero: 4
       type: lecture
       intitule: Consulter la liste officielle des durées légales de conservation des documents
       duree_min: 10
+      questions:
+      - Dans quel endroit de la maison avez-vous photographié l'objet ?
+      - Combien de photos avez-vous prises avant d'avoir un bon cliché ?
+      - Que retenez-vous de la qualité du résultat final obtenu ?
     - numero: 5
       type: preuve
       intitule: Envoyer une photo de votre système de classement finalisé
       duree_min: 5
+      questions:
+      - Dans quel lieu confortable avez-vous passé ce moment de repos ?
+      - Combien de minutes a duré votre pause bien méritée ?
+      - Que pensez-vous de la satisfaction procurée par ce travail ?
   vider ma cave ou mon garage:
     titre: Vider ma cave ou mon garage
     categorie: chez-soi
@@ -1665,6 +2553,10 @@ defis:
       type: action
       intitule: Jeter cinq objets cassés ou périmés présents dans la cave ou le garage
       duree_min: 15
+      questions:
+      - Dans quelle pièce de chez vous avez-vous réuni ces outils ?
+      - Combien de temps avez-vous mis à trouver ce matériel ?
+      - Que pensez-vous de la qualité du fil sélectionné ?
     - numero: 2
       type: reponse
       intitule: Lister les trois zones principales à traiter dans la pièce
@@ -1677,14 +2569,26 @@ defis:
       type: defi
       intitule: Vider entièrement une zone définie en moins de quarante-cinq minutes
       duree_min: 45
+      questions:
+      - Quel était le vêtement précis qui avait perdu son bouton ?
+      - Combien de minutes a duré cette couture de fixation ?
+      - Que pensez-vous de la solidité de votre couture ?
     - numero: 4
       type: preuve
       intitule: Prendre une photo de l'espace désencombré et des sacs prêts à être évacués
       duree_min: 5
+      questions:
+      - Où avez-vous posé le vêtement pour prendre le cliché ?
+      - Combien de prises avez-vous faites avant la bonne ?
+      - Que retenez-vous de l'aspect visuel du bouton recousu ?
     - numero: 5
       type: action
       intitule: Déposer les sacs et objets triés à la déchetterie ou dans des points de collecte
       duree_min: 60
+      questions:
+      - Sur quel type de vêtement avez-vous réalisé cet ourlet ?
+      - Combien de centimètres de tissu avez-vous repliés ?
+      - Que pensez-vous du résultat de cette finition ?
   appeler mes parents chaque semaine:
     titre: Appeler mes parents chaque semaine
     categorie: lien
@@ -1693,6 +2597,10 @@ defis:
       type: action
       intitule: Programmer un rappel récurrent hebdomadaire sur son téléphone portable
       duree_min: 5
+      questions:
+      - Quel est le premier objet précis que vous avez identifié ?
+      - Combien de minutes avez-vous consacrées à cet inventaire ?
+      - Que pensez-vous du nombre d'objets en attente chez vous ?
     - numero: 2
       type: reponse
       intitule: Lister deux moments propices dans la semaine pour effectuer cet appel
@@ -1704,10 +2612,18 @@ defis:
       type: action
       intitule: Passer un premier appel téléphonique à ses parents pendant ce créneau
       duree_min: 20
+      questions:
+      - Dans quelle pièce de la maison avez-vous fait cette réparation ?
+      - Combien de minutes exactes a duré cette séance de bricolage ?
+      - Que pensez-vous du fonctionnement de l'objet maintenant ?
     - numero: 4
       type: preuve
       intitule: Ajouter une capture d'écran du journal d'appels pour valider l'échange
       duree_min: 5
+      questions:
+      - Dans quel angle ou endroit avez-vous photographié cet objet ?
+      - Combien de clichés avez-vous faits avant d'envoyer le bon ?
+      - Que retenez-vous de la qualité visuelle de votre réparation ?
     - numero: 5
       type: reponse
       intitule: Noter deux sujets de discussion à aborder lors du prochain appel
@@ -1723,6 +2639,10 @@ defis:
       type: action
       intitule: Lister sur un carnet trois situations récentes où vous avez interrompu un interlocuteur.
       duree_min: 15
+      questions:
+      - Où se trouvaient ces papiers avant leur rassemblement ?
+      - Combien de minutes avez-vous mises pour tout réunir ?
+      - Que pensez-vous du volume de documents accumulés ?
     - numero: 2
       type: reponse
       intitule: Noter trois phrases d'attente à se dire mentalement avant de prendre la parole.
@@ -1735,14 +2655,26 @@ defis:
       type: defi
       intitule: Observer une conversation de dix minutes sans intervenir avant la fin complète d'une idée exprimée.
       duree_min: 20
+      questions:
+      - Dans quelle pièce avez-vous effectué ce tri rapide ?
+      - Combien de minutes exactes a duré cette élimination ?
+      - Que retenez-vous de la facilité à jeter ces papiers ?
     - numero: 4
       type: lecture
       intitule: Lire une synthèse sur la technique du silence de trois secondes avant de répondre.
       duree_min: 10
+      questions:
+      - Quel est le nom du site ou du document officiel consulté ?
+      - Combien de minutes a pris la consultation de ce barème ?
+      - Que pensez-vous de la durée de conservation des factures ?
     - numero: 5
       type: preuve
       intitule: Rapporter le résumé d'un feedback obtenu auprès d'un proche concernant votre qualité d'écoute.
       duree_min: 15
+      questions:
+      - Dans quel meuble avez-vous installé vos classeurs ou dossiers ?
+      - Combien de catégories de rangement avez-vous créées ?
+      - Que retenez-vous de l'aspect pratique de votre organisation ?
   dire merci a quelqu'un chaque jour:
     titre: Dire merci à quelqu'un chaque jour
     categorie: lien
@@ -1751,6 +2683,10 @@ defis:
       type: action
       intitule: Noter sur une feuille trois raisons de remercier un proche
       duree_min: 10
+      questions:
+      - Où avez-vous trouvé le mètre ruban utilisé chez vous ?
+      - Combien de mètres carrés de murs avez-vous calculés ?
+      - Que pensez-vous du volume de peinture à prévoir ?
     - numero: 2
       type: reponse
       intitule: Lister trois moments de la journée propices pour dire merci
@@ -1763,14 +2699,26 @@ defis:
       type: defi
       intitule: Exprimer de la gratitude de vive voix à une personne aujourd'hui
       duree_min: 5
+      questions:
+      - Dans quelle pièce avez-vous déplié cette grande bâche ?
+      - Combien de minutes a pris la couverture complète du sol ?
+      - Que pensez-vous de la protection offerte à vos sols ?
     - numero: 4
       type: lecture
       intitule: Lire un texte explicatif sur la création d'une habitude quotidienne
       duree_min: 10
+      questions:
+      - Dans quel angle de la pièce la photo a-t-elle été prise ?
+      - Combien de rouleaux d'adhésif avez-vous appliqués ?
+      - Que retenez-vous de la précision de votre masquage ?
     - numero: 5
       type: preuve
       intitule: Capturer une preuve de votre premier message de remerciement envoyé
       duree_min: 5
+      questions:
+      - Par quel mur ou coin de la pièce avez-vous débuté ?
+      - Combien de temps avez-vous mis pour peindre ce premier passage ?
+      - Que pensez-vous du rendu de la couleur sur la surface ?
   donner un peu de temps a une association:
     titre: Donner un peu de temps à une association
     categorie: lien
@@ -1779,6 +2727,10 @@ defis:
       type: action
       intitule: Consulter la plateforme JeVeuxAider pour identifier des missions de bénévolat
       duree_min: 20
+      questions:
+      - Dans quelle pièce étiez-vous pour réunir vos papiers ?
+      - Combien de minutes a pris le rassemblement de tout le vrac ?
+      - Que pensez-vous du volume total de papier accumulé ?
     - numero: 2
       type: reponse
       intitule: Indiquer deux compétences personnelles à mettre au service d'une association
@@ -1790,14 +2742,26 @@ defis:
       type: lecture
       intitule: Lire la charte des bénévoles pour connaître les droits et devoirs liés à l'engagement
       duree_min: 15
+      questions:
+      - Dans quel endroit avez-vous jeté ces vingt documents ?
+      - Combien de minutes exactes a duré ce tri rapide ?
+      - Que retenez-vous de votre capacité à faire des choix vite ?
     - numero: 4
       type: action
       intitule: Envoyer un message de prise de contact à l'association retenue
       duree_min: 15
+      questions:
+      - Quel est le nom du site officiel que vous avez consulté ?
+      - Combien de minutes avez-vous lues sur ces durées légales ?
+      - Que pensez-vous du temps d'archivage requis pour vos factures ?
     - numero: 5
       type: defi
       intitule: Fixer un premier rendez-vous avec l'équipe de l'association
       duree_min: 10
+      questions:
+      - Dans quel meuble ou étagère se trouve ce nouveau système ?
+      - Combien de classeurs ou dossiers apparaissent sur le cliché ?
+      - Que pensez-vous de la clarté visuelle de votre classement ?
   faire la paix avec quelqu'un:
     titre: Faire la paix avec quelqu'un
     categorie: lien
@@ -1806,6 +2770,10 @@ defis:
       type: action
       intitule: Clarifier ses intentions en écrivant les raisons de la démarche sur une feuille de papier
       duree_min: 15
+      questions:
+      - Quel est le nom de la pièce où se situent ces cinq objets ?
+      - Combien de minutes a pris cet inventaire de départ ?
+      - Que pensez-vous du volume d'objets inutiles à jeter ?
     - numero: 2
       type: reponse
       intitule: Identifier deux points positifs de la relation passée
@@ -1817,14 +2785,26 @@ defis:
       type: lecture
       intitule: Lire un guide court sur l'écoute active avant de reprendre contact
       duree_min: 10
+      questions:
+      - De quelle zone de la cave ou du garage s'agissait-il ?
+      - Combien de minutes avez-vous mises pour tout vider ?
+      - Que pensez-vous de la quantité d'espace ainsi libéré ?
     - numero: 4
       type: defi
       intitule: Envoyer un message neutre à la personne pour lui proposer un moment d'échange
       duree_min: 5
+      questions:
+      - Dans quel coin précis avez-vous regroupé ces sacs et encombrants ?
+      - Combien de photos avez-vous faites avant d'avoir le bon cliché ?
+      - Que retenez-vous de l'aspect visuel de cette zone dégagée ?
     - numero: 5
       type: preuve
       intitule: Prendre une capture d'écran du message envoyé pour valider la démarche
       duree_min: 2
+      questions:
+      - Dans quelle déchetterie ou point de collecte êtes-vous allé ?
+      - Combien d'aller-retours ou de coffres avez-vous remplis ?
+      - Que pensez-vous du résultat final de ce grand débarras ?
   jouer a un jeu de societe en famille chaque semaine:
     titre: Jouer à un jeu de société en famille chaque semaine
     categorie: lien
@@ -1833,6 +2813,10 @@ defis:
       type: action
       intitule: Faire l'inventaire des jeux de société disponibles à la maison
       duree_min: 15
+      questions:
+      - Dans quelle pièce se trouvaient ces objets de départ ?
+      - Combien de minutes avez-vous mises pour les jeter ?
+      - Que pensez-vous de l'espace immédiatement libéré ?
     - numero: 2
       type: reponse
       intitule: Sélectionner trois jeux adaptés à l'ensemble de la famille
@@ -1845,14 +2829,26 @@ defis:
       type: defi
       intitule: Sonder les membres de la famille pour choisir un jour fixe
       duree_min: 15
+      questions:
+      - Dans quelle partie de la cave ou du garage avez-vous travaillé ?
+      - Combien de minutes exactes a duré cette intervention ?
+      - Que retenez-vous de votre efficacité durant ce chrono ?
     - numero: 4
       type: action
       intitule: Fixer le rendez-vous hebdomadaire dans l'agenda familial
       duree_min: 5
+      questions:
+      - Quel est l'endroit précis photographié dans cet espace ?
+      - Combien de sacs ou cartons apparaissent sur le cliché ?
+      - Que pensez-vous du volume de choses retirées du lieu ?
     - numero: 5
       type: preuve
       intitule: Partager une photo du plateau de jeu lors de la première soirée
       duree_min: 60
+      questions:
+      - Dans quelle déchetterie ou point de collecte êtes-vous allé ?
+      - Combien de kilos ou de sacs avez-vous déposés là-bas ?
+      - Que retenez-vous de la libération de votre espace ?
   organiser un repas avec les voisins:
     titre: Organiser un repas avec les voisins
     categorie: lien
@@ -1861,6 +2857,10 @@ defis:
       type: action
       intitule: Vérifier ses disponibilités sur son calendrier pour fixer deux dates
       duree_min: 10
+      questions:
+      - Quel jour et quelle heure avez-vous choisis pour ce rappel ?
+      - Combien de secondes vous a-t-il fallu pour configurer l'alarme ?
+      - Que pensez-vous de l'utilité de cette alerte dans votre semaine ?
     - numero: 2
       type: reponse
       intitule: Saisir les options de dates et la formule de repas retenues
@@ -1873,6 +2873,10 @@ defis:
       type: defi
       intitule: Distribuer l'invitation dans les boîtes aux lettres des voisins
       duree_min: 15
+      questions:
+      - Depuis quelle pièce de votre domicile avez-vous passé cet appel ?
+      - Combien de minutes a duré cet échange au téléphone ?
+      - Que retenez-vous du ton général de votre conversation ?
     - numero: 4
       type: reponse
       intitule: Noter les confirmations de présence reçues et l'organisation finale
@@ -1893,6 +2897,10 @@ defis:
       type: action
       intitule: Rédiger un mot court proposant ses services pour des petits travaux ou des courses
       duree_min: 15
+      questions:
+      - Quel est le prénom de la personne à qui vous pensez ?
+      - Combien de minutes avez-vous mises à rédiger ce mot ?
+      - Que pensez-vous des raisons qui vous ont poussé à écrire ?
     - numero: 2
       type: reponse
       intitule: Lister trois tâches concrètes que vous êtes en mesure de réaliser régulièrement
@@ -1905,14 +2913,26 @@ defis:
       type: defi
       intitule: Déposer la lettre de proposition d'aide directement dans la boîte aux lettres du voisin
       duree_min: 5
+      questions:
+      - Quel est le nom du guide d'écoute active que vous avez lu ?
+      - Combien de temps avez-vous consacré à cette lecture ?
+      - Que retenez-vous sur la gestion de vos émotions au téléphone ?
     - numero: 4
       type: lecture
       intitule: Lire un guide pratique sur les meilleures façons d'accompagner une personne âgée au quotidien
       duree_min: 10
+      questions:
+      - Sur quelle application ou canal avez-vous transmis ce message ?
+      - Combien de mots contient votre texte de reprise de contact ?
+      - Que pensez-vous de la neutralité des mots que vous avez choisis ?
     - numero: 5
       type: preuve
       intitule: Télécharger une photo de la première action d'aide réalisée pour valider cet objectif
       duree_min: 20
+      questions:
+      - Dans quel répertoire ou dossier est rangée votre capture ?
+      - Combien d'essais de rédaction avez-vous faits avant l'envoi ?
+      - Que retenez-vous du sentiment éprouvé après cet envoi ?
   rendre visite a une personne isolee:
     titre: Rendre visite à une personne isolée
     categorie: lien
@@ -1921,6 +2941,10 @@ defis:
       type: action
       intitule: Identifier une personne de son entourage pouvant être isolée
       duree_min: 15
+      questions:
+      - Sur quel carnet ou support avez-vous consigné ces moments ?
+      - Combien de minutes a pris la rédaction de ces trois exemples ?
+      - Que pensez-vous du motif qui vous a poussé à couper la parole ?
     - numero: 2
       type: reponse
       intitule: Lister deux moyens de contacter cette personne pour lui proposer une visite
@@ -1932,14 +2956,26 @@ defis:
       type: action
       intitule: Envoyer un message à la personne pour lui proposer un créneau de visite
       duree_min: 10
+      questions:
+      - Dans quelle pièce et avec qui avez-vous mené ce test ?
+      - Combien de minutes a duré cette observation sans interruption ?
+      - Que retenez-vous de votre niveau de maîtrise de soi ?
     - numero: 4
       type: lecture
       intitule: Lire un guide court sur les bonnes pratiques de l'écoute active lors d'une visite
       duree_min: 15
+      questions:
+      - Quel est le nom du site ou du guide consulté sur le silence ?
+      - Combien de fois avez-vous relu la règle des trois secondes ?
+      - Que pensez-vous de la faisabilité de cette pause avant de parler ?
     - numero: 5
       type: preuve
       intitule: Partager une photo du trajet ou du lieu après avoir effectué la visite
       duree_min: 60
+      questions:
+      - Quel est le prénom de la personne qui vous a donné ce retour ?
+      - Combien de phrases résument son avis sur vos progrès ?
+      - Que retenez-vous de la perception de votre proche ?
   reprendre contact avec un ami perdu de vue:
     titre: Reprendre contact avec un ami perdu de vue
     categorie: lien
@@ -1948,6 +2984,10 @@ defis:
       type: action
       intitule: Retrouver le numéro de téléphone ou le profil en ligne de cet ami
       duree_min: 15
+      questions:
+      - Dans quelle pièce étiez-vous pour rédiger cette liste ?
+      - Combien de situations différentes avez-vous notées ?
+      - Que pensez-vous du contexte de ces interruptions ?
     - numero: 2
       type: reponse
       intitule: Identifier deux raisons principales qui motivent cette reprise de contact
@@ -1959,14 +2999,26 @@ defis:
       type: defi
       intitule: Envoyer un premier message court et chaleureux à cet ami
       duree_min: 5
+      questions:
+      - Dans quel lieu s'est déroulée cette conversation observée ?
+      - Combien de minutes exactes avez-vous gardé le silence ?
+      - Que retenez-vous de l'effort fourni pour ne pas intervenir ?
     - numero: 4
       type: pause
       intitule: Accorder un délai de quelques jours pour laisser la personne répondre à son rythme
       duree_min: 5
+      questions:
+      - Quel est le nom du guide ou du site consulté ?
+      - Combien de temps avez-vous consacré à cette lecture ?
+      - Que pensez-vous de la règle des trois secondes de pause ?
     - numero: 5
       type: action
       intitule: Proposer un appel vocal ou un rendez-vous si l'ami exprime un intérêt
       duree_min: 10
+      questions:
+      - Quel est le prénom du proche qui vous a fait ce retour ?
+      - Combien de temps a duré cet échange sur votre écoute ?
+      - Que retenez-vous de ses remarques sur votre attitude ?
   transmettre une recette ou un savoir-faire a mes enfants:
     titre: Transmettre une recette ou un savoir-faire à mes enfants
     categorie: lien
@@ -1975,6 +3027,10 @@ defis:
       type: action
       intitule: Choisir un savoir-faire ou une recette unique à transmettre
       duree_min: 15
+      questions:
+      - Quelle est la pièce où se trouvent vos jeux de société ?
+      - Combien de boîtes différentes avez-vous comptées ?
+      - Que pensez-vous de la diversité des jeux retrouvés ?
     - numero: 2
       type: reponse
       intitule: Lister les trois étapes principales de ce savoir-faire
@@ -1987,6 +3043,10 @@ defis:
       type: defi
       intitule: Bloquer un créneau de 1 heure avec ses enfants cette semaine
       duree_min: 5
+      questions:
+      - Dans quelle pièce de la maison avez-vous fait ce sondage ?
+      - Combien d'avis différents avez-vous recueillis ?
+      - Que pensez-vous du jour finalement choisi ensemble ?
     - numero: 4
       type: reponse
       intitule: Définir deux éléments clés que les enfants doivent retenir
@@ -1998,6 +3058,10 @@ defis:
       type: preuve
       intitule: Partager une photo du résultat obtenu ensemble lors de l'activité
       duree_min: 5
+      questions:
+      - Dans quel coin de la table le jeu était-il posé ?
+      - Combien de photos avez-vous prises pendant la partie ?
+      - Que pensez-vous de l'ambiance durant ce premier jeu ?
   ecrire une lettre a quelqu'un qui a compte:
     titre: Écrire une lettre à quelqu'un qui a compté
     categorie: lien
@@ -2006,6 +3070,10 @@ defis:
       type: action
       intitule: Choisir le destinataire de la lettre
       duree_min: 10
+      questions:
+      - Quel est le prénom du proche auquel vous avez pensé ?
+      - Combien de minutes avez-vous mises pour noter ces raisons ?
+      - Que pensez-vous des émotions ressenties en les écrivant ?
     - numero: 2
       type: reponse
       intitule: Lister trois moments forts partagés avec cette personne
@@ -2018,11 +3086,23 @@ defis:
       type: action
       intitule: Écrire le premier brouillon de la lettre
       duree_min: 25
+      questions:
+      - Dans quel lieu s'est déroulé cet échange verbal ?
+      - Combien de temps a duré votre conversation de remerciement ?
+      - Que retenez-vous de la réaction de votre interlocuteur ?
     - numero: 4
       type: pause
       intitule: Observer une pause avant la relecture du texte
       duree_min: 60
+      questions:
+      - Quel est le titre du texte explicatif que vous avez lu ?
+      - Combien de minutes a pris la lecture de cet article ?
+      - Que pensez-vous de la répétition pour ancrer un réflexe ?
     - numero: 5
       type: preuve
       intitule: Poster la lettre rédigée à son destinataire
       duree_min: 15
+      questions:
+      - Quel canal avez-vous utilisé pour envoyer ce message ?
+      - Combien de tentatives de rédaction avez-vous faites ?
+      - Que retenez-vous du sentiment d'avoir transmis ce mot ?

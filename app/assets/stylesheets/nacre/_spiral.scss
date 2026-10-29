@@ -295,6 +295,22 @@
   .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 }
 
+// La fiche de l'app (29 octobre) : en creux, lignes courtes, une par élément
+.step-fiche { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.step-fiche .btn-fiche { width: 100%; }
+.step-fiche-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+}
+.step-fiche-kicker { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
+.step-fiche-text { font-size: 1.0625rem; line-height: 1.55; color: $ink; white-space: pre-wrap; margin: 0; }
+.step-fiche-line { display: block; a { font-weight: 700; color: $indigo; } }
+
 // Répondre à une étape dans sa fenêtre (US24)
 .answer-form {
   display: flex;
@@ -302,13 +318,15 @@
   gap: 12px;
   margin-top: 12px;
 
+  .answer-kicker { font-size: 1rem; font-weight: 600; color: $indigo; }
+
   .intention-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.9375rem;
+    font-size: 1.0625rem;
     font-weight: 600;
-    color: $ink-soft;
+    color: $ink;
 
     textarea {
       width: 100%;
@@ -317,7 +335,7 @@
       border-radius: $radius-s;
       background: rgba(255, 255, 255, 0.85);
       font-family: $font;
-      font-size: 1rem;
+      font-size: 1.0625rem;
       font-weight: 400;
       line-height: 1.4;
       color: $ink;
@@ -327,7 +345,7 @@
     }
   }
 
-  .answer-help { font-size: 1rem; color: $ink; line-height: 1.45; }
+  .answer-help { font-size: 1.0625rem; color: $ink; line-height: 1.45; }
   .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
 
   // Le lien (29 octobre) : replié derrière une ligne, ouvert quand l'étape parle de lire ou de regarder
@@ -335,7 +353,7 @@
     summary {
       cursor: pointer;
       list-style: none;
-      font-size: 0.9375rem;
+      font-size: 1rem;
       font-weight: 700;
       color: $indigo;
       &::-webkit-details-marker { display: none; }
@@ -348,9 +366,9 @@
   }
 
   // Après coup : le lien, le mot de l'app et la piste restent lisibles
-  .answer-lien { font-size: 0.9375rem; color: $ink-soft; a { color: $indigo; font-weight: 600; } }
-  .answer-mot { font-size: 1rem; line-height: 1.45; color: $indigo; font-weight: 600; }
-  .answer-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
+  .answer-lien { font-size: 1rem; color: $ink-soft; a { color: $indigo; font-weight: 600; } }
+  .answer-mot { font-size: 1.0625rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .answer-piste { font-size: 1rem; line-height: 1.45; color: $ink-soft; }
 }
 
 // Bulle d'aide (une seule fois)
@@ -428,7 +446,7 @@
     color: transparent;
   }
 
-  .step-timer-hint { font-size: 0.875rem; color: $ink-soft; text-align: center; }
+  .step-timer-hint { font-size: 1rem; color: $ink-soft; text-align: center; }
 }
 
 .step-actions .btn-stop { align-self: center; }
@@ -547,6 +565,6 @@
   box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
 
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
-  .help-option-title { font-size: 1rem; font-weight: 700; color: $indigo; }
-  .help-option-text { font-size: 0.875rem; color: $ink-soft; line-height: 1.35; }
+  .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $indigo; }
+  .help-option-text { font-size: 0.9375rem; color: $ink-soft; line-height: 1.35; }
 }

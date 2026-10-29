@@ -43,7 +43,7 @@ class ReponseHelperTest < ActiveSupport::TestCase
 
     assert result.sufficient
     assert_match "Étape à faire : Courir 10 minutes", chat.asked.first
-    assert_match "Ce que j'ai fait : J'ai couru 10 minutes au parc", chat.asked.first
+    assert_match "Qu'avez-vous fait, concrètement ? : J'ai couru 10 minutes au parc", chat.asked.first, "les questions de son type servent de libellés"
     assert_no_match "Consigne de l'étape", chat.asked.first
 
     # Un lien donné : son titre, sa description et sa durée sont dits au modèle, jamais plus
