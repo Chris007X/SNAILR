@@ -7,8 +7,10 @@ class ExplorerController < ApplicationController
     @objective = current_user.objectives.new
 
     @tendances = Objective.tendances
-    # Les étapes qui ont le plus rapporté, toutes personnes confondues, par intitulé
-    @meilleures_etapes = Step.where(done: true).where("xp_reward > 0").order(xp_reward: :desc).limit(40)
+    # Mes étapes qui ont le plus rapporté : seulement les miennes. Une étape est un contenu privé,
+    # même un défi partagé ne partage que son intitulé (US15), donc jamais celles des autres.
+    @meilleures_etapes = Step.joins(:objective).where(objectives: { user_id: current_user.id }, done: true)
+                             .where("xp_reward > 0").order(xp_reward: :desc).limit(40)
                              .map { |s| [s.title, s.xp_reward] }.uniq(&:first).first(5)
 
     # Les propositions acceptées par les votes rejoignent leur catégorie ; soumettre et voter se font dans Mes défis

@@ -71,8 +71,9 @@
       <li class="explorer-row"><span class="explorer-item-static">Un défi terminé, 5 étapes</span><span class="points-badge"><%= points_defi %> pts</span></li>
       <li class="explorer-row"><span class="explorer-item-static">Le même, en défi principal</span><span class="points-badge points-badge--best"><%= Scoring.points_objectif(principal: true) %> pts</span></li>
       <li class="explorer-row"><span class="explorer-item-static">L'étape 5 d'un défi principal, avec preuve</span><span class="points-badge points-badge--best"><%= Scoring::POINTS_PER_POSITION * Scoring::STEPS_COUNT * 2 %> pts</span></li>
+      <%# Mes propres étapes, jamais celles des autres %>
       <% @meilleures_etapes.each do |title, xp| %>
-        <li class="explorer-row"><span class="explorer-item-static">Étape faite : <%= title %></span><span class="points-badge">+<%= xp %> pts</span></li>
+        <li class="explorer-row"><span class="explorer-item-static">Votre étape : <%= title %></span><span class="points-badge">+<%= xp %> pts</span></li>
       <% end %>
     </ul>
     <%= link_to "Voir le barème", realisations_path(anchor: "bareme"), class: "explorer-link" %>

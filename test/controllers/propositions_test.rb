@@ -13,7 +13,9 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     other.objectives.create!(title: "Apprendre le piano", status: :completed, categorie: "apprendre")
     old = other.objectives.create!(title: "Vieux défi", status: :completed)
     old.update_column(:created_at, 60.days.ago)
-    step = other.objectives.first.steps.create!(position: 3, title: "Courir 2 km", done: true, xp_reward: 60)
+    other.objectives.first.steps.create!(position: 3, title: "Étape privée de quelqu'un d'autre", done: true, xp_reward: 60)
+    mine = @user.objectives.create!(title: "Courir 10 kilomètres", status: :in_progress, categorie: "bouger")
+    mine.steps.create!(position: 2, title: "Courir 2 km", done: true, xp_reward: 40)
 
     get explorer_path
     assert_response :success
@@ -22,8 +24,10 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_equal ["Courir 5 kilomètres sans m'arrêter", "Apprendre le piano"], une
     assert_select "#explorer-list-une .points-badge", { text: "150 pts", count: 2 }
     assert_select ".explorer-gains .points-badge--best", { text: "300 pts" }
-    assert_select ".explorer-gains .explorer-item-static", /Courir 2 km/
-    assert_select ".explorer-gains .points-badge", { text: "+60 pts" }
+    assert_select ".explorer-gains .explorer-item-static", { text: /Votre étape : Courir 2 km/, count: 1 }, "mes étapes, oui"
+    assert_select ".explorer-gains .points-badge", { text: "+40 pts" }
+    assert_select ".explorer-gains", { text: /Étape privée de quelqu'un d'autre/, count: 0 }, "jamais les étapes des autres"
+    assert_select ".explorer-gains .points-badge", { text: "+60 pts", count: 0 }
     assert_select "#explorer-list-bouger .explorer-item", 12
     assert_select "#explorer-list-bouger .search-partner", 0, "mineur : pas de badge partenaire"
 
