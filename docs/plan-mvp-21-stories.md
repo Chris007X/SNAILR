@@ -135,6 +135,8 @@ Pour chaque remarque, indiquer la story concernée (US01 à US21) et si elle cha
 
 Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (cookie et base) ; focus visible au clavier (A01) et mouvement réduit (A08) dans la liste commune ; une relance par semaine au plus par défaut. Lot 1 : la PWA minimale passe en bonus. Lot 5 : six catégories et trois objectifs recommandés par catégorie au premier jet, relus et réécrits par Christophe avant mise en ligne.
 
+**Arbitrage du 29 octobre** : la case du Compte certifie « J'ai 18 ans ou plus », comme sur la plupart des sites. Sans elle, la personne est traitée comme mineure (version A, pas de partage, pas d'offres). Conséquences gardées : `?version=B` ne suffit plus, le testeur doit cocher la case (scénario 6 de vendredi) ; en novembre, la répartition A/B ne met en B que les personnes qui l'ont cochée.
+
 ## 7. Ce qui dépend de Christophe
 
 - Valider ce plan, puis chaque lot avant le suivant.
