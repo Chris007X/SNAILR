@@ -210,6 +210,30 @@
     &::-webkit-search-cancel-button { -webkit-appearance: none; }
   }
 
+  // Le micro de la dictée, dans la barre (US01)
+  .search-box { position: relative; }
+  .search-box .search-input { padding-right: 64px; }
+
+  .mic-button {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: $ink;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover { background: rgba(58, 52, 128, 0.08); }
+    &.is-recording { background: $amber; color: #FFFFFF; }
+  }
+
   .search-results {
     @include glass($radius-card);
     box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -448,8 +472,8 @@
   @include glass($radius-card);
   padding: 16px 20px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
 
   &.is-principal { border: 2px solid $indigo; }
@@ -481,8 +505,10 @@
   .objective-fill { display: block; height: 100%; background: $amber; border-radius: 5px; }
 
   form { flex-shrink: 0; }
-  .objective-buttons { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; align-items: flex-end; }
+  .objective-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
   .btn-share[aria-pressed="true"] { background: $indigo; border-color: $indigo; color: #FFFFFF; }
+  .btn-delete { color: $ink-soft; }
+  .btn-delete:hover { background: rgba(181, 80, 27, 0.1); color: $amber; }
   .btn-small {
     @extend %button-base;
     @include glass(24px);

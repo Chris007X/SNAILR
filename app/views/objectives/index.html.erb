@@ -44,6 +44,9 @@
                             toggle_share_objective_path(objective), method: :patch, class: "btn-small btn-share",
                             aria: { pressed: objective.partage.to_s } %>
             <% end %>
+            <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
+                          form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
+                          aria: { label: "Supprimer l'objectif #{objective.title.truncate(40)}" } %>
           </div>
         </li>
       <% end %>

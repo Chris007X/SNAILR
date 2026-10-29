@@ -20,21 +20,38 @@
 
   <h1 class="screen-title">Un objectif trop gros ? On commence petit.</h1>
 
+  <%# Un seul champ (US01 et US22) : on y écrit, on y cherche, on y dicte. Choisir une suggestion ou « Découper » lance le découpage. %>
   <%= form_with model: @objective, url: objectives_path,
                 data: { controller: "objective-form search", search_url_value: recherche_path,
                         action: "submit->objective-form#validate" } do |f| %>
-    <%# Recherche et catégories (US22) : choisir un objectif remplit la saisie et lance le découpage normal %>
     <div class="search" data-search-target="root">
-      <label for="objective-search" class="field-label search-label">Chercher un objectif</label>
+      <label for="objective-search" class="field-label search-label">Mon objectif, en une phrase</label>
       <div class="search-box">
-        <input id="objective-search" type="search" class="search-input"
+        <input id="objective-search" type="search" name="objective[title]" class="search-input"
+               value="<%= @objective.title %>"
                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
-               autocomplete="off" placeholder="Piano, sport, orientation…"
-               data-search-target="input"
-               data-action="input->search#query focus->search#query keydown->search#keydown">
+               aria-describedby="objective-title-counter objective-title-error"
+               <%= "aria-invalid=true" if title_error.present? %>
+               autocomplete="off" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" placeholder="Piano, sport, orientation…"
+               data-search-target="input" data-objective-form-target="input"
+               data-action="input->search#query focus->search#query keydown->search#keydown input->objective-form#count">
+        <button type="button" class="mic-button" hidden
+                data-objective-form-target="voice" data-action="objective-form#dictate"
+                aria-label="Dicter mon objectif" aria-pressed="false" title="Dicter mon objectif">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
+          </svg>
+          <span class="visually-hidden" data-objective-form-target="voiceLabel">Dicter mon objectif</span>
+        </button>
       </div>
+      <p id="objective-title-error" class="field-error" role="alert"
+         data-objective-form-target="error"<%= " hidden" if title_error.blank? %>><%= title_error %></p>
+      <p id="objective-title-counter" class="field-counter note" style="text-align: right; margin: 0">
+        <span data-objective-form-target="count"><%= @objective.title.to_s.length %></span> sur <%= Objective::TITLE_MAX_LENGTH %>
+      </p>
       <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
-      <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre.</p>
+      <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre, puis « Découper ».</p>
       <div class="chips search-categories" aria-label="Catégories">
         <% ObjectifRecommande.categories.each do |c| %>
           <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
@@ -43,32 +60,8 @@
     </div>
     <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
     <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
-    <p class="note" style="text-align: left; margin: -8px 0 14px"><%= link_to "Explorer les objectifs proposés et partagés", explorer_path %></p>
+    <p class="note" style="text-align: left; margin: 0 0 14px"><%= link_to "Explorer les objectifs proposés et partagés", explorer_path %></p>
 
-    <div class="field-card">
-      <%= f.label :title, "Mon objectif, en une phrase", class: "field-label" %>
-      <%= f.text_area :title,
-            rows: 2,
-            maxlength: Objective::TITLE_MAX_LENGTH,
-            autocomplete: "off",
-            placeholder: "Apprendre le piano",
-            aria: { describedby: "objective-title-counter objective-title-error", invalid: title_error.present? },
-            data: { objective_form_target: "input",
-                    action: "input->objective-form#count keydown.enter->objective-form#submitOnEnter" } %>
-      <p id="objective-title-error" class="field-error" role="alert"
-         data-objective-form-target="error"<%= " hidden" if title_error.blank? %>><%= title_error %></p>
-      <div class="field-footer">
-        <p id="objective-title-counter" class="field-counter">
-          <span data-objective-form-target="count"><%= @objective.title.to_s.length %></span> sur <%= Objective::TITLE_MAX_LENGTH %>
-        </p>
-        <button type="button" class="btn-secondary" hidden
-                data-objective-form-target="voice" data-action="objective-form#dictate">
-          <span data-objective-form-target="voiceLabel">Dicter</span>
-        </button>
-      </div>
-    </div>
-
-    <div style="height: 18px"></div>
     <%= f.button "Découper", type: :submit, class: "btn-primary" %>
   <% end %>
 

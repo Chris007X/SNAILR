@@ -13,14 +13,13 @@
 
   <%# Un objectif choisi part comme une saisie normale : titre, catégorie et source (US22) %>
   <%= form_with model: @objective, url: objectives_path, data: { controller: "search", search_url_value: recherche_path } do |f| %>
-    <%= f.text_area :title, class: "visually-hidden", tabindex: -1, aria: { hidden: true } %>
     <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
     <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
 
     <div class="search" data-search-target="root">
       <label for="objective-search" class="field-label search-label">Chercher un objectif</label>
       <div class="search-box">
-        <input id="objective-search" type="search" class="search-input"
+        <input id="objective-search" type="search" name="objective[title]" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" class="search-input"
                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
                autocomplete="off" placeholder="Piano, sport, orientation…"
                data-search-target="input"

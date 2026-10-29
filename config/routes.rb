@@ -30,7 +30,7 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  resources :objectives, only: [:new, :create, :index, :show] do
+  resources :objectives, only: [:new, :create, :index, :show, :destroy] do
     member do
       patch :make_principal
       patch :toggle_share

@@ -111,10 +111,10 @@ export default class extends Controller {
       this.load("")
       return
     }
-    // Un objectif recommandé : la saisie se remplit et le découpage normal part, un seul appel
-    const textarea = this.element.querySelector("textarea")
-    textarea.value = item.label
-    textarea.dispatchEvent(new Event("input", { bubbles: true }))
+    // Un objectif recommandé : le champ se remplit et le découpage normal part, un seul appel
+    const field = this.element.querySelector("[name='objective[title]']")
+    field.value = item.label
+    field.dispatchEvent(new Event("input", { bubbles: true }))
     this.categorieTarget.value = item.categorie || ""
     if (this.hasSourceTarget) this.sourceTarget.value = item.source || "app"
     this.close()

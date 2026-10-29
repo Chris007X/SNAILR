@@ -9,7 +9,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "label", "Mon objectif, en une phrase"
+    assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
     assert_select "button[type=submit]", "Découper"
     assert User.last.anonymous?
     assert cookies[:snailr_uid].present?
@@ -29,7 +29,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "#objective-title-error", text: "Écrivez votre objectif en une phrase"
-    assert_select "textarea[aria-invalid=true]"
+    assert_select "input#objective-search[aria-invalid=true]"
   end
 
   test "un objectif de plus de 200 caractères est refusé" do
@@ -166,9 +166,9 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   test "la recherche de l'accueil répond en JSON et un objectif recommandé garde sa catégorie (US22)" do
     get accueil_path
     assert_select "input#objective-search[role=combobox][aria-controls=search-results]"
-    assert_select "label[for=objective-search]", "Chercher un objectif"
+    assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
     assert_select ".search-categories .chip", 6
-    assert_select ".search-empty[hidden]", "Aucun objectif trouvé. Écrivez le vôtre."
+    assert_select ".search-empty[hidden]", /Aucun objectif trouvé\. Écrivez le vôtre/
 
     get recherche_path(q: "sport"), headers: { "Accept" => "application/json" }
     assert_response :success
@@ -187,6 +187,29 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     post objectives_path, params: { objective: { title: "Un objectif à moi", categorie: "inventee" } }
     assert_nil Objective.last.categorie, "une catégorie inconnue n'est pas gardée"
+  end
+
+  test "un objectif se supprime depuis Mes objectifs, avec ses étapes, et les autres restent" do
+    get root_path
+    user = User.last
+    kept = user.objectives.create!(title: "Courir", status: :in_progress)
+    gone = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    gone.steps.create!(position: 1, title: "Jouer la gamme de do")
+
+    get objectives_path
+    assert_select "form[action=?] button", objective_path(gone), text: "Supprimer"
+    assert_select "form[action=?][data-turbo-confirm]", objective_path(gone)
+
+    delete objective_path(gone)
+    assert_redirected_to objectives_path
+    assert_nil Objective.find_by(id: gone.id)
+    assert_equal 0, Step.where(objective_id: gone.id).count
+    assert kept.reload
+    assert_equal 1, Event.find_by(name: "objectif_supprime").properties["objectifs_restants"]
+
+    other = User.create!(anonymous_token: SecureRandom.uuid).objectives.create!(title: "Pas à moi")
+    delete objective_path(other)
+    assert_response :not_found
   end
 
   test "un objectif valide est créé puis découpé en tâche de fond" do

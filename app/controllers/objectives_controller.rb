@@ -1,5 +1,13 @@
 class ObjectivesController < ApplicationController
-  before_action :set_objective, only: %i[show make_principal toggle_share]
+  before_action :set_objective, only: %i[show make_principal toggle_share destroy]
+
+  # Supprimer un objectif (demande du 29 octobre) : ses étapes et ses réponses partent avec lui, les événements restent
+  def destroy
+    title = @objective.title.truncate(40)
+    @objective.destroy
+    Event.track(current_user, "objectif_supprime", objectifs_restants: current_user.objectives.count)
+    redirect_to objectives_path, notice: "« #{title} » est supprimé"
+  end
 
   # « Partager mon objectif, anonymement » (US15), jamais pour une personne mineure
   def toggle_share
