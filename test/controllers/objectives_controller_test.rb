@@ -42,7 +42,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
     get root_path
     assert_response :success
-    assert_select ".screen-title", "Un objectif trop gros ? On commence petit."
+    assert_select ".screen-title", "Quel défi aujourd'hui ?"
 
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     objective.make_principal!
@@ -149,8 +149,8 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get accueil_path
     assert_response :success
-    assert_select ".screen-title", "Un objectif trop gros ? On commence petit."
-    assert_select "a.btn-secondary[href=?]", objectives_path, text: "Mes objectifs"
+    assert_select ".screen-title", "Quel défi aujourd'hui ?"
+    assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes objectifs", count: 0 }, "Mes objectifs passe par le menu"
     assert_select ".menu-item[href=?]", accueil_path, text: "Nouvel objectif"
 
     # La racine garde la règle Q1 : au retour, la spirale du principal

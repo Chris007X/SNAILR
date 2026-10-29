@@ -343,12 +343,19 @@
 .menu {
   position: relative;
 
+  // Discret : trois traits, sans fond ni ombre (demande du 29 octobre)
   summary {
     list-style: none;
-    @extend %button-base;
-    @include glass($radius-l);
-    padding: 0 24px;
-    color: $ink;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $ink-soft;
+    cursor: pointer;
+
+    &:hover { background: rgba(58, 52, 128, 0.08); color: $ink; }
 
     &::-webkit-details-marker { display: none; }
   }

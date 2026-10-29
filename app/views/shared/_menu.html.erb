@@ -1,6 +1,10 @@
 <%# Menu à un seul niveau (partie 8 du dossier) : Mes objectifs, Nouvel objectif, Relance, Compte %>
 <details class="menu">
-  <summary>Menu</summary>
+  <summary aria-label="Menu" title="Menu">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    </svg>
+  </summary>
   <nav class="menu-list" aria-label="Menu">
     <%= link_to "Mes objectifs", objectives_path, class: "menu-item" %>
     <%= link_to "Réalisations", realisations_path, class: "menu-item" %>

@@ -115,24 +115,55 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 14px;
   min-height: 300px;
 
-  .loading-rings { position: relative; width: 80px; height: 80px; }
+  // La spirale se trace en 2,4 s, puis respire ; les cinq points apparaissent un à un
+  .loading-spiral { width: 180px; height: 180px; }
 
-  .loading-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid transparent;
-    border-top-color: $indigo;
-    animation: spin-ring 1.6s linear infinite;
-
-    &:nth-child(2) { inset: 12px; border-top-color: rgba(58, 52, 128, 0.5); animation-duration: 2.2s; animation-direction: reverse; }
-    &:nth-child(3) { inset: 24px; border-top-color: rgba(58, 52, 128, 0.25); animation-duration: 1s; }
+  .loading-path {
+    fill: none;
+    stroke: $indigo;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw-spiral 2.4s ease-out forwards, breathe 2.4s ease-in-out 2.4s infinite;
   }
 
-  .loading-text { font-size: 1rem; color: $ink-soft; }
+  .loading-dot {
+    fill: #FFFFFF;
+    stroke: $indigo;
+    stroke-width: 1.2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop-dot 0.5s ease-out forwards;
+  }
+
+  .loading-text {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: $ink;
+    text-align: center;
+    min-height: 1.6em;
+  }
+
+  .loading-sub { font-size: 0.875rem; color: $ink-soft; }
+}
+
+@keyframes draw-spiral { to { stroke-dashoffset: 0; } }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes pop-dot {
+  0%   { opacity: 0; transform: scale(0.2); }
+  70%  { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+// Mouvement réduit : la spirale et ses points sont là d'emblée
+@media (prefers-reduced-motion: reduce) {
+  .spiral-loading .loading-path { stroke-dashoffset: 0; animation: none; }
+  .spiral-loading .loading-dot { opacity: 1; animation: none; }
 }
 
 @keyframes spin-ring { to { transform: rotate(360deg); } }

@@ -18,7 +18,7 @@
     <p class="field-error" role="alert"><%= base_error %>. <%= link_to "Voir mes objectifs", objectives_path %></p>
   <% end %>
 
-  <h1 class="screen-title">Un objectif trop gros ? On commence petit.</h1>
+  <h1 class="screen-title">Quel défi aujourd'hui ?</h1>
 
   <%# Un seul champ (US01 et US22) : on y écrit, on y cherche, on y dicte. Choisir une suggestion ou « Découper » lance le découpage. %>
   <%= form_with model: @objective, url: objectives_path,
@@ -47,9 +47,8 @@
       </div>
       <p id="objective-title-error" class="field-error" role="alert"
          data-objective-form-target="error"<%= " hidden" if title_error.blank? %>><%= title_error %></p>
-      <p id="objective-title-counter" class="field-counter note" style="text-align: right; margin: 0">
-        <span data-objective-form-target="count"><%= @objective.title.to_s.length %></span> sur <%= Objective::TITLE_MAX_LENGTH %>
-      </p>
+      <%# Le compteur reste pour le script (limite de 200 caractères), il n'est plus affiché %>
+      <span id="objective-title-counter" hidden><span data-objective-form-target="count"><%= @objective.title.to_s.length %></span></span>
       <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
       <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre, puis « Découper ».</p>
       <div class="chips search-categories" aria-label="Catégories">
@@ -67,7 +66,4 @@
 
   <p class="note">Pas de compte, pas d'inscription. Vous pourrez laisser votre e-mail plus tard.</p>
 
-  <% if has_objectives %>
-    <%= link_to "Mes objectifs", objectives_path, class: "btn-secondary" %>
-  <% end %>
 </div>
