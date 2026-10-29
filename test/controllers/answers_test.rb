@@ -51,6 +51,43 @@ class AnswersTest < ActionDispatch::IntegrationTest
     assert_select ".card-text", /envoyés au fournisseur du modèle de langage/
   end
 
+  test "chaque étape a un champ relu par l'app : facultatif aux étapes 1 et 2, preuve à partir de la troisième (29 octobre)" do
+    @step.complete!
+    third = @objective.steps.find_by(position: 3)
+
+    get objective_path(@objective)
+    assert_select "#stepModal-#{@first.id} .answer-form", 0, "étape faite sans compte rendu : rien à relire"
+    assert_select "#stepModal-#{third.id} .answer-form--note:not([hidden])", 1
+    assert_select "#stepModal-#{third.id} .answer-form label span", "Ce que j'ai fait · votre preuve"
+    assert_select "#stepModal-#{third.id} textarea[name='contenus[]'][placeholder]", 1
+    assert_select "#stepModal-#{third.id} button[type=submit]", "Envoyer et valider"
+    assert_select ".btn-complete[hidden]", text: "Passer à la suite"
+    assert_select ".btn-already[hidden]", 1, "pas de « C'est déjà fait » quand la preuve est attendue"
+
+    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "")) do
+      post reponse_step_path(third), params: { contenus: ["J'ai montré ma compétence à un collègue"] }, headers: { "Accept" => "application/json" }
+      assert_response :success
+      assert response.parsed_body["accepted"]
+      assert third.reload.done
+      assert_equal "J'ai montré ma compétence à un collègue", third.reponse_acceptee.contenus.first
+    end
+
+    get realisations_path
+    assert_select ".realisation-reponse[aria-label=?] li", "Ce que vous avez fait", text: /J'ai montré ma compétence à un collègue/
+
+    # Aux étapes 1 et 2, le champ est là mais « C'est fait » reste direct ; une étape à venir garde son champ caché
+    autre = User.last.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress)
+    un = autre.steps.create!(position: 1, title: "Marcher 10 minutes", kind: "action", duration_min: 10)
+    deux = autre.steps.create!(position: 2, title: "Alterner marche et course", kind: "action", duration_min: 15)
+    get objective_path(autre)
+    assert_select "#stepModal-#{un.id} .answer-form--note:not([hidden]) label span", "Ce que j'ai fait · facultatif"
+    assert_select "#stepModal-#{un.id} button[type=submit]", "Envoyer"
+    assert_select "#stepModal-#{deux.id} .answer-form--note[hidden]", 1
+    assert_select ".btn-start:not([hidden])", "Je commence"
+    assert_select ".btn-already:not([hidden])", "C'est déjà fait"
+    assert_select ".btn-complete[hidden]", text: "C'est fait"
+  end
+
   test "une réponse suffisante fait l'étape ; sinon une aide, puis « Passer à la suite » après deux aides, trois envois au plus" do
     with_fake_helper(
       ReponseHelper::Result.new(sufficient: false, help: "Pouvez-vous préciser la troisième ?"),

@@ -1,0 +1,41 @@
+# Le compte de démonstration (29 octobre), prêt pour une présentation :
+# un défi en cours à l'étape 2 (pour montrer le coup de pouce), un défi soutenu à 4 sur 5 (pour débloquer le cadeau en direct),
+# de la place pour taper un défi libre. Ne touche à aucun autre compte. Relançable : il remet le compte à neuf.
+class DemoPreparer
+  TOKEN = "demonstration-snailr"
+  Resultat = Struct.new(:user, :lien, keyword_init: true)
+
+  def self.call(host: "localhost:3000", protocol: nil)
+    user = User.find_or_initialize_by(anonymous_token: TOKEN)
+    user.assign_attributes(majeur: true, variante: "B", onboarded_at: Time.current, offres_ok: true)
+    user.save!
+    user.objectives.destroy_all
+    user.update!(total_xp: 0)
+
+    piano = poser(user, "Apprendre le piano", "apprendre", faites: 1)
+    piano.make_principal!
+    poser(user, "Courir 5 kilomètres sans m'arrêter", "bouger", faites: 4)
+
+    lien = Rails.application.routes.url_helpers.relance_link_url(
+      token: user.relance_token!, action_name: "ouvrir",
+      host: host, protocol: protocol || (host.start_with?("localhost") ? "http" : "https")
+    )
+    Resultat.new(user: user, lien: lien)
+  end
+
+  # Un défi avec ses cinq étapes du catalogue pré-découpé, les premières faites, les points gagnés comptés
+  def self.poser(user, titre, categorie, faites:)
+    etapes = CatalogueDecoupe.pour(titre) || (1..5).map { |i| { position: i, title: "Étape #{i} de #{titre}", kind: "action", duration_min: 15 } }
+    objective = user.objectives.create!(title: titre, categorie: categorie, status: :in_progress)
+    etapes.each_with_index do |attrs, i|
+      step = objective.steps.create!(attrs.merge(done: false))
+      next unless i < faites
+
+      points = Scoring.points_for(step)
+      step.update!(done: true, done_at: (faites - i).days.ago, xp_reward: points)
+      user.update!(total_xp: user.total_xp + points)
+    end
+    objective.refresh_progress!
+    objective
+  end
+end

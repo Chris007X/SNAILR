@@ -174,6 +174,12 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".btn-shrink[data-step-id=?]", @steps[0].id.to_s, 1
     assert_select ".btn-postpone[data-step-id=?]", @steps[0].id.to_s, 1
     assert_select ".postpone-panel[hidden]", 1
+    # « Un coup de pouce » (29 octobre) : les aides réunies, fermées au départ, chacune avec sa phrase
+    assert_select ".btn-help[aria-controls=help-panel]", "Un coup de pouce"
+    assert_select ".help-panel[hidden] .help-option", 4
+    assert_select ".help-panel .btn-shrink .help-option-title", "+ simple"
+    assert_select ".help-panel .btn-postpone .help-option-text", /sans compteur/
+    assert_select ".help-panel a.help-option[href=?] .help-option-title", compte_path(anchor: "relance"), "Me relancer"
     assert_select ".btn-choice", /Demain soir/
   end
 
@@ -260,7 +266,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
 
   test "« Redécouper » lance le job, la sous-spirale s'affiche, et la dernière sous-étape faite valide l'étape (US11)" do
     get objective_path(@objective)
-    assert_select ".split-box form button", "Redécouper en sous-étapes"
+    assert_select ".split-box form button .help-option-title", "Redécouper en sous-étapes"
 
     assert_enqueued_with(job: SubstepsJob) do
       post split_step_path(@steps[0])
@@ -283,7 +289,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".split-box", 0
 
     get objective_path(@objective)
-    assert_select ".split-box a", "Voir les 2 sous-étapes"
+    assert_select ".split-box a .help-option-title", "Voir les 2 sous-étapes"
 
     complete(subs[0])
     assert_response :success

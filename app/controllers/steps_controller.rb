@@ -83,11 +83,10 @@ class StepsController < ApplicationController
     render json: complete_step(@step)
   end
 
-  # « Envoyer ma réponse » (US24) : un appel au LLM par envoi, trois au plus par étape.
-  # Réponse suffisante : l'étape est faite comme avec « C'est fait ». Sinon une aide, jamais un refus.
+  # « Envoyer » (US24, étendu le 29 octobre à toute étape) : un appel au LLM par envoi, trois au plus par étape.
+  # Une réponse, ou un compte rendu de ce qui a été fait. Suffisant : l'étape est faite comme avec « C'est fait ». Sinon une aide, jamais un refus.
   def answer
     return render json: { error: "Seule l'étape en cours peut recevoir une réponse" }, status: :unprocessable_entity unless @step.current?
-    return render json: { error: "Cette étape n'attend pas de réponse" }, status: :unprocessable_entity unless @step.reponse?
 
     contenus = Array(params[:contenus]).map { |c| c.to_s.strip.first(Reponse::MAX_LENGTH) }
     if @step.reponses.count >= Reponse::MAX_PER_STEP

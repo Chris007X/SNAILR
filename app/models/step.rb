@@ -45,8 +45,16 @@ class Step < ApplicationRecord
     kind == "reponse"
   end
 
+  # Les champs de l'étape : ceux d'une étape « réponse », sinon un seul, le compte rendu de ce qui a été fait (29 octobre)
   def champs_list
-    champs.is_a?(Array) && champs.any? ? champs : ["Votre réponse"]
+    return champs if champs.is_a?(Array) && champs.any?
+
+    reponse? ? ["Votre réponse"] : ["Ce que j'ai fait"]
+  end
+
+  # Une étape de type réponse, ou une étape à partir de la troisième : le compte rendu relu par l'app vaut preuve (29 octobre)
+  def preuve_requise?
+    reponse? || Scoring.preuve_requise?(self)
   end
 
   def reponse_acceptee

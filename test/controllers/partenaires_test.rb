@@ -109,7 +109,15 @@ class PartenairesTest < ActionDispatch::IntegrationTest
 
     @user.objectives.create!(title: "Démarrer un compost", status: :completed, categorie: "chez-soi")
     get partenaires_path
-    assert_select ".partner-item-points.is-ok", { text: "Cadeau débloqué", count: 1 }
+    assert_select ".partner-item-points.is-ok", { text: "Cadeau débloqué · voir mon code", count: 1 }
+    assert_select ".partner-item-points.is-ok a[href=?]", partenaire_path("potager-urbain")
+
+    # Le cadeau est tangible (29 octobre) : le code s'affiche sur la page de la marque, et seulement là où il est débloqué
+    get partenaire_path("potager-urbain")
+    assert_select ".partner-status--ok"
+    assert_select ".partner-code-value", "SNAILR-POTAGER30"
+    get partenaire_path("foulee")
+    assert_select ".partner-code", 0
   end
 
   test "terminer un défi soutenu enregistre le cadeau débloqué, jamais pour une personne mineure" do

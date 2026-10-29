@@ -33,6 +33,12 @@
     <p class="card-text"><%= @marque.texte %></p>
     <% if @debloquee %>
       <p class="partner-status partner-status--ok">Cadeau débloqué : vous avez terminé un défi soutenu par <%= @marque.nom %>.</p>
+      <%# Le cadeau, tangible (29 octobre) : le code à présenter ou à saisir %>
+      <div class="partner-code" role="status">
+        <span class="partner-code-label">Votre code</span>
+        <span class="partner-code-value"><%= @marque.code %></span>
+        <span class="partner-code-text"><%= @marque.texte %></span>
+      </div>
     <% else %>
       <p class="partner-status">Terminez l'un des défis ci-dessous, et c'est à vous.</p>
     <% end %>

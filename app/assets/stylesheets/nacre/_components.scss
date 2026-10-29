@@ -1361,3 +1361,23 @@ details.explorer-block {
   border-radius: 14px;
   white-space: nowrap;
 }
+
+// Le code du cadeau (29 octobre)
+.partner-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: $radius-m;
+  text-align: center;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+
+  .partner-code-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
+  .partner-code-value { font-family: $font-display; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; color: $indigo; user-select: all; }
+  .partner-code-text { font-size: 0.875rem; color: $ink-soft; }
+}
+.spiral-closing-link { font-weight: 700; color: $indigo; }
+.answer-form--note .intention-field > span { color: $ink; }

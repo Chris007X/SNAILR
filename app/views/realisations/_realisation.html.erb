@@ -19,8 +19,8 @@
           <span class="list-text">
             <span class="list-title"><%= step.title %></span>
             <span class="list-meta"><%= step.done_at ? "Faite le #{day_label(step.done_at)}" : "Faite" %></span>
-            <% if step.reponse? && (reponse = step.reponse_acceptee) %>
-              <ul class="list realisation-reponse" aria-label="Votre réponse">
+            <% if (reponse = step.reponse_acceptee) %>
+              <ul class="list realisation-reponse" aria-label="<%= step.reponse? ? "Votre réponse" : "Ce que vous avez fait" %>">
                 <% step.champs_list.each_with_index do |label, i| %>
                   <li class="list-meta"><%= label %> : <%= reponse.contenus[i] %></li>
                 <% end %>

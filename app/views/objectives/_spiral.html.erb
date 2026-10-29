@@ -63,12 +63,13 @@
   <% progress = (done_count * 100.0 / steps.size).round %>
   <% steps_json = steps.map { |s|
        { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind, duration: s.duration_min.to_i,
-         aides: (s.reponse? ? s.aides_count : 0), essais: (s.reponse? ? s.reponses.count : 0),
+         aides: s.aides_count, essais: s.reponses.count, preuve: s.preuve_requise?,
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
 
   <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>"
-       data-spiral-soutien-nom-value="<%= soutien&.nom %>" data-spiral-soutien-cadeau-value="<%= soutien&.intitule %>">
+       data-spiral-soutien-nom-value="<%= soutien&.nom %>" data-spiral-soutien-cadeau-value="<%= soutien&.intitule %>"
+       data-spiral-soutien-url-value="<%= soutien ? partenaire_path(soutien) : "" %>">
 
     <div class="spiral-stage">
       <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
@@ -92,6 +93,7 @@
         « C'est fait » ne vaut que pour une étape, jamais pour le défi entier. %>
     <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
       <% minutee = current && !current.reponse? && current.duration_min.to_i.positive? %>
+      <% preuve = current&.preuve_requise? %>
       <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
         <%# « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, « C'est fait » vient quand c'est fait %>
         <div class="step-timer" data-spiral-target="timer" hidden>
@@ -105,56 +107,80 @@
         <button type="button" class="btn-primary btn-complete"
                 data-spiral-target="completeButton"
                 data-action="spiral#complete"
-                data-step-id="<%= current&.id %>"<%= " hidden" if minutee || (current&.reponse? && current.aides_count < 2) %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
+                data-step-id="<%= current&.id %>"<%= " hidden" if minutee || (preuve && current.aides_count < 2) %>><%= preuve ? "Passer à la suite" : "C'est fait" %></button>
         <button type="button" class="btn-text btn-already"
                 data-spiral-target="alreadyButton"
                 data-action="spiral#complete"
-                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee %>>C'est déjà fait</button>
+                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee && !preuve %>>C'est déjà fait</button>
         <button type="button" class="btn-text btn-stop"
                 data-spiral-target="stopButton"
                 data-action="spiral#stopTimer"
                 data-step-id="<%= current&.id %>" hidden>Arrêter le minuteur</button>
-        <div class="btn-row">
-          <button type="button" class="btn-secondary btn-shrink"
+        <%# « Un coup de pouce » (29 octobre) : les aides réunies en un geste nommé, chacune avec une ligne qui dit ce qu'elle fait %>
+        <button type="button" class="btn-secondary btn-help"
+                data-spiral-target="helpButton"
+                data-action="spiral#toggleHelp"
+                aria-expanded="false" aria-controls="help-panel">Un coup de pouce</button>
+        <div class="help-panel" id="help-panel" data-spiral-target="helpPanel" hidden>
+          <button type="button" class="help-option btn-shrink"
                   data-spiral-target="shrinkButton"
                   data-action="spiral#shrink"
-                  data-step-id="<%= current&.id %>" aria-label="Plus simple : une étape plus petite" title="Une étape plus petite">+ simple</button>
-          <button type="button" class="btn-secondary btn-postpone"
+                  data-step-id="<%= current&.id %>">
+            <span class="help-option-title">+ simple</span>
+            <span class="help-option-text">Une étape plus petite, 15 minutes au plus, s'ajoute avant celle-ci.</span>
+          </button>
+          <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
+
+          <button type="button" class="help-option btn-postpone"
                   data-spiral-target="postponeButton"
                   data-action="spiral#togglePostpone"
                   data-step-id="<%= current&.id %>"
-                  aria-expanded="false">Pas aujourd'hui</button>
-        </div>
-
-        <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
-
-        <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
-        <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
-          <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
-          <div class="chips">
-            <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
-            <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
-            <label class="chip btn-choice">
-              <span>Je choisis</span>
-              <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
-            </label>
-            <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+                  aria-expanded="false">
+            <span class="help-option-title">Pas aujourd'hui</span>
+            <span class="help-option-text">Choisir un autre moment, sans compteur ni reproche.</span>
+          </button>
+          <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
+          <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
+            <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
+            <div class="chips">
+              <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
+              <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
+              <label class="chip btn-choice">
+                <span>Je choisis</span>
+                <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
+              </label>
+              <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+            </div>
+            <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
           </div>
-          <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
-        </div>
 
-        <%# Sous-étapes (US11) : redécouper l'étape en cours, ou ouvrir sa sous-spirale %>
-        <% if current && !parent %>
-          <div class="split-box" data-spiral-target="splitBox">
-            <% if current.substeps_ready? %>
-              <%= link_to "Voir les #{current.substeps.count} sous-étapes", step_path(current), class: "btn-secondary split-link" %>
-            <% elsif current.substeps_status == "pending" %>
-              <%= link_to "Redécoupage en cours", step_path(current), class: "btn-text" %>
-            <% elsif current.splittable? %>
-              <%= button_to "Redécouper en sous-étapes", split_step_path(current), method: :post, class: "btn-text split-button", form: { data: { turbo: false } } %>
-            <% end %>
-          </div>
-        <% end %>
+          <%# Sous-étapes (US11) : redécouper l'étape en cours, ou ouvrir sa sous-spirale %>
+          <% if current && !parent %>
+            <div class="split-box" data-spiral-target="splitBox">
+              <% if current.substeps_ready? %>
+                <%= link_to step_path(current), class: "help-option split-link" do %>
+                  <span class="help-option-title">Voir les <%= current.substeps.count %> sous-étapes</span>
+                  <span class="help-option-text">Cette étape est déjà coupée en petits pas.</span>
+                <% end %>
+              <% elsif current.substeps_status == "pending" %>
+                <%= link_to step_path(current), class: "help-option" do %>
+                  <span class="help-option-title">Redécoupage en cours</span>
+                  <span class="help-option-text">Les sous-étapes arrivent.</span>
+                <% end %>
+              <% elsif current.splittable? %>
+                <%= button_to split_step_path(current), method: :post, class: "help-option split-button", form: { data: { turbo: false } } do %>
+                  <span class="help-option-title">Redécouper en sous-étapes</span>
+                  <span class="help-option-text">Cinq petits pas pour cette seule étape.</span>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+
+          <%= link_to compte_path(anchor: "relance"), class: "help-option" do %>
+            <span class="help-option-title">Me relancer</span>
+            <span class="help-option-text">Un e-mail au moment choisi, une fois par semaine au plus.</span>
+          <% end %>
+        </div>
       </div>
     </div>
 
@@ -288,22 +314,25 @@
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
 
-              <% if step.reponse? %>
-                <%# Répondre dans la fenêtre (US24) : un champ par libellé, 500 caractères, une aide jamais sèche %>
-                <% last = step.reponses.order(:created_at).last %>
-                <form class="answer-form" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
-                      data-action="submit->spiral#sendAnswer"<%= " data-done" if step.done %>>
+              <%# Un champ dans chaque étape (US24, étendu le 29 octobre) : une réponse, ou le compte rendu de ce qui a été fait, relu par l'app.
+                  Facultatif aux étapes 1 et 2 ; à partir de l'étape 3, c'est la preuve : « C'est fait » passe par là. %>
+              <% last = step.reponses.order(:created_at).last %>
+              <% if step.reponse? || !step.done || last&.verdict == "acceptee" %>
+                <% obligatoire = step.preuve_requise? %>
+                <form class="answer-form<%= " answer-form--note" unless step.reponse? %>" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
+                      data-action="submit->spiral#sendAnswer"<%= " data-done" if step.done %><%= " hidden" if !step.done && step != current && !step.reponse? %>>
                   <% step.champs_list.each_with_index do |label, i| %>
                     <label class="intention-field">
-                      <span><%= label %></span>
-                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if step.done %>><%= last&.contenus&.dig(i) %></textarea>
+                      <span><%= label %><%= " · facultatif" unless obligatoire || step.done %><%= " · votre preuve" if obligatoire && !step.reponse? && !step.done %></span>
+                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if step.done %>
+                                placeholder="<%= step.reponse? ? "" : "En une phrase : ce que vous avez fait, où, combien de temps…" %>"><%= last&.contenus&.dig(i) %></textarea>
                     </label>
                   <% end %>
                   <p class="feedback answer-help" role="status" data-spiral-target="answerHelp" data-step-id="<%= step.id %>"<%= " hidden" if last&.aide.blank? || step.done %>><%= last&.aide unless step.done %></p>
                   <% unless step.done %>
                     <div class="intention-actions">
                       <button type="button" class="btn-text answer-skip" data-action="spiral#skipAnswer" data-step-id="<%= step.id %>"<%= " hidden" if step.aides_count < 2 %>>Passer à la suite</button>
-                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>>Envoyer ma réponse</button>
+                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>><%= step.reponse? ? "Envoyer ma réponse" : (obligatoire ? "Envoyer et valider" : "Envoyer") %></button>
                     </div>
                   <% end %>
                 </form>

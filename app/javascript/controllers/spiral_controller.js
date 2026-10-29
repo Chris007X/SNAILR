@@ -16,9 +16,10 @@ export default class extends Controller {
     "emailInvite", "emailInput", "emailFeedback",
     "answerForm", "answerHelp", "answerSubmit",
     "hint", "hintPosition", "actionsHolder",
-    "timer", "timerTime", "timerHint", "startButton", "alreadyButton", "stopButton", "closingPoints"
+    "timer", "timerTime", "timerHint", "startButton", "alreadyButton", "stopButton", "closingPoints",
+    "helpButton", "helpPanel"
   ]
-  static values = { currentId: Number, soutienNom: String, soutienCadeau: String }
+  static values = { currentId: Number, soutienNom: String, soutienCadeau: String, soutienUrl: String }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
@@ -44,10 +45,11 @@ export default class extends Controller {
     if (!step || !this.hasStartButtonTarget) return
     const timed = step.kind !== "reponse" && (step.duration || 0) > 0
     const running = timed && !!this.timerStart(stepId)
-    const isAnswer = step.kind === "reponse"
+    // Une étape réponse, ou une étape à partir de la troisième : le compte rendu relu par l'app vaut preuve (29 octobre)
+    const isAnswer = step.kind === "reponse" || !!step.preuve
 
     this.startButtonTarget.hidden = !timed || running
-    this.alreadyButtonTarget.hidden = !timed || running
+    this.alreadyButtonTarget.hidden = !timed || running || isAnswer
     this.stopButtonTarget.hidden = !running
     this.timerTarget.hidden = !running
     this.completeButtonTarget.hidden = (timed && !running) || (isAnswer && (step.aides || 0) < 2)
@@ -281,11 +283,26 @@ export default class extends Controller {
     this.onModalHidden = (e) => {
       if (!e.target.classList.contains("step-modal")) return
       if (this.actionsTarget.closest(".modal") === e.target) this.actionsHolderTarget.appendChild(this.actionsTarget)
-      this.postponePanelTarget.hidden = true
-      this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+      this.closeHelp()
     }
     this.element.addEventListener("show.bs.modal", this.onModalShow)
     this.element.addEventListener("hidden.bs.modal", this.onModalHidden)
+  }
+
+  // « Un coup de pouce » (29 octobre) : les aides s'ouvrent d'un geste, se referment avec la fenêtre
+  toggleHelp(event) {
+    const panel = this.helpPanelTarget
+    panel.hidden = !panel.hidden
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
+    if (panel.hidden) this.postponePanelTarget.hidden = true
+  }
+
+  closeHelp() {
+    if (!this.hasHelpPanelTarget) return
+    this.helpPanelTarget.hidden = true
+    this.helpButtonTarget.setAttribute("aria-expanded", "false")
+    this.postponePanelTarget.hidden = true
+    this.postponeButtonTarget.setAttribute("aria-expanded", "false")
   }
 
   closeModalOf(element) {
@@ -392,10 +409,10 @@ export default class extends Controller {
       if (this.soutienNomValue) {
         const reste = (data.total_count || 0) - (data.done_count || 0)
         note = reste > 0
-          ? `Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${this.soutienNomValue}`
-          : `Cadeau ${this.soutienNomValue} débloqué : ${this.soutienCadeauValue}`
+          ? this.escape(`Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${this.soutienNomValue}`)
+          : `${this.escape(`Cadeau ${this.soutienNomValue} débloqué : ${this.soutienCadeauValue}`)}<br><a class="spiral-closing-link" href="${this.escape(this.soutienUrlValue)}">Voir mon code</a>`
       }
-      this.closingPointsTarget.textContent = note
+      this.closingPointsTarget.innerHTML = note
       this.closingPointsTarget.hidden = !note
     }
     this.closingTarget.hidden = false
@@ -448,14 +465,18 @@ export default class extends Controller {
     if (step) this.showHint(step)
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
-    // Étape de type réponse (US24) : la fenêtre porte le formulaire, « C'est fait » devient « Passer à la suite » après deux aides
-    const isAnswer = !!(step && step.kind === "reponse")
+    // Le champ de l'étape (29 octobre) : caché tant que l'étape n'était pas en cours, il se montre maintenant
+    const form = this.forStep(this.answerFormTargets, stepId)
+    if (form) form.hidden = false
+
+    // Étape de type réponse, ou preuve requise : la fenêtre porte le formulaire, « C'est fait » devient « Passer à la suite » après deux aides
+    const isAnswer = !!(step && (step.kind === "reponse" || step.preuve))
     this.completeButtonTarget.textContent = isAnswer ? "Passer à la suite" : "C'est fait"
     this.completeButtonTarget.hidden = isAnswer && (step.aides || 0) < 2
 
     // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
     if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
-    this.postponePanelTarget.hidden = true
+    this.closeHelp()
     this.shrinkFeedbackTarget.hidden = true
     this.actionsTarget.hidden = false
     this.refreshActions(stepId)

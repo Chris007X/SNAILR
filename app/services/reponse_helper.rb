@@ -11,6 +11,17 @@ class ReponseHelper
     Réponds uniquement en JSON : {"suffisante": true, "aide": ""} ou {"suffisante": false, "aide": "…"}. Pas de texte avant ni après.
   PROMPT
 
+  # Pour une étape à faire (29 octobre) : la personne raconte ce qu'elle a fait, l'app dit si ça tient
+  COMPTE_RENDU_PROMPT = <<~PROMPT
+    Une personne avance vers un objectif personnel, une étape à la fois. Une étape lui demandait de faire quelque chose.
+    Elle raconte en quelques mots ce qu'elle a fait. Tu dis si son compte rendu montre que l'étape a été faite, même en partie ou brièvement :
+    tu n'exiges ni détail ni perfection, tu fais confiance quand c'est plausible.
+    S'il ne suffit pas (vide, hors sujet, ou rien n'a été fait), tu aides en deux phrases au plus, en vouvoyant : tu poses une question
+    sur ce qui a été fait, ou tu proposes un premier petit morceau à faire maintenant.
+    Tu n'écris jamais les mots « faux », « refusé », « incorrect », « erreur », « mauvais », « raté », ni aucun jugement sur la personne. Aucun point d'exclamation.
+    Réponds uniquement en JSON : {"suffisante": true, "aide": ""} ou {"suffisante": false, "aide": "…"}. Pas de texte avant ni après.
+  PROMPT
+
   FORBIDDEN = /\b(faux|fausse|refus\w*|incorrect\w*|erreur\w*|mauvais\w*|rat[ée]e?s?|nul\w*)\b/i
   FALLBACK_HELP = "Pouvez-vous préciser chaque réponse en une phrase, avec un exemple concret ?"
   UNAVAILABLE_HELP = "Je n'ai pas pu lire votre réponse pour l'instant. Vous pouvez la garder et passer à la suite."
@@ -20,7 +31,7 @@ class ReponseHelper
   def initialize(step, contenus, chat: ObjectiveSplitter.chat_rapide)
     @step = step
     @contenus = contenus
-    @chat = chat.with_instructions(SYSTEM_PROMPT)
+    @chat = chat.with_instructions(step.reponse? ? SYSTEM_PROMPT : COMPTE_RENDU_PROMPT)
   end
 
   def call
@@ -39,7 +50,11 @@ class ReponseHelper
   def request_text
     labels = @step.champs_list
     answers = labels.each_with_index.map { |label, i| "#{label} : #{@contenus[i].to_s.strip.presence || "(vide)"}" }
-    "Objectif : #{@step.objective.title}\nConsigne de l'étape : #{@step.title}\nRéponse :\n#{answers.join("\n")}"
+    if @step.reponse?
+      "Objectif : #{@step.objective.title}\nConsigne de l'étape : #{@step.title}\nRéponse :\n#{answers.join("\n")}"
+    else
+      "Objectif : #{@step.objective.title}\nÉtape à faire : #{@step.title}\nCe que la personne dit avoir fait :\n#{answers.join("\n")}"
+    end
   end
 
   # Jamais de refus sec : un mot interdit ou un texte vide donnent le texte de repli

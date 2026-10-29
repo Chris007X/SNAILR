@@ -3,7 +3,7 @@
 # quand la personne termine l'un d'eux. Les points restent une mesure interne, jamais une condition.
 # Distinct du catalogue Offre (US17), dormant, à fusionner quand un partenaire signe.
 module MarquePartenaire
-  Marque = Struct.new(:slug, :nom, :categorie, :secteur, :description, :offre, :valeur, :intitule, :texte, :couleur, :defis, keyword_init: true) do
+  Marque = Struct.new(:slug, :nom, :categorie, :secteur, :description, :offre, :valeur, :intitule, :texte, :couleur, :defis, :code, keyword_init: true) do
     def promo?
       offre == "promo"
     end

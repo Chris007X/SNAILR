@@ -30,7 +30,7 @@
           <% end %>
           <span class="card-text"><%= m.intitule %></span>
           <% if @debloquees.include?(m.slug) %>
-            <span class="partner-item-points is-ok">Cadeau débloqué</span>
+            <span class="partner-item-points is-ok">Cadeau débloqué · <%= link_to "voir mon code", partenaire_path(m) %></span>
           <% end %>
           <%= render "partenaires/defis", marque: m, etats: @etats[m.slug] %>
         </li>

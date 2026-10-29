@@ -459,3 +459,39 @@
   .loading-first-title { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.35; }
   .loading-first-sub { font-size: 0.8125rem; color: $ink-soft; }
 }
+
+// « Un coup de pouce » (29 octobre) : les aides, une par ligne, chacune avec sa phrase
+.help-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+
+  form { width: 100%; }
+  .split-box { display: block; }
+  .postpone-panel { margin: 0 0 2px; }
+}
+
+.help-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  text-align: left;
+  text-decoration: none;
+  font-family: $font;
+  cursor: pointer;
+  background: $lift-raised;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+
+  &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
+  .help-option-title { font-size: 1rem; font-weight: 700; color: $indigo; }
+  .help-option-text { font-size: 0.875rem; color: $ink-soft; line-height: 1.35; }
+}

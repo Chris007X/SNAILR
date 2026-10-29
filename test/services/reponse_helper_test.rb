@@ -20,6 +20,17 @@ class ReponseHelperTest < ActiveSupport::TestCase
     assert_match "Consigne de l'étape : Lister trois compétences", chat.asked.first
   end
 
+  test "une étape à faire : le compte rendu est relu avec sa propre consigne (29 octobre)" do
+    action = @step.objective.steps.create!(position: 3, title: "Courir 10 minutes sans s'arrêter", kind: "action", duration_min: 10)
+    chat = FakeChat.new({ suffisante: true, aide: "" }.to_json)
+    result = ReponseHelper.new(action, ["J'ai couru 10 minutes au parc"], chat: chat).call
+
+    assert result.sufficient
+    assert_match "Étape à faire : Courir 10 minutes", chat.asked.first
+    assert_match "Ce que j'ai fait : J'ai couru 10 minutes au parc", chat.asked.first
+    assert_no_match "Consigne de l'étape", chat.asked.first
+  end
+
   test "une aide est renvoyée telle quelle, sans point d'exclamation" do
     chat = FakeChat.new({ suffisante: false, aide: "Pouvez-vous citer une compétence que vos collègues vous reconnaissent ! Par exemple expliquer simplement." }.to_json)
     result = ReponseHelper.new(@step, ["", "", ""], chat: chat).call
