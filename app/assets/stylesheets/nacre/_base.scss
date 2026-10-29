@@ -298,5 +298,17 @@ a { color: $ink; }
 
   // Le téléphone est le repère des éléments fixes (il est transformé) : la barre reste en bas pendant que l'écran défile
   .device .tabbar { left: 26px; right: 26px; bottom: 30px; }
-  .device .modal { border-radius: 44px; }
+  // Les fenêtres restent dans l'écran arrondi, jamais sur le bezel ; le voile est dans le téléphone, pas sur la page
+  .device .modal {
+    inset: 12px;
+    width: auto;
+    height: auto;
+    border-radius: 44px;
+    overflow: hidden auto;
+    background: rgba(58, 52, 128, 0.3);
+    padding: 0 !important;
+  }
+  .device .modal-dialog { margin: 16px; max-width: none; }
+  .device .modal-dialog-centered { min-height: calc(100% - 32px); }
+  .modal-backdrop { display: none; }
 }
