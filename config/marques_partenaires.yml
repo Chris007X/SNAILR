@@ -1,0 +1,70 @@
+# Marques partenaires exemple (29 octobre), une par catégorie d'objectif. Toutes FICTIVES, à remplacer
+# par de vrais partenaires signés. Une marque propose soit une promotion (valeur « -30 % »), soit un cadeau.
+# Les points requis suivent les paliers de Scoring : 60 = palier « en route », 120 = « ça tient ».
+# Jamais montrées à une personne mineure (règle de l'US17).
+marques:
+  - slug: clavier-et-co
+    nom: Clavier & Co
+    categorie: apprendre
+    secteur: Cours de musique et de langues en ligne
+    description: Des professeurs en visio, des leçons de 20 minutes pensées pour les débutants, et un parcours qui suit votre rythme.
+    offre: promo
+    valeur: "-30 %"
+    intitule: 30 % sur les trois premiers mois d'abonnement
+    texte: Le code se débloque dans SnailR dès le palier atteint, valable sur tous les cours en ligne.
+    points: 60
+
+  - slug: foulee
+    nom: Foulée
+    categorie: bouger
+    secteur: Équipement de course et de marche
+    description: Une marque française de chaussures et de textile pour celles et ceux qui reprennent le sport sans se faire mal.
+    offre: cadeau
+    valeur: Cadeau
+    intitule: Une paire de chaussettes techniques offerte
+    texte: À retirer en boutique ou livrée avec votre première commande, dès le palier atteint.
+    points: 120
+
+  - slug: papier-lune
+    nom: Papier Lune
+    categorie: creer
+    secteur: Carnets, papeterie et matériel de dessin
+    description: Des carnets fabriqués en France, du papier qui supporte l'encre et l'aquarelle, pour tenir un carnet sans se retenir.
+    offre: promo
+    valeur: "-20 %"
+    intitule: 20 % sur tout le matériel de dessin
+    texte: Le code se débloque dans SnailR dès le palier atteint, valable une fois.
+    points: 60
+
+  - slug: cap-metier
+    nom: Cap Métier
+    categorie: avenir
+    secteur: Orientation et bilan de compétences
+    description: Des conseillers qui aident à choisir une voie, préparer un entretien ou changer de métier, sans jargon.
+    offre: cadeau
+    valeur: Cadeau
+    intitule: Un entretien d'orientation de 30 minutes offert
+    texte: En visio ou par téléphone, à réserver dès le palier atteint.
+    points: 120
+
+  - slug: potager-urbain
+    nom: Potager Urbain
+    categorie: chez-soi
+    secteur: Kits de jardinage pour balcon et cuisine
+    description: Des kits de graines et de terreau prêts à semer, pour faire pousser basilic, menthe et tomates cerises sur quelques carreaux.
+    offre: promo
+    valeur: "-30 %"
+    intitule: 30 % sur le premier kit
+    texte: Le code se débloque dans SnailR dès le palier atteint.
+    points: 60
+
+  - slug: atelier-partage
+    nom: Atelier Partage
+    categorie: lien
+    secteur: Ateliers cuisine, bricolage et transmission
+    description: Des ateliers en petit groupe pour apprendre ou transmettre un savoir-faire, à deux ou en famille.
+    offre: cadeau
+    valeur: Cadeau
+    intitule: Une place offerte pour la personne de votre choix
+    texte: Sur l'atelier de votre choix, dès le palier atteint.
+    points: 120

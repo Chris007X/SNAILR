@@ -4,7 +4,11 @@ class RecherchesController < ApplicationController
 
   def index
     result = ObjectifRecommande.search(params[:q], categorie: params[:categorie].presence)
-    objectifs = result[:objectifs].map { |o| { texte: o.texte, categorie: o.categorie, categorie_nom: o.categorie_nom, source: "app" } }
+    # La marque partenaire de la catégorie (29 octobre), jamais pour une personne mineure (règle de l'US17)
+    partenaires = current_user.mineur? ? {} : ObjectifRecommande.categories.to_h { |c| [c.slug, partenaire_json(c.slug)] }
+    objectifs = result[:objectifs].map do |o|
+      { texte: o.texte, categorie: o.categorie, categorie_nom: o.categorie_nom, source: "app", partenaire: partenaires[o.categorie] }
+    end
 
     # Les objectifs partagés par d'autres (US15), sur l'accueil comme sur Explorer
     q = ObjectifRecommande.normalize(params[:q])
@@ -20,5 +24,12 @@ class RecherchesController < ApplicationController
       categories: result[:categories].map { |c| { slug: c.slug, nom: c.nom } },
       objectifs: objectifs
     }
+  end
+
+  private
+
+  def partenaire_json(categorie_slug)
+    resume = MarquePartenaire.resume(categorie_slug)
+    resume && resume.merge(url: partenaire_path(resume[:slug]))
   end
 end

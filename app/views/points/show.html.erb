@@ -1,0 +1,78 @@
+<% content_for :title, "Points · SnailR" %>
+
+<%# Page Points (29 octobre) : le barème des étapes, puis les étapes de la personne avec leurs points %>
+<div class="screen points-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Points</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
+  <section class="card points-total" aria-label="Votre total">
+    <span class="points-total-value"><%= @total %></span>
+    <span class="points-total-label">point<%= "s" if @total > 1 %> · <%= @palier_label %></span>
+  </section>
+
+  <section aria-labelledby="bareme-title">
+    <h2 class="screen-kicker" id="bareme-title">Le barème</h2>
+    <p class="card-text">Chaque étape validée rapporte des points. Plus on avance, plus l'étape rapporte, et à partir de l'étape <%= Scoring::PROOF_FROM_POSITION %> une preuve de réalisation est demandée : une photo, une réponse ou un fichier. Sur l'objectif principal, les points sont doublés. Une sous-étape rapporte la moitié.</p>
+
+    <ol class="bareme" aria-label="Points par étape">
+      <% @bareme.each do |ligne| %>
+        <li class="bareme-row<%= " bareme-row--proof" if ligne.preuve %>">
+          <span class="bareme-pos" aria-hidden="true"><%= ligne.position %></span>
+          <span class="bareme-body">
+            <span class="bareme-title">Étape <%= ligne.position %> · <%= ligne.duree %></span>
+            <span class="bareme-meta"><%= ligne.preuve ? "Preuve demandée" : "Sur parole" %></span>
+          </span>
+          <span class="bareme-points"><strong><%= ligne.points %></strong> pts<span class="bareme-principal">×2 en principal</span></span>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+
+  <% if @objectives.any? %>
+    <section aria-labelledby="mes-etapes-title">
+      <h2 class="screen-kicker" id="mes-etapes-title">Vos étapes</h2>
+      <% @objectives.each do |objective| %>
+        <% steps = objective.top_steps.sort_by(&:position) %>
+        <article class="card points-objective">
+          <h3 class="card-title"><%= link_to objective.title, objective_path(objective) %><%= " · principal" if objective.principal? %></h3>
+          <ul class="points-steps">
+            <% steps.each do |step| %>
+              <% value = step.done ? (step.xp_reward || Scoring.points_for(step)) : Scoring.points_for(step) %>
+              <li class="points-step<%= " is-done" if step.done %>">
+                <span class="points-step-pos" aria-hidden="true"><%= step.done ? "✓" : step.position %></span>
+                <span class="points-step-title"><%= step.title %><% if Scoring.preuve_requise?(step) %> <span class="points-proof" title="Preuve demandée">📎</span><% end %></span>
+                <span class="points-step-value"><%= step.done ? "+#{value}" : value %> pts</span>
+              </li>
+            <% end %>
+          </ul>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @marques.any? %>
+    <section aria-labelledby="marques-title">
+      <h2 class="screen-kicker" id="marques-title">Ce que les points débloquent</h2>
+      <ul class="list">
+        <% @marques.each do |m| %>
+          <li>
+            <%= link_to partenaire_path(m), class: "list-row partner-row" do %>
+              <span class="partner-bubble partner-bubble--<%= m.offre %>"><%= m.cadeau? ? "🎁" : m.valeur %></span>
+              <span class="list-text">
+                <span class="list-title"><%= m.nom %> · <%= m.intitule %></span>
+                <span class="list-meta"><%= m.categorie_nom %> · <%= m.points %> points</span>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+</div>

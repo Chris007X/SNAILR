@@ -48,7 +48,7 @@ export default class extends Controller {
   render({ categories, objectifs }) {
     const items = [
       ...categories.map(c => ({ kind: "categorie", label: c.nom, slug: c.slug })),
-      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom, source: o.source }))
+      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom, source: o.source, partenaire: o.partenaire }))
     ]
     this.items = items
     this.activeIndex = -1
@@ -62,8 +62,11 @@ export default class extends Controller {
       li.className = `search-option search-option--${item.kind}`
       li.innerHTML = item.kind === "categorie"
         ? `<span class="search-option-label">${this.escape(item.label)}</span><span class="search-option-meta">Catégorie</span>`
-        : `<span class="search-option-label">${this.escape(item.label)}</span><span class="search-option-meta">${this.escape(item.meta)}</span>`
+        : `<span class="search-option-label">${this.escape(item.label)}</span><span class="search-option-meta">${this.escape(item.meta)}</span>${this.partnerHtml(item.partenaire)}`
       li.addEventListener("mousedown", (e) => { e.preventDefault(); this.choose(i) })
+      // L'icône partenaire mène à la page de la marque, sans choisir l'objectif
+      const partner = li.querySelector(".search-partner")
+      if (partner) partner.addEventListener("mousedown", (e) => e.stopPropagation())
       this.resultsTarget.appendChild(li)
     })
 
@@ -127,6 +130,15 @@ export default class extends Controller {
     this.inputTarget.setAttribute("aria-expanded", "false")
     this.inputTarget.removeAttribute("aria-activedescendant")
     this.activeIndex = -1
+  }
+
+  // Marque partenaire (29 octobre) : icône et bulle « -30 % » ou cadeau, lien vers la page de la marque
+  partnerHtml(p) {
+    if (!p) return ""
+    const icon = p.offre === "cadeau"
+      ? `<span class="search-partner-icon" aria-hidden="true">🎁</span>`
+      : `<svg class="search-partner-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v11h18V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M9 20v-6h6v6"/></svg>`
+    return `<a class="search-partner search-partner--${this.escape(p.offre)}" href="${this.escape(p.url)}" aria-label="${this.escape(p.nom)} : ${this.escape(p.bulle)}, voir l'offre partenaire">${icon}<span class="search-partner-bubble">${this.escape(p.bulle)}</span></a>`
   }
 
   escape(text) {

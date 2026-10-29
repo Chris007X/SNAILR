@@ -273,10 +273,13 @@
   }
 
   .search-option {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
+    // Libellé et catégorie à gauche, badge partenaire à droite sur toute la hauteur
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label partner" "meta partner";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
     padding: 12px 14px;
     border-radius: 14px;
     font-size: 1rem;
@@ -286,10 +289,43 @@
     &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
     &--categorie .search-option-label { font-weight: 600; }
     .search-option-meta { font-size: 0.875rem; color: $ink-soft; flex-shrink: 0; }
-  }
+    }
+
 
   .search-empty { text-align: left; }
 }
+
+// Marque partenaire (29 octobre) : icône boutique ou cadeau, bulle « -30 % » en ambre
+.search-partner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: center;
+  min-height: 32px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  color: $indigo;
+  text-decoration: none;
+  background: rgba(58, 52, 128, 0.08);
+
+  &:hover { background: rgba(58, 52, 128, 0.14); }
+  .search-partner-icon { display: inline-flex; font-size: 1rem; line-height: 1; }
+}
+
+.search-partner-bubble {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: #FFFFFF;
+  background: $amber;
+  box-shadow: 0 2px 6px rgba(181, 80, 27, 0.35);
+  white-space: nowrap;
+}
+
+.search-partner--cadeau .search-partner-bubble { background: $indigo; box-shadow: 0 2px 6px rgba(58, 52, 128, 0.35); }
 
 // Jauge : 14 px, bord filet, remplissage ambre
 .gauge {
@@ -614,7 +650,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   box-sizing: border-box;
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
 
-  .home-form { display: flex; flex-direction: column; gap: 28px; flex: 1 1 auto; }
+  .home-form { display: flex; flex-direction: column; justify-content: center; gap: 32px; flex: 1 1 auto; padding-bottom: 24px; }
 
   .home-bar {
     display: flex;
@@ -628,10 +664,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   .home-hero {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 28px;
-    flex: 1 1 auto;
-    padding: 12px 0 36px;
   }
 
   .home-title {
@@ -663,7 +696,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 
   .home-field { padding: 0; }
 
-  .home-ideas { margin-top: auto; }
 
 
   .home-field {
@@ -763,4 +795,144 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 
     .chip { width: 100%; padding: 0 8px; font-size: 0.9375rem; }
   }
+}
+
+
+// Page d'une marque partenaire (29 octobre)
+.partner-page {
+  .partner-head { display: flex; align-items: center; gap: 14px; }
+
+  .partner-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    flex-shrink: 0;
+    font-family: $font-display;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: $lift-primary;
+    box-shadow: $shadow-chip, $inset-primary;
+  }
+
+  .partner-name { font-size: 1.5rem; font-weight: 700; }
+  .partner-sector { font-size: 0.9375rem; color: $ink-soft; margin-top: 2px; }
+  .partner-offer-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .partner-points { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .partner-status { font-size: 0.9375rem; color: $ink-soft; }
+  .partner-status--ok { color: $indigo; font-weight: 600; }
+}
+
+.partner-bubble {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: $amber;
+  box-shadow: 0 2px 6px rgba(181, 80, 27, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &--cadeau { background: $indigo; box-shadow: 0 2px 6px rgba(58, 52, 128, 0.35); }
+}
+
+.partner-row { text-decoration: none; align-items: center; gap: 12px; }
+
+// Page Points (29 octobre)
+.points-page {
+  .points-total {
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .points-total-value {
+    font-family: $font-display;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .points-total-label { font-size: 0.9375rem; color: $ink-soft; }
+
+  section { display: flex; flex-direction: column; gap: 12px; }
+
+  .bareme { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  .bareme-row {
+    @include glass($radius-m);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+
+    &--proof { border-color: rgba(181, 80, 27, 0.35); }
+  }
+
+  .bareme-pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid $line;
+    background: rgba(255, 255, 255, 0.8);
+    font-weight: 700;
+    color: $ink-soft;
+  }
+
+  .bareme-row--proof .bareme-pos { border-color: $amber; color: $amber; }
+  .bareme-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .bareme-title { font-weight: 600; color: $ink; font-size: 0.9375rem; }
+  .bareme-meta { font-size: 0.8125rem; color: $ink-soft; }
+  .bareme-row--proof .bareme-meta { color: $amber; font-weight: 600; }
+  .bareme-points { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 0.9375rem; color: $ink; white-space: nowrap; }
+  .bareme-points strong { font-family: $font-display; font-size: 1.25rem; }
+  .bareme-principal { font-size: 0.75rem; color: $ink-soft; }
+
+  .points-objective { gap: 10px; }
+  .points-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+  .points-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9375rem;
+    color: $ink;
+
+    &.is-done { color: $ink-soft; }
+    &.is-done .points-step-pos { background: $amber; border-color: $amber; color: #FFFFFF; }
+  }
+
+  .points-step-pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.5px solid $line;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $ink-soft;
+  }
+
+  .points-step-title { flex: 1 1 auto; min-width: 0; }
+  .points-step-value { font-weight: 700; color: $indigo; white-space: nowrap; }
+  .is-done .points-step-value { color: $amber; }
 }

@@ -145,3 +145,10 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - Le déploiement (Heroku ou Render) et le test sur deux téléphones, Android et iPhone.
 - La liste des objectifs recommandés (lot 5).
 - Rappel : ce code a été écrit à 90 % par trois co-auteurs du bootcamp. Un accord écrit avec eux est à prévoir avant toute exploitation commerciale.
+
+## Ajout du 29 octobre : marques partenaires exemple et page Points
+
+- `config/marques_partenaires.yml` : une marque fictive par catégorie, avec une promotion (« -30 % ») ou un cadeau, et les points requis (60 ou 120, calés sur les paliers de `Scoring`). À remplacer par les partenaires signés ; le catalogue `Offre` (US17) reste la source des offres sous la spirale.
+- Autocomplétion : chaque objectif recommandé porte l'icône boutique ou cadeau et sa bulle, qui mène à `/partenaires/:slug`. Jamais pour une personne mineure (règle de l'US17), donc rien tant que la case « J'ai 18 ans ou plus » n'est pas cochée dans Compte.
+- `/points` : le barème (10 à 50 points selon l'étape, doublés en principal, moitié pour une sous-étape), la preuve demandée à partir de l'étape 3 (`Scoring::PROOF_FROM_POSITION`), les étapes de la personne avec leurs points, et ce que les points débloquent.
+- La preuve est affichée dans le barème mais pas encore exigée au moment de valider une étape : à décider.

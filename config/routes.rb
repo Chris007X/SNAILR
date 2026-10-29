@@ -9,6 +9,10 @@ Rails.application.routes.draw do
   # Réalisations (US25) : tout ce qui est fait
   get "realisations", to: "realisations#show", as: :realisations
   get "compte", to: "accounts#show", as: :compte
+  # Points (29 octobre) : le barème des étapes, et les étapes de la personne avec leurs points
+  get "points", to: "points#show", as: :points
+  # Marques partenaires exemple (29 octobre) : la marque, sa promotion ou son cadeau, les points requis
+  get "partenaires/:slug", to: "partenaires#show", as: :partenaire
   patch "compte", to: "accounts#update"
 
   # Relance (US07) : réglage, désinscription, et liens en un geste des e-mails

@@ -4,6 +4,9 @@
 module Scoring
   # Barème croissant avec le numéro de l'étape : 10, 20, 30, 40, 50. Doublé sur l'objectif principal.
   POINTS_PER_POSITION = 10
+  STEPS_COUNT = 5
+  # À partir de cette étape, la validation demande une preuve (photo, réponse ou fichier) : page Points, 29 octobre.
+  PROOF_FROM_POSITION = 3
 
   # Paliers nommés, du seuil de points au nom. Les mots décrivent le mouvement, jamais la personne.
   TIERS = [
@@ -23,6 +26,21 @@ module Scoring
   }.freeze
 
   # Une sous-étape (US11) rapporte la moitié d'une étape de la spirale.
+  # Le barème affiché sur la page Points : une ligne par étape de la spirale
+  Ligne = Struct.new(:position, :points, :points_principal, :duree, :preuve, keyword_init: true)
+  DUREES = ["moins de 30 minutes", "30 minutes à 1 heure", "environ 1 heure", "1 à 2 heures", "2 heures ou plus"].freeze
+
+  def self.bareme
+    (1..STEPS_COUNT).map do |position|
+      Ligne.new(position: position, points: POINTS_PER_POSITION * position, points_principal: POINTS_PER_POSITION * position * 2,
+                duree: DUREES[position - 1], preuve: position >= PROOF_FROM_POSITION)
+    end
+  end
+
+  def self.preuve_requise?(step)
+    !step.sub? && step.position >= PROOF_FROM_POSITION
+  end
+
   def self.points_for(step)
     base = POINTS_PER_POSITION * step.position
     base /= 2 if step.sub?

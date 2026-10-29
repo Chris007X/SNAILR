@@ -5,7 +5,7 @@ class Event < ApplicationRecord
   NAMES = %w[
     session_ouverte objectif_cree decoupage_recu etape_affichee etape_validee trop_gros
     vue_ensemble relance_choisie relance_envoyee email_laisse ressenti session_fermee
-    objectif_principal_change objectif_recommande_choisi points_gagnes offre_vue
+    objectif_principal_change objectif_recommande_choisi points_gagnes offre_vue partenaire_vu
     pas_aujourdhui reparation_proposee quiz_repondu intention_saisie
     ordre_modifie reponse_envoyee reponse_aidee reponse_acceptee objectif_supprime objectif_partage
   ].freeze

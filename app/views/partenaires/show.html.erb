@@ -1,0 +1,48 @@
+<% content_for :title, "#{@marque.nom} · SnailR" %>
+
+<%# Marque partenaire exemple (29 octobre) : la marque, sa promotion ou son cadeau, les points requis %>
+<div class="screen partner-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Marque partenaire</p>
+    </div>
+    <%= render "shared/menu" %>
+  </header>
+
+  <section class="card partner-card" aria-labelledby="partner-title">
+    <div class="partner-head">
+      <span class="partner-logo" aria-hidden="true"><%= @marque.nom.first %></span>
+      <div>
+        <h1 class="partner-name" id="partner-title"><%= @marque.nom %></h1>
+        <p class="partner-sector"><%= @marque.secteur %> · <%= @marque.categorie_nom %></p>
+      </div>
+    </div>
+    <p class="card-text"><%= @marque.description %></p>
+  </section>
+
+  <section class="card partner-offer" aria-labelledby="offer-title">
+    <div class="partner-offer-head">
+      <span class="partner-bubble partner-bubble--<%= @marque.offre %>"><%= @marque.cadeau? ? "🎁 Cadeau" : @marque.valeur %></span>
+      <h2 class="card-title" id="offer-title"><%= @marque.intitule %></h2>
+    </div>
+    <p class="card-text"><%= @marque.texte %></p>
+
+    <div class="partner-points">
+      <span class="gauge">
+        <span class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= [(@points * 100.0 / @marque.points).round, 100].min %>%"></span></span>
+        <span class="gauge-label"><%= @points %> sur <%= @marque.points %> points</span>
+      </span>
+      <% if @manque.zero? %>
+        <p class="partner-status partner-status--ok">Débloqué : vous avez les points nécessaires.</p>
+      <% else %>
+        <p class="partner-status">Encore <%= @manque %> point<%= "s" if @manque > 1 %> pour débloquer cette offre, en validant des étapes.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <%= link_to "Comment gagner des points", points_path, class: "btn-secondary" %>
+  <%= link_to "Choisir un objectif", accueil_path, class: "btn-primary" %>
+
+  <p class="note">Marque exemple, fictive, en attendant les partenaires signés.</p>
+</div>
