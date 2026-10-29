@@ -2,13 +2,16 @@ require "test_helper"
 
 # Écran Relance et liens en un geste (US07)
 class RelancesTest < ActionDispatch::IntegrationTest
-  test "le menu mène à Relance, qui demande un e-mail, un jour et une heure" do
+  test "la relance se règle dans Compte, qui demande un e-mail, un jour et une heure" do
     get objectives_path
-    assert_select ".menu-item", "Relance"
+    assert_select ".tabbar-item[href=?]", compte_path
 
     get relance_path
+    assert_redirected_to compte_path(anchor: "relance")
+
+    get compte_path
     assert_response :success
-    assert_select ".card-title", "Quand voulez-vous être relancé ?"
+    assert_select "#relance .card-title", "Quand voulez-vous être relancé ?"
     assert_select ".chip--radio", 7
     assert_select "select.select option", 17
 
@@ -17,7 +20,7 @@ class RelancesTest < ActionDispatch::IntegrationTest
     assert_select "#relance-email-error", "Indiquez un e-mail pour recevoir la relance"
 
     patch relance_path, params: { user: { email: "nadia@exemple.fr", relance_jour: 2, relance_heure: 19 } }
-    assert_redirected_to relance_path
+    assert_redirected_to compte_path(anchor: "relance")
     user = User.last
     assert user.relance_ready?
     assert_equal 2, user.relance_jour
@@ -25,7 +28,7 @@ class RelancesTest < ActionDispatch::IntegrationTest
     assert_equal({ "jour" => 2, "heure" => 19 }, Event.find_by(name: "relance_choisie").properties)
     assert Event.find_by(name: "email_laisse")
 
-    get relance_path
+    follow_redirect!
     assert_select ".notice", /le mardi à 19 h/
 
     delete relance_path

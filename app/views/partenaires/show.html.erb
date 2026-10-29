@@ -5,9 +5,8 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Marque partenaire</p>
+      <p class="screen-kicker"><%= link_to "Partenaires", partenaires_path, class: "kicker-link" %></p>
     </div>
-    <%= render "shared/menu" %>
   </header>
 
   <section class="card partner-card" aria-labelledby="partner-title">
@@ -41,7 +40,7 @@
     </div>
   </section>
 
-  <%= link_to "Comment gagner des points", points_path, class: "btn-secondary" %>
+  <%= link_to "Comment gagner des points", realisations_path(anchor: "bareme"), class: "btn-secondary" %>
   <%= link_to "Choisir un objectif", accueil_path, class: "btn-primary" %>
 
   <p class="note">Marque exemple, fictive, en attendant les partenaires signés.</p>

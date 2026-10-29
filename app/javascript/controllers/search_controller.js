@@ -70,6 +70,14 @@ export default class extends Controller {
       this.resultsTarget.appendChild(li)
     })
 
+    if (items.length > 0) {
+      const li = document.createElement("li")
+      li.className = "search-close"
+      li.innerHTML = `<button type="button">Fermer</button>`
+      li.querySelector("button").addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); this.dismiss() })
+      this.resultsTarget.appendChild(li)
+    }
+
     const any = items.length > 0
     this.resultsTarget.hidden = !any
     this.emptyTarget.hidden = any
@@ -122,6 +130,16 @@ export default class extends Controller {
     if (this.hasSourceTarget) this.sourceTarget.value = item.source || "app"
     this.close()
     this.element.requestSubmit()
+  }
+
+  // Fermer la liste et oublier la catégorie choisie (29 octobre)
+  dismiss() {
+    this.selectedCategory = null
+    this.rootTarget.querySelectorAll(".search-categories .chip").forEach(chip => {
+      chip.classList.remove("is-selected")
+      chip.setAttribute("aria-pressed", "false")
+    })
+    this.close()
   }
 
   close() {

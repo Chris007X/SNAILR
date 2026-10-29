@@ -5,10 +5,9 @@
 
 <%# Accueil en deux blocs (29 octobre) : 1. la question et le champ avec son bouton, 2. des idées si on n'en a pas %>
 <div class="screen home">
-  <%# Barre fine : l'icône 🌀 à gauche, le menu à droite, rien d'autre %>
+  <%# Barre fine : l'icône 🌀 seule, la navigation est en pied %>
   <header class="home-bar">
     <%= render "shared/brand" %>
-    <% if has_objectives %><%= render "shared/menu" %><% end %>
   </header>
 
   <% if @principal_completed %>

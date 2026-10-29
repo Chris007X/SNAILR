@@ -402,56 +402,6 @@
   .tier-points { color: $ink-soft; }
 }
 
-// Menu : quatre entrées au plus, un seul niveau
-.menu {
-  position: relative;
-
-  // Discret : trois traits, sans fond ni ombre (demande du 29 octobre)
-  summary {
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    color: $ink-soft;
-    cursor: pointer;
-
-    &:hover { background: rgba(58, 52, 128, 0.08); color: $ink; }
-
-    &::-webkit-details-marker { display: none; }
-  }
-
-  .menu-list {
-    @include glass($radius-card);
-    box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    min-width: 220px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    z-index: 20;
-  }
-
-  .menu-item {
-    display: block;
-    padding: 14px 16px;
-    border-radius: 16px;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    color: $ink;
-    text-decoration: none;
-    background: transparent;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-
-    &:hover { background: rgba(58, 52, 128, 0.08); }
-  }
-}
 
 // Fenêtre (Bootstrap) habillée en verre
 // Le texte ne repose jamais sur le verre seul : fond de secours presque opaque
@@ -648,7 +598,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
 
   .home-form { display: flex; flex-direction: column; justify-content: center; gap: 32px; flex: 1 1 auto; padding-bottom: 24px; }
 
@@ -940,3 +889,19 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   .points-step-value { font-weight: 700; color: $indigo; white-space: nowrap; }
   .is-done .points-step-value { color: $amber; }
 }
+
+// Réalisations : points par objectif et par étape (29 octobre)
+.realisation-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.realisation-points { font-weight: 700; color: $indigo; white-space: nowrap; }
+.step-points { color: $amber; font-weight: 600; }
+.account-relance { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.kicker-link { color: $ink; text-decoration: none; }
+
+// Onglet Partenaires : une carte par marque
+.partner-list li { list-style: none; }
+.partner-item { text-decoration: none; gap: 10px; }
+.partner-item-head { display: flex; align-items: center; gap: 12px; }
+.partner-item-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.partner-logo--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
+.partner-item-points { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; &.is-ok { color: $indigo; } }
+.partner-page .partner-logo--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }

@@ -40,6 +40,11 @@ body::after {
   box-shadow: 0 10px 24px rgba(58, 52, 128, 0.25);
 }
 
+// Pas de barre de chargement Turbo ni de surbrillance au toucher (29 octobre)
+.turbo-progress-bar { display: none; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+
 h1, h2, h3 { margin: 0; line-height: 1.2; color: $ink; font-family: $font-display; letter-spacing: -0.02em; }
 p { margin: 0; }
 a { color: $ink; }
@@ -61,7 +66,7 @@ a { color: $ink; }
 .screen {
   max-width: 430px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 24px 32px;
+  padding: calc(20px + env(safe-area-inset-top)) 24px calc(104px + env(safe-area-inset-bottom)); // place pour la barre d'onglets
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -118,3 +123,65 @@ a { color: $ink; }
 .text-center { text-align: center; }
 .note { font-size: 0.875rem; color: $ink-soft; text-align: center; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// Barre d'onglets en pied (29 octobre) : verre, cinq entrées, le « + » au centre en relief
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 -6px 24px rgba(58, 52, 128, 0.10);
+}
+
+.tabbar-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-radius: 14px;
+  color: $ink-soft;
+  text-decoration: none;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease;
+
+  .tabbar-icon { display: inline-flex; }
+  .tabbar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+  &.is-active { color: $indigo; }
+  &:hover { color: $indigo; }
+
+  &.is-center {
+    flex: 0 0 auto;
+    margin: 0 4px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    justify-content: center;
+    transform: translateY(-14px);
+    color: #FFFFFF;
+    background: $lift-primary;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: $shadow-primary, $inset-primary;
+
+    svg { width: 30px; height: 30px; stroke-width: 2.4; }
+    &:hover { color: #FFFFFF; filter: brightness(1.06); }
+    &:active { transform: translateY(-12px); }
+  }
+}

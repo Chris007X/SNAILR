@@ -142,7 +142,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     objective.make_principal!
     objective.steps.create!(position: 1, title: "Jouer la gamme de do")
 
-    [objective_path(objective), objectives_path, compte_path, relance_path].each do |path|
+    [objective_path(objective), objectives_path, compte_path, partenaires_path].each do |path|
       get path
       assert_select "a.brand-link[href=?]", accueil_path, { count: 1 }, "lien SnailR absent sur #{path}"
     end
@@ -151,7 +151,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
     assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes objectifs", count: 0 }, "Mes objectifs passe par le menu"
-    assert_select ".menu-item[href=?]", accueil_path, text: "Nouvel objectif"
+    assert_select ".tabbar-item.is-center[href=?]", accueil_path
 
     # La racine garde la règle Q1 : au retour, la spirale du principal
     get root_path

@@ -1,15 +1,20 @@
 <% content_for :title, "Réalisations · SnailR" %>
 
-<div class="screen realisations-page">
+<%# Réalisations et points réunis (29 octobre) : ce qui est fait, ce que ça a rapporté, et le barème %>
+<div class="screen realisations-page points-page">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
       <p class="screen-kicker">Réalisations</p>
     </div>
-    <%= render "shared/menu" %>
   </header>
 
-  <p class="card-text">Ce que vous avez déjà fait. La spirale regarde devant, cette page regarde derrière.</p>
+  <section class="card points-total" aria-label="Votre total">
+    <span class="points-total-value"><%= @total %></span>
+    <span class="points-total-label">point<%= "s" if @total > 1 %> · <%= @palier_label %></span>
+  </section>
+
+  <p class="card-text">Ce que vous avez déjà fait, et ce que chaque étape a rapporté. La spirale regarde devant, cette page regarde derrière.</p>
 
   <% if @en_cours.empty? && @termines.empty? %>
     <p class="note">Aucune étape faite pour l'instant.</p>
@@ -26,5 +31,25 @@
     <% end %>
   <% end %>
 
-  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+  <section id="bareme" aria-labelledby="bareme-title">
+    <h2 class="screen-kicker" id="bareme-title">Le barème</h2>
+    <p class="card-text">Chaque étape validée rapporte des points. Plus on avance, plus l'étape rapporte, et à partir de l'étape <%= Scoring::PROOF_FROM_POSITION %> une preuve de réalisation est demandée : une photo, une réponse ou un fichier. Sur l'objectif principal, les points sont doublés. Une sous-étape rapporte la moitié.</p>
+
+    <ol class="bareme" aria-label="Points par étape">
+      <% @bareme.each do |ligne| %>
+        <li class="bareme-row<%= " bareme-row--proof" if ligne.preuve %>">
+          <span class="bareme-pos" aria-hidden="true"><%= ligne.position %></span>
+          <span class="bareme-body">
+            <span class="bareme-title">Étape <%= ligne.position %> · <%= ligne.duree %></span>
+            <span class="bareme-meta"><%= ligne.preuve ? "Preuve demandée" : "Sur parole" %></span>
+          </span>
+          <span class="bareme-points"><strong><%= ligne.points %></strong> pts<span class="bareme-principal">×2 en principal</span></span>
+        </li>
+      <% end %>
+    </ol>
+
+    <% unless current_user.mineur? %>
+      <%= link_to "Ce que les points débloquent", partenaires_path, class: "btn-secondary" %>
+    <% end %>
+  </section>
 </div>

@@ -152,3 +152,11 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - Autocomplétion : chaque objectif recommandé porte l'icône boutique ou cadeau et sa bulle, qui mène à `/partenaires/:slug`. Jamais pour une personne mineure (règle de l'US17), donc rien tant que la case « J'ai 18 ans ou plus » n'est pas cochée dans Compte.
 - `/points` : le barème (10 à 50 points selon l'étape, doublés en principal, moitié pour une sous-étape), la preuve demandée à partir de l'étape 3 (`Scoring::PROOF_FROM_POSITION`), les étapes de la personne avec leurs points, et ce que les points débloquent.
 - La preuve est affichée dans le barème mais pas encore exigée au moment de valider une étape : à décider.
+
+## Ajout du 29 octobre : barre d'onglets en pied
+
+- Cinq onglets, mobile d'abord : Objectifs, Réalisations, « + » Nouvel objectif au centre, Partenaires, Compte. Le menu du haut disparaît, le 🌀 reste le retour à l'accueil.
+- Réalisations réunit l'ancienne page Points : total, palier, points gagnés par étape faite, barème (`/points` redirige vers `/realisations#bareme`).
+- Relance vit dans Compte (`/relance` redirige vers `/compte#relance`), les liens des e-mails ne changent pas.
+- Partenaires (`/partenaires`) liste les marques exemple, leurs offres et les points requis, jamais pour une personne mineure.
+- Barre de chargement Turbo masquée, pas de surbrillance au toucher ; la liste de suggestions de l'accueil a un bouton Fermer.

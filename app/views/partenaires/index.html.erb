@@ -1,0 +1,46 @@
+<% content_for :title, "Partenaires · SnailR" %>
+
+<%# L'onglet Partenaires (29 octobre) : les marques, leurs promotions ou cadeaux, et les points qu'il faut %>
+<div class="screen partner-page points-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Partenaires</p>
+    </div>
+  </header>
+
+  <% if current_user.mineur? %>
+    <section class="card">
+      <p class="card-title">Réservé aux personnes majeures</p>
+      <p class="card-text">Les offres des partenaires ne sont jamais montrées à une personne mineure. Si vous avez 18 ans ou plus, cochez-le dans <%= link_to "Compte", compte_path %>.</p>
+    </section>
+  <% else %>
+    <section class="card points-total" aria-label="Vos points">
+      <span class="points-total-value"><%= @points %></span>
+      <span class="points-total-label">point<%= "s" if @points > 1 %> à dépenser · <%= link_to "comment en gagner", realisations_path(anchor: "bareme") %></span>
+    </section>
+
+    <p class="card-text">Chaque étape validée rapporte des points. Ils débloquent une promotion ou un cadeau chez une marque liée à votre objectif.</p>
+
+    <ul class="list partner-list">
+      <% @marques.each do |m| %>
+        <li>
+          <%= link_to partenaire_path(m), class: "card partner-item" do %>
+            <span class="partner-item-head">
+              <span class="partner-logo partner-logo--small" aria-hidden="true"><%= m.nom.first %></span>
+              <span class="partner-item-text">
+                <span class="card-title"><%= m.nom %></span>
+                <span class="list-meta"><%= m.categorie_nom %> · <%= m.secteur %></span>
+              </span>
+              <span class="partner-bubble partner-bubble--<%= m.offre %>"><%= m.cadeau? ? "🎁" : m.valeur %></span>
+            </span>
+            <span class="card-text"><%= m.intitule %></span>
+            <span class="partner-item-points<%= " is-ok" if @points >= m.points %>"><%= @points >= m.points ? "Débloqué" : "#{m.points} points · encore #{m.points - @points}" %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="note">Marques exemple, fictives, en attendant les partenaires signés.</p>
+  <% end %>
+</div>

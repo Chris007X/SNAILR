@@ -6,7 +6,6 @@
       <%= render "shared/brand" %>
       <p class="screen-kicker">Compte</p>
     </div>
-    <%= render "shared/menu" %>
   </header>
 
   <% if notice %>
@@ -36,7 +35,7 @@
         <%= f.check_box :offres_ok %>
         <span>Recevoir des offres de partenaires liées à mes objectifs, débloquées par mes étapes faites</span>
       </label>
-      <p class="card-text">Aucun partenaire pour l'instant : rien ne s'affichera tant que le catalogue est vide. Les offres n'apparaissent qu'en version B, et ne sont jamais inventées.</p>
+      <p class="card-text">Les offres n'apparaissent qu'en version B, et ne sont jamais inventées. Les marques exemple sont dans l'onglet Partenaires.</p>
     <% end %>
 
     <div style="height: 8px"></div>
@@ -47,9 +46,10 @@
 
   <p class="card-text">Vos objectifs et vos réponses aux étapes sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, sans aucun identifiant.</p>
 
+  <%= render "relances/form" %>
+
   <% if user_signed_in? %>
     <p class="note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
   <% end %>
 
-  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
 </div>

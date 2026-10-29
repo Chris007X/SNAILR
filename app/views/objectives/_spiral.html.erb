@@ -14,7 +14,6 @@
       <% if parent %><p class="screen-sub">Étape <%= parent.position %> de « <%= objective.title.truncate(40) %> »</p><% end %>
       <% if !failed && steps.any? && current.nil? %><p class="screen-sub"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
     </div>
-    <%= render "shared/menu" %>
   </header>
 
   <% if parent %>

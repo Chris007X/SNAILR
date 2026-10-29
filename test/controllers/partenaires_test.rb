@@ -37,7 +37,7 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     assert_select ".partner-bubble", /Cadeau/
     assert_select ".gauge-label", "20 sur 120 points"
     assert_select ".partner-status", /Encore 100 points/
-    assert_select "a[href=?]", points_path
+    assert_select "a[href=?]", realisations_path(anchor: "bareme")
     event = Event.find_by(name: "partenaire_vu")
     assert_equal "foulee", event.properties["marque"]
     assert_equal 120, event.properties["points_requis"]
@@ -59,7 +59,7 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "la page Points montre le barème, la preuve à partir de l'étape 3, et les étapes de la personne" do
+  test "Réalisations porte le total, le barème avec la preuve dès l'étape 3, et les points gagnés par étape" do
     objective = @user.objectives.create!(title: "Courir", status: :in_progress, categorie: "bouger")
     objective.make_principal!
     (1..5).each { |i| objective.steps.create!(position: i, title: "Étape #{i}") }
@@ -67,20 +67,34 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     @user.update!(total_xp: 20)
 
     get points_path
+    assert_redirected_to realisations_path(anchor: "bareme")
+
+    get realisations_path
     assert_response :success
     assert_select ".points-total-value", "20"
     assert_select ".bareme-row", 5
     assert_select ".bareme-row--proof", 3
     assert_select ".bareme-row:first-child .bareme-title", /moins de 30 minutes/
-    assert_select ".points-step", 5
-    assert_select ".points-step.is-done .points-step-value", "+20 pts"
-    assert_select ".points-step:nth-child(2) .points-step-value", "40 pts", "étape 2 de l'objectif principal : 20 × 2"
-    assert_select ".points-proof", 3
-    assert_select ".partner-row", 0, "mineur : aucune marque"
+    assert_select ".realisation-points", "20 pts"
+    assert_select ".step-points", "+20 pts"
+    assert_select "a.btn-secondary[href=?]", partenaires_path, 0, "mineur : pas de lien vers les partenaires"
 
     @user.update!(majeur: true)
-    get points_path
-    assert_select ".partner-row", 6
-    assert_select ".menu-item[href=?]", points_path, text: "Points"
+    get realisations_path
+    assert_select "a.btn-secondary[href=?]", partenaires_path
+  end
+
+  test "l'onglet Partenaires liste les marques avec leur offre et les points, jamais pour une personne mineure" do
+    get partenaires_path
+    assert_response :success
+    assert_select ".partner-item", 0
+    assert_select ".card-title", "Réservé aux personnes majeures"
+
+    @user.update!(majeur: true, total_xp: 70)
+    get partenaires_path
+    assert_select ".tabbar-item.is-active[href=?]", partenaires_path
+    assert_select ".partner-item", 6
+    assert_select ".partner-item[href=?] .partner-item-points", partenaire_path("clavier-et-co"), "Débloqué"
+    assert_select ".partner-item[href=?] .partner-item-points", partenaire_path("foulee"), "120 points · encore 50"
   end
 end

@@ -1,5 +1,11 @@
 # Page d'une marque partenaire exemple (29 octobre) : la marque, sa promotion ou son cadeau, les points requis.
 class PartenairesController < ApplicationController
+  # L'onglet Partenaires (29 octobre) : toutes les marques, leurs offres et les points requis
+  def index
+    @points = current_user.total_xp
+    @marques = current_user.mineur? ? [] : MarquePartenaire.all
+  end
+
   def show
     @marque = MarquePartenaire.find(params[:slug])
     raise ActionController::RoutingError, "Marque inconnue" unless @marque

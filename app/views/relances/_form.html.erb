@@ -1,19 +1,7 @@
-<% content_for :title, "Relance · SnailR" %>
+<%# Relance (US07), dans Compte depuis le 29 octobre : e-mail, jour et heure, une relance par semaine au plus %>
 <% email_error = current_user.errors[:email].first %>
-
-<div class="screen relance-page">
-  <header class="screen-header">
-    <div>
-      <%= render "shared/brand" %>
-      <p class="screen-kicker">Relance</p>
-    </div>
-    <%= render "shared/menu" %>
-  </header>
-
-  <% if notice %>
-    <p class="notice" role="status"><%= notice %></p>
-  <% end %>
-
+<section id="relance" class="account-relance" aria-labelledby="relance-title">
+  <h2 class="screen-kicker" id="relance-title">Relance</h2>
   <%= form_with model: current_user, url: relance_path, method: :patch, class: "card", data: { turbo: false } do |f| %>
     <p class="card-title">Quand voulez-vous être relancé ?</p>
     <p class="card-text">Une relance au plus par semaine, à l'heure que vous choisissez, avec votre prochaine étape. Désinscription en un clic dans chaque e-mail.</p>
@@ -58,5 +46,4 @@
     <%= f.button "Recevoir mon lien", type: :submit, class: "btn-secondary" %>
   <% end %>
 
-  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
-</div>
+</section>
