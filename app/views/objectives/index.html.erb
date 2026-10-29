@@ -5,7 +5,7 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Mes défis</p>
+      <%= titre_de_page "Mes défis" %>
     </div>
   </header>
 
@@ -63,10 +63,17 @@
               </svg>
               <span class="share-feedback" data-share-target="feedback" role="status" aria-live="polite"></span>
             </button>
-            <%# « Proposer dans Explorer » retiré le 29 octobre : le partage passe par l'icône, Explorer vit du catalogue et des votes %>
-            <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
-                          form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
-                          aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
+            <%# Supprimer (30 octobre) : possible, mais rangé dans un petit menu « ⋯ » ; ce n'est ni l'action importante ni celle qu'on souhaite %>
+            <details class="objective-more" data-controller="menu">
+              <summary class="objective-more-toggle" aria-label="Plus d'options pour « <%= objective.title.truncate(40) %> »" title="Plus d'options">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </summary>
+              <div class="objective-more-menu">
+                <%= button_to "Supprimer ce défi", objective_path(objective), method: :delete, class: "objective-more-item",
+                              form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
+                              aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
+              </div>
+            </details>
           </div>
         </li>
       <% end %>
@@ -74,6 +81,5 @@
   <% end %>
 
   <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
-  <%= render "propositions/soumettre" %>
   <div class="calage-espace" data-calage-target="espace" aria-hidden="true"></div>
 </div>

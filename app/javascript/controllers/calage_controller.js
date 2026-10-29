@@ -33,6 +33,10 @@ export default class extends Controller {
   }
 
   calculer() {
+    // Les cartes se calent sous le bandeau du titre : sa hauteur réelle (elle change avec la police et l'écran)
+    const titre = this.element.querySelector(".screen-header")
+    if (titre) this.element.style.setProperty("--marge-calage", `${titre.offsetHeight}px`)
+
     if (!this.hasEspaceTarget) return
     const espace = this.espaceTarget
     espace.style.height = "0px"

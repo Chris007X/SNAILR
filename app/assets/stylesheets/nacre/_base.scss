@@ -119,6 +119,28 @@ a { color: $ink; }
 }
 
 .screen-kicker { font-family: $font-display; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; color: $ink; }
+
+// Le titre de page (30 octobre) : grand, en Sora, comme le titre de l'accueil ; « Mes » en léger, le nom en gras dans le dégradé vert
+.screen-header .page-title {
+  margin: 0;
+  font-size: 1.875rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+
+  .page-title-light { font-weight: 300; color: $ink-soft; letter-spacing: -0.01em; }
+  .page-title-strong {
+    font-weight: 700;
+    background: $titre-degrade;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em; // les descendantes ne sont pas coupées par le dégradé
+  }
+  .kicker-link { text-decoration: none; }
+}
+
+// Le logo et le titre alignés sur le milieu du titre
+.screen-header > div:has(.page-title) { align-items: center; }
 .screen-sub { font-size: 0.9375rem; color: $ink-soft; }
 .screen-brand { font-size: 0.9375rem; font-weight: 600; color: $ink; }
 
@@ -329,7 +351,6 @@ a { color: $ink; }
     }
     // Dans le cadre, c'est l'écran qui défile : le calage des cartes de Mes défis s'y applique, sous un titre plus haut (encoche)
     &:has(.objectives-page) { scroll-snap-type: y mandatory; }
-    .objectives-page .objective-card, .objectives-page #soumettre { scroll-margin-top: 134px; }
     // Dans le cadre, la barre d'onglets commence à 108 px du bas de l'écran
     .home { min-height: 0; padding-bottom: 108px; }
   }

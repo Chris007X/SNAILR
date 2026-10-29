@@ -61,4 +61,31 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     assert_equal "bouger", objective.categorie
     assert_equal "utilisateurs", Event.find_by(name: "objectif_recommande_choisi").properties["source"]
   end
+
+  test "Explorer : les défis à la une sans monnaie, le volet des défis soutenus, douze défis par catégorie, plus de propositions à voter" do
+    @user.update!(majeur: false)
+    other = User.create!(anonymous_token: SecureRandom.uuid)
+    2.times { other.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress, categorie: "bouger") }
+    other.objectives.create!(title: "Apprendre le piano", status: :completed, categorie: "apprendre")
+
+    get explorer_path
+    assert_response :success
+    une = css_select("#explorer-list-une .explorer-item").map(&:text)
+    assert_equal ["Apprendre le piano", "Courir 5 kilomètres sans m'arrêter", "Courir un semi-marathon"], une,
+                 "deux choix chacun pour le piano (le mien et un autre) et la course : le piano, déjà terminé une fois, passe devant"
+    assert_select ".points-badge", 0, "plus de monnaie affichée"
+    assert_select "#explorer-soutenus-block", 0, "mineur : pas de défis soutenus"
+    assert_select "#explorer-list-bouger .explorer-item", 12
+    assert_select ".search-partner", 0
+    assert_select "#explorer-propositions", 0, "plus de « Proposés par des gens, à voter » (30 octobre)"
+    assert_select ".vote-button", 0
+
+    @user.update!(majeur: true)
+    get explorer_path
+    assert_select "#explorer-list-soutenus .explorer-item", 12
+    assert_select "#explorer-list-une .search-partner.soutien[href=?]", partenaire_path("foulee"), 1
+    assert_select "#explorer-list-bouger .search-partner.soutien", 2, "deux défis soutenus dans Bouger, pas douze"
+    assert_select "#explorer-list-bouger .soutien-nom", { text: "Foulée", count: 2 }
+    assert_select "#explorer-list-apprendre .search-partner.soutien[href=?]", partenaire_path("clavier-et-co"), 2
+  end
 end

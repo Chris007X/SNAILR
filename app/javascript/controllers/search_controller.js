@@ -2,18 +2,23 @@ import { Controller } from "@hotwired/stimulus"
 
 // Barre de recherche de l'accueil (US22) : combobox accessible sur les catégories
 // et les objectifs recommandés. Choisir un objectif remplit la saisie et lance le découpage.
+// Sur l'accueil (30 octobre), les défis proposés se trient : plus courts, plus longs, soutenus d'abord ;
+// sans tri choisi, l'ordre suggéré.
 export default class extends Controller {
-  static targets = ["root", "input", "results", "empty", "categorie", "source", "clear"]
+  static targets = ["root", "input", "results", "empty", "categorie", "source", "clear", "panel", "sort"]
   static values = { url: String }
+  static TRI_KEY = "snailr_tri_propositions"
 
   connect() {
     this.activeIndex = -1
     this.selectedCategory = null
     this.requestId = 0
+    try { this.tri = localStorage.getItem(this.constructor.TRI_KEY) || "suggeres" } catch (_) { this.tri = "suggeres" }
+    if (!["courts", "longs", "soutenus"].includes(this.tri)) this.tri = "suggeres"
     // Un clic n'importe où hors de la liste et des puces referme la liste et oublie la catégorie (29 octobre)
     this.onClickOutside = (e) => {
-      if (this.resultsTarget.hidden && !this.selectedCategory) return
-      if (this.resultsTarget.contains(e.target) || e.target.closest(".search-categories")) return
+      if (this.liste.hidden && !this.selectedCategory) return
+      if (this.liste.contains(e.target) || e.target.closest(".search-categories")) return
       this.dismiss()
     }
     document.addEventListener("click", this.onClickOutside)
@@ -21,6 +26,53 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("click", this.onClickOutside)
+  }
+
+  // Ce qui s'ouvre et se ferme : le panneau (liste et tri) sur l'accueil, la liste seule ailleurs
+  get liste() {
+    return this.hasPanelTarget ? this.panelTarget : this.resultsTarget
+  }
+
+  // --- Le tri des défis proposés (30 octobre), gardé d'une visite à l'autre
+
+  // Toucher un tri l'applique ; toucher le tri actif le retire (retour à l'ordre suggéré)
+  trier(event) {
+    const choisi = event.currentTarget.dataset.tri
+    this.tri = this.tri === choisi ? "suggeres" : choisi
+    try { localStorage.setItem(this.constructor.TRI_KEY, this.tri) } catch (_) {}
+    if (this.reponse) this.render(this.reponse)
+  }
+
+  trie(objectifs) {
+    const sansDuree = (o) => o.duree_min == null
+    switch (this.tri) {
+      case "courts": return [...objectifs].sort((a, b) => sansDuree(a) - sansDuree(b) || (a.duree_min || 0) - (b.duree_min || 0))
+      case "longs": return [...objectifs].sort((a, b) => sansDuree(a) - sansDuree(b) || (b.duree_min || 0) - (a.duree_min || 0))
+      case "soutenus": return [...objectifs].sort((a, b) => !!b.partenaire - !!a.partenaire)
+      default: return objectifs
+    }
+  }
+
+  // La barre de tri : visible dès trois défis proposés ; « Soutenus » seulement s'il y a un défi soutenu dans la liste
+  renderTri(objectifs) {
+    if (!this.hasSortTarget) return
+    const avecSoutenus = objectifs.some(o => o.partenaire)
+    if (this.tri === "soutenus" && !avecSoutenus) this.tri = "suggeres"
+    this.sortTarget.hidden = objectifs.length < 3
+    this.sortTarget.querySelectorAll("[data-tri]").forEach(bouton => {
+      const on = bouton.dataset.tri === this.tri
+      bouton.setAttribute("aria-pressed", String(on))
+      bouton.classList.toggle("is-active", on)
+      if (bouton.dataset.tri === "soutenus") bouton.hidden = !avecSoutenus
+    })
+  }
+
+  // « 45 min », « 1 h 10 », « 2 h », en espaces insécables : un nombre ne se sépare jamais de son unité en fin de ligne
+  duree(minutes) {
+    if (!minutes) return ""
+    if (minutes < 60) return `${minutes}\u00a0min`
+    const h = Math.floor(minutes / 60), m = minutes % 60
+    return m ? `${h}\u00a0h\u00a0${String(m).padStart(2, "0")}` : `${h}\u00a0h`
   }
 
   async query(event) {
@@ -55,10 +107,20 @@ export default class extends Controller {
     this.render(data)
   }
 
-  render({ categories, objectifs }) {
+  render(reponse) {
+    // La dernière réponse, gardée pour retrier sans recharger (« data » est un nom réservé de Stimulus)
+    this.reponse = reponse
+    const { categories } = reponse
+    this.renderTri(reponse.objectifs)
+    const objectifs = this.trie(reponse.objectifs)
     const items = [
       ...categories.map(c => ({ kind: "categorie", label: c.nom, slug: c.slug })),
-      ...objectifs.map(o => ({ kind: "objectif", label: o.texte, categorie: o.categorie, meta: o.categorie_nom, source: o.source, partenaire: o.partenaire }))
+      ...objectifs.map(o => ({
+        kind: "objectif", label: o.texte, categorie: o.categorie, source: o.source, partenaire: o.partenaire,
+        // La catégorie et le temps des cinq étapes (30 octobre : « 5 étapes · 1 h 15 », pas le temps d'atteindre le but).
+        // Espaces insécables : la ligne ne se coupe qu'après un point médian, jamais entre « 5 » et « étapes »
+        meta: [o.categorie_nom, o.duree_min ? `5\u00a0étapes\u00a0· ${this.duree(o.duree_min)}` : ""].filter(Boolean).join("\u00a0· ")
+      }))
     ]
     this.items = items
     this.activeIndex = -1
@@ -81,7 +143,7 @@ export default class extends Controller {
     })
 
     const any = items.length > 0
-    this.resultsTarget.hidden = !any
+    this.liste.hidden = !any
     if (this.hasClearTarget) this.clearTarget.hidden = !any
     this.emptyTarget.hidden = any
     this.inputTarget.setAttribute("aria-expanded", String(any))
@@ -91,7 +153,7 @@ export default class extends Controller {
   keydown(event) {
     // Échap ferme la liste sans vider le champ : le texte tapé est un défi, on ne le perd pas
     if (event.key === "Escape") { event.preventDefault(); this.dismiss(); return }
-    if (this.resultsTarget.hidden && event.key !== "ArrowDown") return
+    if (this.liste.hidden && event.key !== "ArrowDown") return
     switch (event.key) {
       case "ArrowDown": event.preventDefault(); this.move(1); break
       case "ArrowUp": event.preventDefault(); this.move(-1); break
@@ -148,7 +210,7 @@ export default class extends Controller {
   close() {
     this.requestId++
     if (this.hasClearTarget) this.clearTarget.hidden = true
-    this.resultsTarget.hidden = true
+    this.liste.hidden = true
     this.emptyTarget.hidden = true
     this.inputTarget.setAttribute("aria-expanded", "false")
     this.inputTarget.removeAttribute("aria-activedescendant")

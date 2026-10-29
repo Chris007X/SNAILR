@@ -5,7 +5,7 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Explorer</p>
+      <%= titre_de_page "Explorer" %>
     </div>
     <%= render "shared/back", path: accueil_path, label: "Retour" %>
   </header>
@@ -83,24 +83,20 @@
     </details>
   <% end %>
 
-  <%# Le catalogue par catégorie, plus les propositions acceptées par les votes %>
+  <%# Le catalogue par catégorie %>
   <% @categories.each do |c| %>
     <details class="card explorer-block">
       <summary class="explorer-summary">
         <h2 class="card-title" id="explorer-<%= c.slug %>"><%= c.nom %></h2>
-        <span class="explorer-count"><%= c.objectifs.size + (@acceptees[c.slug] || []).size %></span>
+        <span class="explorer-count"><%= c.objectifs.size %></span>
         <span class="explorer-chevron" aria-hidden="true"></span>
       </summary>
       <ul class="list explorer-list" id="explorer-list-<%= c.slug %>">
         <% c.objectifs.each do |texte| %>
           <% ligne.call(texte, c.slug, "app") %>
         <% end %>
-        <% (@acceptees[c.slug] || []).each do |p| %>
-          <% ligne.call(p.title, c.slug, "communaute", "Voté par #{p.votes_count} personnes") %>
-        <% end %>
       </ul>
     </details>
   <% end %>
 
-  <%= render "propositions/votes", propositions: @propositions, votees: @votees %>
 </div>

@@ -1,4 +1,19 @@
 module ApplicationHelper
+  # Le titre d'une page (30 octobre) : grand, en Sora, dans l'esprit du titre de l'accueil. Le possessif (« Mes », « Mon »)
+  # en léger, le nom en gras dans le dégradé vert : « Mes défis », « Mon compte » ; sans possessif, tout en gras.
+  POSSESSIFS = %w[Mes Mon Ma].freeze
+
+  def titre_de_page(texte, lien: nil)
+    premier, reste = texte.split(" ", 2)
+    morceaux = if reste && POSSESSIFS.include?(premier)
+      [tag.span(premier, class: "page-title-light"), tag.span(reste, class: "page-title-strong")]
+    else
+      [tag.span(texte, class: "page-title-strong")]
+    end
+    contenu = safe_join(morceaux, " ")
+    tag.p(lien ? link_to(contenu, lien, class: "kicker-link") : contenu, class: "screen-kicker page-title")
+  end
+
   # Le logo (29 octobre) : la spirale de SnailR dessinée, dans le dégradé vert pomme des boutons, à la place de l'emoji 🌀.
   # Sa taille suit la taille de texte de son parent (1em), comme l'emoji avant elle.
   LOGO_PATH = begin

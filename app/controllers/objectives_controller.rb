@@ -72,10 +72,6 @@ class ObjectivesController < ApplicationController
                               .order(principal: :desc).order(Arel.sql("objectives.rang IS NOT NULL, objectives.rang, objectives.created_at DESC"))
                               .includes(:top_steps)
     @termines_count = current_user.objectives.completed.count
-    # Proposer un défi (29 octobre, simplifié) vit ici, replié ; les votes se font dans Explorer
-    @categories = ObjectifRecommande.categories
-    @mes_propositions = current_user.persisted? ? current_user.propositions.order(created_at: :desc).limit(5) : []
-    @proposition = Proposition.new(kind: "defi")
   end
 
   def show

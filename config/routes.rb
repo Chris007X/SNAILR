@@ -51,10 +51,7 @@ Rails.application.routes.draw do
 
   resources :events, only: [:create]
 
-  # Propositions de défis et d'étapes, acceptées par les votes (29 octobre)
-  resources :propositions, only: [:create] do
-    member { post :vote }
-  end
+  # Les propositions de défis et leurs votes sont retirés (30 octobre) ; les données déjà saisies restent en base
 
   resources :steps, only: [:show] do
     member do

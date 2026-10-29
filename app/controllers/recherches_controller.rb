@@ -4,10 +4,12 @@ class RecherchesController < ApplicationController
 
   def index
     result = ObjectifRecommande.search(params[:q], categorie: params[:categorie].presence)
-    # Le soutien d'une marque (29 octobre, modèle défis soutenus), seulement sur les défis soutenus, jamais pour une personne mineure
+    # Le soutien d'une marque (29 octobre, modèle défis soutenus), seulement sur les défis soutenus, jamais pour une personne mineure.
+    # Pour le tri (30 octobre) : la durée totale du défi.
     objectifs = result[:objectifs].map do |o|
       { texte: o.texte, categorie: o.categorie, categorie_nom: o.categorie_nom, source: "app",
-        partenaire: (current_user.mineur? ? nil : partenaire_json(o.texte)) }
+        partenaire: (current_user.mineur? ? nil : partenaire_json(o.texte)),
+        duree_min: duree(o.texte) }
     end
 
     # Les objectifs partagés par d'autres (US15), sur l'accueil comme sur Explorer
@@ -17,7 +19,7 @@ class RecherchesController < ApplicationController
       next unless q.blank? || ObjectifRecommande.normalize(title).include?(q)
       next if objectifs.any? { |o| o[:texte].casecmp?(title) }
 
-      objectifs << { texte: title, categorie: categorie, categorie_nom: "Partagé par quelqu'un", source: "utilisateurs" }
+      objectifs << { texte: title, categorie: categorie, categorie_nom: "Partagé par quelqu'un", source: "utilisateurs", duree_min: nil }
     end
 
     render json: {
@@ -27,6 +29,12 @@ class RecherchesController < ApplicationController
   end
 
   private
+
+  # Le temps des cinq étapes d'un défi du catalogue pré-découpé, en minutes (leur somme) ; inconnu sinon.
+  # Ce n'est pas le temps d'atteindre le but (on ne parle pas espagnol en 1 h 15) : l'écran l'affiche « 5 étapes · 1 h 15 »
+  def duree(title)
+    CatalogueDecoupe.pour(title)&.sum { |e| e[:duration_min].to_i }
+  end
 
   def partenaire_json(title)
     resume = MarquePartenaire.resume(title)

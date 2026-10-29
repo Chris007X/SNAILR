@@ -5,7 +5,7 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker"><%= link_to "Défis soutenus", partenaires_path, class: "kicker-link" %></p>
+      <%= titre_de_page "Défis soutenus", lien: partenaires_path %>
     </div>
     <%= render "shared/back", path: partenaires_path, label: "Retour" %>
   </header>
