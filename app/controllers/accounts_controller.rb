@@ -5,7 +5,9 @@ class AccountsController < ApplicationController
 
   def update
     if current_user.update(account_params)
-      redirect_to compte_path, notice: "Réglages enregistrés"
+      message = "Réglages enregistrés : version #{current_user.variant} servie"
+      message += ". La version B n'est pas proposée aux personnes mineures" if current_user.mineur? && current_user.variante == "B"
+      redirect_to compte_path, notice: message
     else
       render :show, status: :unprocessable_entity
     end

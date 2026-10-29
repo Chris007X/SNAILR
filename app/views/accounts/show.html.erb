@@ -18,13 +18,11 @@
       <legend>Version de SnailR</legend>
       <% User::VARIANTS.each do |variant| %>
         <label class="choice">
-          <%= f.radio_button :variante, variant, disabled: current_user.mineur? %>
+          <%= f.radio_button :variante, variant %>
           <span>Version <%= variant %><%= " : points et badges" if variant == "B" %></span>
         </label>
       <% end %>
-      <% if current_user.mineur? %>
-        <p class="card-text">La version B n'est pas proposée aux personnes mineures.</p>
-      <% end %>
+      <p class="card-text">La version B n'est pas proposée aux personnes mineures : si la case ci-dessous est cochée, c'est la version A qui est servie.</p>
     </fieldset>
 
     <label class="choice">
