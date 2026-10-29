@@ -208,21 +208,29 @@ a { color: $ink; }
 
   body {
     min-height: 100vh;
+    height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 32px 0;
+    padding: 20px 0;
     box-sizing: border-box;
+    overflow: hidden;
     background: radial-gradient(circle at 30% 20%, #E6E8F0 0%, #D3D6E1 60%, #C9CDDA 100%) fixed;
   }
 
   body::before, body::after { display: none; }
 
+  // Le téléphone tient dans la hauteur de la fenêtre (un MacBook Air 13 pouces n'a pas 844 px) : même proportion, plus petit si besoin
+  // L'écran garde ses 390 × 844 px, c'est tout le téléphone qui est réduit à l'échelle (--device-scale, calculée dans le layout)
   .device {
     position: relative;
     width: 390px;
     height: 844px;
+    flex-shrink: 0;
+    transform: scale(var(--device-scale, 1));
+    transform-origin: center center;
     padding: 12px;
+    box-sizing: content-box;
     border-radius: 56px;
     background: #17171C;
     box-shadow: 0 40px 90px rgba(20, 20, 40, 0.45), 0 10px 24px rgba(20, 20, 40, 0.25), inset 0 0 0 2px #3C3C46;
