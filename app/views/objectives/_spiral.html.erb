@@ -7,13 +7,12 @@
   <% failed = parent ? parent.substeps_status == "failed" : objective.failed? %>
   <% level = parent ? "Sous-étape" : "Étape" %>
 
-  <header class="screen-header">
-    <div>
-      <%= render "shared/brand" %>
-      <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
-      <% if parent %><p class="screen-sub">Étape <%= parent.position %> de « <%= objective.title.truncate(40) %> »</p><% end %>
-      <% if !failed && steps.any? && current.nil? %><p class="screen-sub"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
-    </div>
+  <%# L'objectif mis en scène (29 octobre) : le logo seul en haut, puis le défi en titre centré, Sora en dégradé %>
+  <header class="spiral-header">
+    <div class="home-bar"><%= render "shared/brand" %></div>
+    <p class="spiral-kicker"><%= parent ? "Étape #{parent.position} de « #{objective.title.truncate(40)} »" : (objective.principal? ? "Mon défi principal" : "Mon défi") %></p>
+    <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
+    <% if !failed && steps.any? && current.nil? %><p class="spiral-done"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
   </header>
 
   <% if parent %>

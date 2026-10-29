@@ -41,7 +41,7 @@ body::after {
 }
 
 // Pas de barre de chargement Turbo ni de surbrillance au toucher (29 octobre)
-.turbo-progress-bar { display: none; }
+html body .turbo-progress-bar, .turbo-progress-bar { display: none !important; visibility: hidden !important; height: 0 !important; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 
