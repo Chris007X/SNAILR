@@ -1,5 +1,5 @@
 // Design system « Nacre » (planche A de la maquette Figma, 28 octobre 2026)
-// Blanc cassé nacré, verre clair, lumière douce. Police système en production.
+// Blanc cassé nacré, verre clair, lumière douce. Police Roboto.
 
 $nacre-bg: #F7F4EF;        // fond de page, base de calcul des contrastes
 $ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
@@ -18,8 +18,8 @@ $shadow-popup: 0 6px 12px rgba(58, 52, 128, 0.12), 0 28px 56px rgba(58, 52, 128,
 $shadow-chip: 0 2px 0 #2D2866, 0 4px 8px rgba(58, 52, 128, 0.18), 0 10px 20px rgba(58, 52, 128, 0.22);
 
 // Relief (demande du 29 octobre), adouci : indigo clair en haut, reflet nacré, socle fin et ombre diffuse
-$lift-primary: linear-gradient(180deg, #6B63B8 0%, #4A43A0 45%, $indigo 100%);
-$inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(31, 27, 51, 0.18);
+$lift-primary: linear-gradient(180deg, rgba(118, 110, 196, 0.92) 0%, rgba(74, 67, 160, 0.90) 45%, rgba(58, 52, 128, 0.94) 100%);
+$inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(31, 27, 51, 0.16);
 $shadow-raised: 0 2px 0 rgba(138, 132, 163, 0.35), 0 4px 10px rgba(58, 52, 128, 0.10), 0 14px 30px rgba(58, 52, 128, 0.12);
 $inset-raised: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(58, 52, 128, 0.06);
 $lift-raised: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.70) 100%);
@@ -31,7 +31,7 @@ $radius-card: 24px;
 $radius-popup: 32px;
 
 $touch: 56px;              // cibles tactiles
-$font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; // Roboto via Google Fonts (29 octobre), repli système
 
 // Verre : fond 62 % blanc, flou, bord 1 px, reflet en haut
 @mixin glass($radius: $radius-card) {
