@@ -1,7 +1,8 @@
 // Design system « Nacre » (planche A de la maquette Figma, 28 octobre 2026)
 // Blanc cassé nacré, verre clair, lumière douce. Polices Sora et Manrope.
 
-$nacre-bg: #F7F4EF;        // fond de page, base de calcul des contrastes
+$nacre-bg: #EDEFF5;        // fond de page (29 octobre : nacre froide, pour que le relief se lise), base des contrastes
+$surface: #F2F4F9;         // surface des éléments en relief, à peine plus claire que le fond
 $ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
 $ink-soft: #4B4763;        // texte secondaire, 8,0:1
 $indigo: #3A3480;          // bouton principal, anneau de focus, 10,6:1 en blanc dessus
@@ -12,17 +13,26 @@ $glass-bg: rgba(255, 255, 255, 0.62);
 $glass-border: rgba(255, 255, 255, 0.85);
 $glass-blur: 12px;
 
-$shadow-glass: 0 3px 8px rgba(58, 52, 128, 0.10), 0 14px 36px rgba(58, 52, 128, 0.16);
-$shadow-primary: 0 2px 0 #2D2866, 0 4px 10px rgba(58, 52, 128, 0.22), 0 14px 28px rgba(58, 52, 128, 0.26);
-$shadow-popup: 0 6px 12px rgba(58, 52, 128, 0.12), 0 28px 56px rgba(58, 52, 128, 0.22);
-$shadow-chip: 0 2px 0 #2D2866, 0 4px 8px rgba(58, 52, 128, 0.18), 0 10px 20px rgba(58, 52, 128, 0.22);
+// Relief néomorphique (29 octobre, d'après la planche jointe) : lumière en haut à gauche, ombre en bas à droite,
+// surfaces de la couleur du fond, états enfoncés en creux
+$neu-dark: rgba(141, 148, 182, 0.42);
+$neu-light: rgba(255, 255, 255, 0.96);
+$shadow-neu: 10px 10px 24px $neu-dark, -10px -10px 24px $neu-light;
+$shadow-neu-sm: 6px 6px 14px $neu-dark, -6px -6px 14px $neu-light;
+$shadow-neu-xs: 3px 3px 8px $neu-dark, -3px -3px 8px $neu-light;
+$inset-neu: inset 6px 6px 12px rgba(141, 148, 182, 0.32), inset -6px -6px 12px rgba(255, 255, 255, 0.9);
+$inset-neu-sm: inset 3px 3px 7px rgba(141, 148, 182, 0.32), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
 
-// Relief (demande du 29 octobre), adouci : indigo clair en haut, reflet nacré, socle fin et ombre diffuse
-$lift-primary: linear-gradient(180deg, rgba(118, 110, 196, 0.92) 0%, rgba(74, 67, 160, 0.90) 45%, rgba(58, 52, 128, 0.94) 100%);
-$inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(31, 27, 51, 0.16);
-$shadow-raised: 0 2px 0 rgba(138, 132, 163, 0.35), 0 4px 10px rgba(58, 52, 128, 0.10), 0 14px 30px rgba(58, 52, 128, 0.12);
-$inset-raised: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(58, 52, 128, 0.06);
-$lift-raised: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.70) 100%);
+$shadow-glass: $shadow-neu;
+$shadow-primary: 8px 8px 20px rgba(58, 52, 128, 0.35), -6px -6px 16px rgba(255, 255, 255, 0.85);
+$shadow-popup: 14px 14px 36px rgba(141, 148, 182, 0.5), -10px -10px 30px rgba(255, 255, 255, 0.95);
+$shadow-chip: 6px 6px 14px rgba(58, 52, 128, 0.30), -4px -4px 12px rgba(255, 255, 255, 0.85);
+
+$lift-primary: linear-gradient(135deg, #7A72C6 0%, #4A43A0 50%, $indigo 100%);
+$inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(31, 27, 51, 0.16);
+$shadow-raised: $shadow-neu-sm;
+$inset-raised: inset 0 1px 0 rgba(255, 255, 255, 1);
+$lift-raised: linear-gradient(135deg, #FAFBFE 0%, $surface 100%);
 
 $radius-s: 12px;
 $radius-m: 20px;
@@ -34,13 +44,21 @@ $touch: 56px;              // cibles tactiles
 $font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;          // texte (29 octobre)
 $font-display: "Sora", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;             // titres : géométrique, tech, délicat en maigre
 
-// Verre : fond 62 % blanc, flou, bord 1 px, reflet en haut
+// Verre en relief : surface claire, léger flou, lumière en haut à gauche, ombre en bas à droite
 @mixin glass($radius: $radius-card) {
   position: relative;
-  background: $glass-bg;
+  background: rgba(243, 245, 250, 0.88);
   -webkit-backdrop-filter: blur($glass-blur);
   backdrop-filter: blur($glass-blur);
-  border: 1px solid $glass-border;
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: $radius;
-  box-shadow: $shadow-glass, inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: $shadow-neu, inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+// Creux : un champ ou une piste enfoncés dans la surface
+@mixin sunken($radius: $radius-l) {
+  background: $nacre-bg;
+  border: none;
+  border-radius: $radius;
+  box-shadow: $inset-neu;
 }

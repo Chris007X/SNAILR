@@ -9,6 +9,33 @@
     </div>
   </header>
 
+  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Palmarès », les objectifs les plus terminés, jamais les personnes %>
+  <nav class="segmented" aria-label="Volet">
+    <%= link_to "Moi", realisations_path, class: "segmented-item#{" is-active" unless @palmares}", aria: { current: (@palmares ? nil : "page") } %>
+    <%= link_to "Palmarès", realisations_path(vue: "palmares"), class: "segmented-item#{" is-active" if @palmares}", aria: { current: (@palmares ? "page" : nil) } %>
+  </nav>
+
+  <% if @palmares %>
+    <p class="card-text">Les objectifs que les gens terminent le plus, en nombre. Personne n'est classé, seuls les objectifs le sont.</p>
+    <% if @palmares.empty? %>
+      <p class="note">Aucun objectif terminé pour l'instant.</p>
+    <% else %>
+      <ol class="list palmares">
+        <% @palmares.each_with_index do |p, i| %>
+          <li class="card palmares-row">
+            <span class="palmares-rank" aria-hidden="true"><%= i + 1 %></span>
+            <span class="palmares-text">
+              <span class="card-title"><%= p.titre %></span>
+              <span class="list-meta">
+                <%= [(p.termines.positive? ? "#{p.termines} fois terminé" : nil), (p.semaine.positive? ? "#{p.semaine} cette semaine" : nil), (p.en_chemin.positive? ? "#{p.en_chemin} en chemin" : nil)].compact.join(" · ") %>
+              </span>
+            </span>
+            <%= link_to "Je me lance", accueil_path(objectif: p.titre), class: "palmares-go" %>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+  <% else %>
   <section class="card points-total" aria-label="Votre total">
     <span class="points-total-value"><%= @total %></span>
     <span class="points-total-label">point<%= "s" if @total > 1 %> · <%= @palier_label %></span>
@@ -52,4 +79,5 @@
       <%= link_to "Ce que les points débloquent", partenaires_path, class: "btn-secondary" %>
     <% end %>
   </section>
+  <% end %>
 </div>

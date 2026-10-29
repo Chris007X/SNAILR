@@ -8,5 +8,7 @@ class RealisationsController < ApplicationController
     @total = current_user.total_xp
     @palier_label = Scoring.tier_label(@total)
     @bareme = Scoring.bareme
+    # Volet « Palmarès » : les objectifs, jamais les personnes
+    @palmares = Objective.palmares if params[:vue] == "palmares"
   end
 end

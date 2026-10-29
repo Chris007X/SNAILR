@@ -25,6 +25,21 @@ class Objective < ApplicationRecord
   scope :principal, -> { where(principal: true) }
   scope :open, -> { where(status: %w[in_creation in_progress]) }
 
+  # Palmarès des objectifs (29 octobre) : les intitulés les plus terminés, en nombres, sans jamais classer une personne.
+  # Les intitulés sont regroupés sans accent ni casse ; « cette semaine » s'appuie sur la date de dernière mise à jour.
+  Palmares = Struct.new(:titre, :termines, :semaine, :en_chemin, keyword_init: true)
+  def self.palmares(limit: 10, since: 7.days.ago)
+    rows = where(status: %w[completed in_progress]).pluck(:title, :status, :updated_at)
+    rows.group_by { |title, _, _| ObjectifRecommande.normalize(title) }.map do |_, items|
+      Palmares.new(
+        titre: items.first[0],
+        termines: items.count { |_, status, _| status == "completed" },
+        semaine: items.count { |_, status, at| status == "completed" && at >= since },
+        en_chemin: items.count { |_, status, _| status == "in_progress" }
+      )
+    end.sort_by { |p| [-p.termines, -p.en_chemin, p.titre] }.first(limit)
+  end
+
   # Objectifs partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
   def self.shared_titles(except_user: nil)
     scope = where(partage: true).joins(:user).where(users: { majeur: true })
