@@ -1,4 +1,30 @@
 module ApplicationHelper
+  # Spirale de l'écran d'attente : même calcul que spiral_controller.js (5 tours, r = maxR·e^(-0,17·(5·2π - t)),
+  # angle π - t, centre et rayon d'un cadre de 300 px), pour que l'attente se fonde dans la spirale qui arrive.
+  # Les étapes sont réparties sur la longueur : la première au bout extérieur, la dernière au centre.
+  SPIRAL_BOX = 300
+  def loading_spiral(steps_count = 5, scale: 1.0)
+    turns = 5
+    samples = 400
+    c = SPIRAL_BOX / 2.0
+    max_r = SPIRAL_BOX * 0.47 * scale
+    full = turns * 2 * Math::PI
+    pts = (0..samples).map do |i|
+      t = i.to_f / samples * full
+      r = max_r * Math.exp(-0.17 * (full - t))
+      [c + r * Math.cos(Math::PI - t), c + r * Math.sin(Math::PI - t)]
+    end
+    cum = [0.0]
+    pts.each_cons(2) { |(x1, y1), (x2, y2)| cum << cum.last + Math.hypot(x2 - x1, y2 - y1) }
+    total = cum.last
+    dots = (0...steps_count).map do |i|
+      frac = steps_count > 1 ? (steps_count - 1 - i).to_f / (steps_count - 1) : 0.5
+      j = cum.index { |v| v >= frac * total } || pts.size - 1
+      { position: i + 1, x: pts[j][0].round(1), y: pts[j][1].round(1), frac: frac }
+    end
+    { path: "M " + pts.map { |x, y| "#{x.round(1)} #{y.round(1)}" }.join(" L "), dots: dots }
+  end
+
   # Typologie des étapes (US20, partie 17.4 du dossier)
   KIND_LABELS = {
     "action" => "Action",

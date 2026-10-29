@@ -114,31 +114,38 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
-  min-height: 300px;
 
-  // La spirale se trace en 2,4 s, puis respire ; les cinq points apparaissent un à un
-  .loading-spiral { width: 180px; height: 180px; }
+  .loading-spiral { width: 100%; height: 100%; display: block; overflow: visible; }
 
+  // Mêmes couleurs que le canvas de la spirale
+  .loading-path-faint { fill: none; stroke: rgba(58, 52, 128, 0.12); stroke-width: 0.6; }
+
+  // Le trait se trace en 10 s, la durée moyenne du découpage, puis respire jusqu'à l'arrivée de la spirale
   .loading-path {
     fill: none;
-    stroke: $indigo;
+    stroke: rgba(58, 52, 128, 0.35);
     stroke-width: 1.2;
     stroke-linecap: round;
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
-    animation: draw-spiral 2.4s ease-out forwards, breathe 2.4s ease-in-out 2.4s infinite;
+    animation: draw-spiral 10s cubic-bezier(0.35, 0, 0.25, 1) forwards, breathe 2.4s ease-in-out 10s infinite;
   }
 
+  // Les points ont la taille et le style de ceux de la spirale : 32 px, l'étape 1 à 52 px
   .loading-dot {
-    fill: #FFFFFF;
-    stroke: $indigo;
-    stroke-width: 1.2;
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
     animation: pop-dot 0.5s ease-out forwards;
+
+    circle { fill: rgba(255, 255, 255, 0.85); stroke: $line; stroke-width: 1.5; }
+    text { font-family: $font; font-size: 13px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
+
+    &.is-first {
+      circle { fill: #FFFFFF; stroke: $indigo; stroke-width: 2; }
+      text { font-size: 16px; fill: $indigo; }
+    }
   }
 
   .loading-text {
@@ -156,11 +163,10 @@
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @keyframes pop-dot {
   0%   { opacity: 0; transform: scale(0.2); }
-  70%  { opacity: 1; transform: scale(1.25); }
+  70%  { opacity: 1; transform: scale(1.2); }
   100% { opacity: 1; transform: scale(1); }
 }
 
-// Mouvement réduit : la spirale et ses points sont là d'emblée
 @media (prefers-reduced-motion: reduce) {
   .spiral-loading .loading-path { stroke-dashoffset: 0; animation: none; }
   .spiral-loading .loading-dot { opacity: 1; animation: none; }
@@ -298,3 +304,13 @@
 
 .score { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .score-badges { font-size: 1rem; color: $ink-soft; }
+
+// L'objectif en titre de l'écran de la spirale (demande du 29 octobre)
+.objective-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: $ink;
+  margin: 2px 0 0;
+}

@@ -80,8 +80,14 @@ a { color: $ink; }
 
 // Le mot SnailR, lien vers l'accueil, à la même place sur chaque écran (US26)
 .brand-link {
-  display: inline-block;
-  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -10px;
+  font-size: 1.625rem;
+  line-height: 1;
   font-weight: 600;
   color: $ink;
   text-decoration: none;

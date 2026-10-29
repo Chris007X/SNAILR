@@ -10,10 +10,9 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">
-        <% if failed || steps.empty? %><%= parent ? "Étape #{parent.position}" : "Votre objectif" %><% elsif current %><%= level %> <%= current.position %> sur <%= steps.size %><% else %><%= parent ? "Étape #{parent.position} terminée" : "Objectif terminé" %><% end %>
-      </p>
-      <p class="screen-sub"><%= parent ? parent.title : objective.title %></p>
+      <% if parent %><p class="screen-sub">Étape <%= parent.position %> de « <%= objective.title.truncate(40) %> »</p><% end %>
+      <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
+      <% if !failed && steps.any? && current.nil? %><p class="screen-sub"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
     </div>
     <%= render "shared/menu" %>
   </header>
@@ -33,16 +32,23 @@
       <% end %>
     </div>
   <% elsif steps.empty? %>
-    <%# Attente du découpage : la spirale se dessine, ses cinq étapes apparaissent une à une, et une phrase dit ce qui se passe %>
+    <%# Attente du découpage : la spirale de l'écran suivant se trace du centre vers l'extérieur pendant toute l'attente,
+        ses étapes apparaissent quand le trait les atteint, et une phrase dit ce qui se passe %>
+    <% main = loading_spiral %>
+    <% inner = loading_spiral(scale: 0.85) %>
     <div class="spiral-loading" data-controller="loading" data-loading-sub-value="<%= parent.present? %>">
-      <svg class="loading-spiral" viewBox="0 0 100 100" aria-hidden="true">
-        <path class="loading-path" pathLength="100" d="M 48.5 50.0 L 48.5 50.2 L 48.5 50.4 L 48.5 50.6 L 48.6 50.8 L 48.6 51.0 L 48.8 51.2 L 48.9 51.3 L 49.0 51.5 L 49.2 51.7 L 49.4 51.8 L 49.6 51.9 L 49.9 51.9 L 50.1 52.0 L 50.4 52.0 L 50.6 52.0 L 50.9 51.9 L 51.2 51.8 L 51.4 51.7 L 51.6 51.5 L 51.9 51.4 L 52.1 51.1 L 52.2 50.9 L 52.4 50.6 L 52.5 50.3 L 52.6 50.0 L 52.6 49.7 L 52.6 49.3 L 52.5 49.0 L 52.5 48.7 L 52.3 48.3 L 52.1 48.0 L 51.9 47.7 L 51.6 47.4 L 51.3 47.2 L 51.0 47.0 L 50.6 46.8 L 50.2 46.7 L 49.8 46.6 L 49.4 46.6 L 48.9 46.6 L 48.5 46.7 L 48.0 46.9 L 47.6 47.1 L 47.2 47.4 L 46.8 47.7 L 46.5 48.1 L 46.2 48.5 L 45.9 49.0 L 45.7 49.5 L 45.6 50.0 L 45.6 50.6 L 45.6 51.1 L 45.7 51.7 L 45.8 52.3 L 46.1 52.9 L 46.4 53.4 L 46.8 53.9 L 47.2 54.4 L 47.7 54.8 L 48.3 55.2 L 49.0 55.5 L 49.6 55.7 L 50.4 55.8 L 51.1 55.8 L 51.9 55.7 L 52.6 55.6 L 53.4 55.3 L 54.1 55.0 L 54.8 54.5 L 55.4 54.0 L 56.0 53.3 L 56.5 52.6 L 56.9 51.8 L 57.3 50.9 L 57.5 50.0 L 57.6 49.0 L 57.6 48.1 L 57.4 47.1 L 57.1 46.1 L 56.7 45.1 L 56.2 44.2 L 55.5 43.3 L 54.8 42.5 L 53.9 41.8 L 52.9 41.2 L 51.8 40.7 L 50.6 40.3 L 49.4 40.1 L 48.1 40.1 L 46.8 40.2 L 45.5 40.5 L 44.2 40.9 L 43.0 41.5 L 41.8 42.3 L 40.7 43.3 L 39.7 44.4 L 38.9 45.6 L 38.2 47.0 L 37.6 48.4 L 37.2 50.0 L 37.1 51.6 L 37.1 53.3 L 37.3 55.0 L 37.8 56.7 L 38.5 58.4 L 39.4 59.9 L 40.5 61.4 L 41.9 62.8 L 43.4 64.0 L 45.1 65.0 L 47.0 65.9 L 49.0 66.5 L 51.1 66.8 L 53.2 66.9 L 55.4 66.7 L 57.7 66.3 L 59.8 65.5 L 62.0 64.5 L 64.0 63.1 L 65.8 61.5 L 67.5 59.6 L 69.0 57.5 L 70.2 55.2 L 71.2 52.7 L 71.8 50.0 L 72.1 47.2 L 72.0 44.3 L 71.6 41.5 L 70.8 38.6 L 69.6 35.8 L 68.0 33.1 L 66.1 30.5 L 63.8 28.2 L 61.2 26.1 L 58.3 24.4 L 55.2 22.9 L 51.8 21.9 L 48.2 21.3 L 44.5 21.1 L 40.7 21.5 L 36.9 22.3 L 33.2 23.6 L 29.6 25.4 L 26.2 27.6 L 23.0 30.4 L 20.1 33.6 L 17.6 37.2 L 15.5 41.1 L 13.9 45.4 L 12.8 50.0 L 12.3 54.8 L 12.4 59.6 L 13.2 64.6 L 14.5 69.5 L 16.6 74.3 L 19.2 78.9 L 22.5 83.2 L 26.4 87.2 L 30.8 90.7 L 35.8 93.7" />
-        <circle class="loading-dot" style="animation-delay: 0.53s" cx="40.7" cy="43.3" r="3.2" />
-        <circle class="loading-dot" style="animation-delay: 1.01s" cx="69.0" cy="57.5" r="3.7" />
-        <circle class="loading-dot" style="animation-delay: 1.49s" cx="44.5" cy="21.1" r="4.2" />
-        <circle class="loading-dot" style="animation-delay: 1.92s" cx="12.8" cy="50.0" r="4.7" />
-        <circle class="loading-dot" style="animation-delay: 2.33s" cx="30.8" cy="90.7" r="5.1" />
-      </svg>
+      <div class="spiral-stage">
+        <svg class="loading-spiral" viewBox="0 0 <%= ApplicationHelper::SPIRAL_BOX %> <%= ApplicationHelper::SPIRAL_BOX %>" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path class="loading-path-faint" d="<%= inner[:path] %>" />
+          <path class="loading-path" pathLength="100" d="<%= main[:path] %>" />
+          <% main[:dots].reverse_each do |dot| %>
+            <g class="loading-dot<%= " is-first" if dot[:position] == 1 %>" style="animation-delay: <%= (dot[:frac] * 10).round(2) %>s">
+              <circle cx="<%= dot[:x] %>" cy="<%= dot[:y] %>" r="<%= dot[:position] == 1 ? 26 : 16 %>" />
+              <text x="<%= dot[:x] %>" y="<%= dot[:y] %>" dy="0.35em"><%= dot[:position] %></text>
+            </g>
+          <% end %>
+        </svg>
+      </div>
       <p class="loading-text" role="status" aria-live="polite" data-loading-target="text"><%= parent ? "Je redécoupe cette étape" : "Je cherche votre première étape" %></p>
       <p class="loading-sub" aria-hidden="true">Une dizaine de secondes</p>
     </div>

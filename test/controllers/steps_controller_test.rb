@@ -277,7 +277,8 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     @steps[0].update!(substeps_status: "ready")
 
     get step_path(@steps[0])
-    assert_select ".screen-kicker", "Sous-étape 1 sur 2"
+    assert_select ".objective-heading", "Jouer la gamme numéro 1"
+    assert_select ".screen-kicker", 0
     assert_select ".btn-complete[data-step-id=?]", subs[0].id.to_s
     assert_select ".split-box", 0
 
@@ -325,7 +326,8 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".btn-complete", 1
     assert_select ".btn-complete[data-step-id=?]", @steps[1].id.to_s
     assert_select ".current-title", "Jouer la gamme numéro 2"
-    assert_select ".screen-kicker", "Étape 2 sur 5"
+    assert_select ".objective-heading", "Apprendre le piano"
+    assert_select ".screen-kicker", 0, "plus de « Étape 2 sur 5 »"
     assert_select ".spiral-closing[hidden] .card-text", "Rien d'autre à faire aujourd'hui."
     assert_select ".progress-label", "1 sur 5 étapes"
   end
