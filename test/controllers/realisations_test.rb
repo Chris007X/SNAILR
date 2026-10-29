@@ -5,7 +5,6 @@ class RealisationsTest < ActionDispatch::IntegrationTest
   test "la page rassemble les étapes faites avec leur date, les défis terminés à part, sans détailler ce qui reste" do
     get root_path
     user = User.last
-    assert_select ".tabbar-item", 5, "la barre d'onglets est là dès le départ"
 
     en_cours = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     (1..5).each { |n| en_cours.steps.create!(position: n, title: "Jouer la gamme numéro #{n}") }
@@ -19,6 +18,7 @@ class RealisationsTest < ActionDispatch::IntegrationTest
 
     get realisations_path
     assert_response :success
+    assert_select ".tabbar-item", 5, "la barre d'onglets est là dès le départ"
     assert_select ".screen-kicker", "Réalisations"
     assert_select ".tabbar-item.is-active[href=?]", realisations_path
 

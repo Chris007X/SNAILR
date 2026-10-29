@@ -53,7 +53,7 @@
   <% else %>
   <% progress = (done_count * 100.0 / steps.size).round %>
   <% steps_json = steps.map { |s|
-       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind,
+       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind, duration: s.duration_min.to_i,
          aides: (s.reponse? ? s.aides_count : 0), essais: (s.reponse? ? s.reponses.count : 0),
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
@@ -81,11 +81,29 @@
     <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
         « C'est fait » ne vaut que pour une étape, jamais pour le défi entier. %>
     <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
+      <% minutee = current && !current.reponse? && current.duration_min.to_i.positive? %>
       <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
+        <%# « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, « C'est fait » vient quand c'est fait %>
+        <div class="step-timer" data-spiral-target="timer" hidden>
+          <span class="step-timer-time" data-spiral-target="timerTime">00:00</span>
+          <span class="step-timer-hint" data-spiral-target="timerHint">Ça tourne. Revenez quand c'est fait.</span>
+        </div>
+        <button type="button" class="btn-primary btn-start"
+                data-spiral-target="startButton"
+                data-action="spiral#start"
+                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee %>>Je commence</button>
         <button type="button" class="btn-primary btn-complete"
                 data-spiral-target="completeButton"
                 data-action="spiral#complete"
-                data-step-id="<%= current&.id %>"<%= " hidden" if current&.reponse? && current.aides_count < 2 %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
+                data-step-id="<%= current&.id %>"<%= " hidden" if minutee || (current&.reponse? && current.aides_count < 2) %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
+        <button type="button" class="btn-text btn-already"
+                data-spiral-target="alreadyButton"
+                data-action="spiral#complete"
+                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee %>>C'est déjà fait</button>
+        <button type="button" class="btn-text btn-stop"
+                data-spiral-target="stopButton"
+                data-action="spiral#stopTimer"
+                data-step-id="<%= current&.id %>" hidden>Arrêter le minuteur</button>
         <div class="btn-row">
           <button type="button" class="btn-secondary btn-shrink"
                   data-spiral-target="shrinkButton"
@@ -132,7 +150,9 @@
 
     <%# Bandeau de clôture (US04) %>
     <div class="card spiral-closing" role="status" data-spiral-target="closing" hidden>
+      <span class="spiral-closing-check" aria-hidden="true">✓</span>
       <p class="card-title" data-spiral-target="closingTitle">Étape faite.</p>
+      <p class="spiral-closing-points" data-spiral-target="closingPoints" hidden></p>
       <p class="card-text">Rien d'autre à faire aujourd'hui.</p>
     </div>
 

@@ -170,3 +170,12 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - Catalogue : douze objectifs par catégorie dans `config/objectifs_recommandes.yml`, à relire par Christophe. Les puces de catégories ont quitté le haut d'Explorer, les volets suffisent.
 - « Soumettre un défi », dans l'onglet Mes défis : une personne majeure propose un défi ou une étape (`Proposition`), tout le monde vote (une voix par personne, `PropositionVote`), le compte est visible ; à `Proposition::SEUIL` (10) votes la proposition entre dans sa catégorie d'Explorer, avec la source `communaute`.
 - Un intitulé de tendance n'est montré que s'il vient du catalogue ou d'un objectif partagé par une personne majeure.
+
+## Ajout du 29 octobre, soir : l'entrée, le minuteur, l'après-étape
+
+- **L'entrée** (`/bienvenue`, `BienvenueController`) : deux écrans avant la première saisie, la promesse puis une seule question, l'âge. La réponse règle `majeur` et `onboarded_at`. On la saute si la personne arrive par un lien partagé (`?objectif=`) ou a déjà un défi.
+- **Plus d'interrupteur A/B visible.** `variante` vaut B par défaut (migration), la version A reste servie aux personnes mineures par `User#variant` ; `?version=A` reste pour les essais. Compte ne règle plus que l'âge et l'accord pour les offres.
+- **« Je commence »** dans la fenêtre de l'étape quand elle a une durée : minuteur sur la durée, gardé en mémoire locale, « C'est fait » n'apparaît qu'après ; « C'est déjà fait » pour ce qui a été fait ailleurs ; événement `etape_commencee`. Jamais de reproche quand le temps est passé.
+- **L'après-étape séquencé** : la carte de clôture seule, avec la coche et les points gagnés, puis « Où et quand », puis la bulle « Voir tout le chemin ». L'invitation à laisser son e-mail attend la visite suivante (dix minutes au moins après la dernière étape faite).
+- **« Proposer dans Explorer » retiré** de Mes défis, avec le volet « Partagés par d'autres personnes » ; la route `toggle_share` et la colonne `partage` restent, les tendances n'affichent un intitulé hors catalogue que s'il a été partagé par un adulte.
+- **Explorer** : « Ce qui rapporte le plus » ne montre que les étapes de la personne elle-même.

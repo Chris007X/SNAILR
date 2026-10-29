@@ -111,24 +111,4 @@
     </details>
   <% end %>
 
-  <details class="card explorer-block">
-    <summary class="explorer-summary">
-      <h2 class="card-title" id="explorer-partages">Partagés par d'autres personnes</h2>
-      <span class="explorer-count"><%= @shared.size %></span>
-      <span class="explorer-chevron" aria-hidden="true"></span>
-    </summary>
-    <% if @shared.empty? %>
-      <p class="card-text">Personne n'a encore partagé de défi. Vous pouvez partager les vôtres depuis Mes défis.</p>
-    <% else %>
-      <ul class="list explorer-list" id="explorer-list-partages">
-        <% @shared.each do |title, categorie| %>
-          <li class="explorer-row">
-            <%= button_to title, objectives_path, method: :post, class: "btn-text explorer-item",
-                          params: { "objective[title]" => title, "objective[categorie]" => categorie.to_s, source: "utilisateurs" },
-                          form: { data: { turbo: false } } %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-  </details>
 </div>

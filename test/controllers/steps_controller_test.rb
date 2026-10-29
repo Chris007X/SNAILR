@@ -331,4 +331,19 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".spiral-closing[hidden] .card-text", "Rien d'autre à faire aujourd'hui."
     assert_select ".progress-label", "1 sur 5 étapes"
   end
+
+  test "une étape avec une durée propose « Je commence » avant « C'est fait » (29 octobre)" do
+    @steps[0].update!(duration_min: 20)
+    get objective_path(@objective)
+    assert_select ".btn-start:not([hidden])", "Je commence"
+    assert_select ".btn-complete[hidden]", "C'est fait"
+    assert_select ".btn-already:not([hidden])", "C'est déjà fait"
+    assert_select ".step-timer[hidden]"
+    assert_select ".spiral-closing .spiral-closing-points[hidden]"
+
+    @steps[0].update!(duration_min: nil)
+    get objective_path(@objective)
+    assert_select ".btn-start[hidden]"
+    assert_select ".btn-complete:not([hidden])", "C'est fait"
+  end
 end

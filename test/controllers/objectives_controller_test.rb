@@ -7,7 +7,10 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_difference("User.count", 1) do
       get new_objective_path
     end
+    assert_redirected_to bienvenue_path, "la première fois, l'entrée passe avant la saisie"
 
+    passer_bienvenue
+    get new_objective_path
     assert_response :success
     assert_select "label[for=objective-search]", "Mon défi, en une phrase"
     assert_select "button[type=submit]", "Je me lance"
@@ -40,6 +43,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "au retour, la racine ouvre la spirale du défi principal en cours" do
+    passer_bienvenue
     get root_path
     assert_response :success
     assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
@@ -166,6 +170,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "la recherche de l'accueil répond en JSON et un défi recommandé garde sa catégorie (US22)" do
+    passer_bienvenue
     get accueil_path
     assert_select "input#objective-search[role=combobox][aria-controls=search-results]"
     assert_select "label[for=objective-search]", "Mon défi, en une phrase"

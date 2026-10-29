@@ -381,3 +381,64 @@
 }
 
 .spiral-done { font-size: 1rem; font-weight: 600; color: $amber; }
+
+// « Je commence » (29 octobre) : le minuteur, en creux, et les deux liens discrets
+.step-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+
+  .step-timer-time {
+    font-family: $font-display;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .step-timer-hint { font-size: 0.875rem; color: $ink-soft; text-align: center; }
+}
+
+.step-actions .btn-already, .step-actions .btn-stop { align-self: center; }
+
+// La fête : la carte de clôture arrive en relief avec sa coche et les points gagnés
+.spiral-closing {
+  align-items: center;
+  text-align: center;
+
+  .spiral-closing-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
+    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.8);
+  }
+
+  .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
+
+  &.is-celebrating { animation: celebrate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  &.is-celebrating .spiral-closing-check { animation: celebrate-check 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.1s both; }
+}
+
+@keyframes celebrate { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes celebrate-check { 0% { transform: scale(0.3) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check { animation: none; }
+}

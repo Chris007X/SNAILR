@@ -17,6 +17,8 @@ class ObjectivesController < ApplicationController
     redirect_to objectives_path, notice: @objective.partage ? "« #{@objective.title.truncate(40)} » est partagé, anonymement" : "« #{@objective.title.truncate(40)} » n'est plus partagé"
   end
 
+  before_action :bienvenue_first, only: [:home, :new]
+
   # Au retour (US05, Q1) : la spirale du défi principal s'il est ouvert,
   # sinon la saisie, avec « Défi terminé. Un autre ? » si le principal est fini.
   def home
@@ -79,6 +81,14 @@ class ObjectivesController < ApplicationController
   end
 
   private
+
+  # L'entrée (29 octobre) : la première fois, la promesse et l'âge passent avant la saisie.
+  # Sauf si la personne arrive par un lien partagé avec un défi déjà écrit, ou a déjà un défi.
+  def bienvenue_first
+    return if current_user.onboarded_at.present? || params[:objectif].present? || current_user.objectives.exists?
+
+    redirect_to bienvenue_path
+  end
 
   def set_objective
     @objective = current_user.objectives.find(params[:id])

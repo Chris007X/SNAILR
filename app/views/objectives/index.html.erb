@@ -52,12 +52,7 @@
             <% if !objective.principal? && objective.open? %>
               <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
             <% end %>
-            <%# « Partager mon défi, anonymement » (US15), jamais proposé à une personne mineure %>
-            <% unless current_user.mineur? %>
-              <%= button_to objective.partage ? "Retirer d'Explorer" : "Proposer dans Explorer",
-                            toggle_share_objective_path(objective), method: :patch, class: "btn-small btn-share",
-                            aria: { pressed: objective.partage.to_s } %>
-            <% end %>
+            <%# « Proposer dans Explorer » retiré le 29 octobre : le partage passe par l'icône, Explorer vit du catalogue et des votes %>
             <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
                           form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
                           aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>

@@ -17,19 +17,15 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     minor.objectives.create!(title: "Défi d'une personne mineure", status: :in_progress, partage: true)
   end
 
-  test "partager un défi depuis Mes défis, jamais pour une personne mineure" do
+  test "plus de bouton « Proposer dans Explorer » dans Mes défis (29 octobre) ; la route reste, jamais pour une personne mineure" do
     get objectives_path
-    assert_select ".btn-share[aria-pressed=false]", "Proposer dans Explorer"
+    assert_select ".btn-share", 0
 
     patch toggle_share_objective_path(@mine)
     assert_redirected_to objectives_path
     assert @mine.reload.partage
-    get objectives_path
-    assert_select ".btn-share[aria-pressed=true]", "Retirer d'Explorer"
 
     @user.update!(majeur: false)
-    get objectives_path
-    assert_select ".btn-share", 0
     patch toggle_share_objective_path(@mine)
     assert @mine.reload.partage, "aucun changement pour une personne mineure"
   end
@@ -42,11 +38,10 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     assert_select ".screen-kicker", "Explorer"
     assert_select "input#objective-search[role=combobox]"
     assert_select "#explorer-list-apprendre .explorer-item", { text: "Apprendre le piano", count: 1 }, "le défi recommandé par l'app"
-    assert_select "#explorer-list-partages .explorer-item", { text: "Apprendre le piano", count: 0 }, "pas ma copie partagée"
-    assert_select ".explorer-item", "Courir un semi-marathon"
+    assert_select "#explorer-partages", 0, "plus de volet « Partagés par d'autres personnes »"
+    assert_select "#explorer-list-une .explorer-item", { text: "Courir un semi-marathon", count: 1 }, "partagé par un adulte : dans les tendances"
     assert_select ".explorer-item", { text: "Défi gardé pour soi", count: 0 }
     assert_select ".explorer-item", { text: "Défi d'une personne mineure", count: 0 }
-    assert_select "form[action=?] input[name=source][value=utilisateurs]", objectives_path
 
     get accueil_path
     assert_select "a[href=?]", explorer_path, text: "Tout explorer"

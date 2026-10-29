@@ -51,7 +51,7 @@
       <main id="main-content">
         <%= yield %>
       </main>
-      <%= render "shared/tabbar" unless devise_controller? %>
+      <%= render "shared/tabbar" unless devise_controller? || controller_name == "bienvenue" %>
     </div>
   </div>
 </body>

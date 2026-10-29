@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   root to: "objectives#home"
   # Accueil (US26) : saisie, recherche et accès à Mes objectifs, depuis le mot SnailR sur chaque écran
   get "accueil", to: "objectives#new", as: :accueil
+  # L'entrée (29 octobre) : la promesse, puis l'âge, avant la première saisie
+  get "bienvenue", to: "bienvenue#show", as: :bienvenue
+  post "bienvenue", to: "bienvenue#create"
   get "recherche", to: "recherches#index", as: :recherche
   # Explorer (US15) : objectifs recommandés par l'app et partagés par d'autres
   get "explorer", to: "explorer#show", as: :explorer

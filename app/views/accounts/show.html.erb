@@ -13,21 +13,12 @@
   <% end %>
 
   <%= form_with model: current_user, url: compte_path, method: :patch, class: "card" do |f| %>
-    <fieldset>
-      <legend>Version de SnailR</legend>
-      <% User::VARIANTS.each do |variant| %>
-        <label class="choice">
-          <%= f.radio_button :variante, variant %>
-          <span>Version <%= variant %><%= " : points et badges" if variant == "B" %></span>
-        </label>
-      <% end %>
-      <p class="card-text">La version B est réservée aux personnes de 18 ans ou plus : tant que la case ci-dessous n'est pas cochée, c'est la version A qui est servie.</p>
-    </fieldset>
-
+    <%# Plus d'interrupteur A/B visible (29 octobre) : la version avec points est servie aux personnes majeures %>
     <label class="choice">
       <%= f.check_box :majeur %>
       <span>J'ai 18 ans ou plus</span>
     </label>
+    <p class="card-text">Les points, les paliers et les offres des partenaires sont réservés aux personnes de 18 ans ou plus.</p>
 
     <%# Offres partenaires (US17) : accord explicite, jamais pour une personne mineure, aucune offre tant qu'aucun partenaire n'est signé %>
     <% unless current_user.mineur? %>
@@ -41,8 +32,6 @@
     <div style="height: 8px"></div>
     <%= f.button "Enregistrer", type: :submit, class: "btn-primary" %>
   <% end %>
-
-  <p class="card-text account-current">Version servie aujourd'hui : <strong><%= current_user.variant %></strong></p>
 
   <p class="card-text">Vos défis et vos réponses aux étapes sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, sans aucun identifiant.</p>
 

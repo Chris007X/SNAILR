@@ -5,9 +5,7 @@ class AccountsController < ApplicationController
 
   def update
     if current_user.update(account_params)
-      message = "Réglages enregistrés : version #{current_user.variant} servie"
-      message += ". Cochez « J'ai 18 ans ou plus » pour la version B" if current_user.mineur? && current_user.variante == "B"
-      redirect_to compte_path, notice: message
+      redirect_to compte_path, notice: current_user.majeur? ? "Réglages enregistrés : points et offres actifs" : "Réglages enregistrés"
     else
       render :show, status: :unprocessable_entity
     end
@@ -16,7 +14,8 @@ class AccountsController < ApplicationController
   private
 
   def account_params
-    permitted = params.expect(user: [:variante, :majeur, :offres_ok])
+    # La variante ne se règle plus ici (29 octobre) : B par défaut, A pour une personne mineure ; ?version= reste pour les essais
+    permitted = params.expect(user: [:majeur, :offres_ok])
     # Jamais d'offres pour une personne mineure (US17)
     permitted[:offres_ok] = false unless permitted.fetch(:majeur, current_user.majeur? ? "1" : "0") == "1"
     permitted

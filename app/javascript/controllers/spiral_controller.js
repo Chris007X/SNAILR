@@ -15,12 +15,15 @@ export default class extends Controller {
     "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
     "emailInvite", "emailInput", "emailFeedback",
     "answerForm", "answerHelp", "answerSubmit",
-    "hint", "hintPosition", "actionsHolder"
+    "hint", "hintPosition", "actionsHolder",
+    "timer", "timerTime", "timerHint", "startButton", "alreadyButton", "stopButton", "closingPoints"
   ]
   static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
+  static TIMER_KEY = "snailr_minuteur"
+  static LAST_DONE_KEY = "snailr_derniere_etape_at"
 
   connect() {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
@@ -28,7 +31,89 @@ export default class extends Controller {
     this.listenForPinch()
     this.listenForModals()
     if (this.steps.some(s => s.done)) this.maybeShowBubble()
-    if (this.hasEmailInviteTarget && this.flag(this.constructor.EMAIL_KEY)) this.emailInviteTarget.hidden = true
+    // L'e-mail (US09) se propose à la visite suivante, jamais dans la foulée d'une étape faite
+    if (this.hasEmailInviteTarget) this.emailInviteTarget.hidden = this.flag(this.constructor.EMAIL_KEY) || this.justDone() || !this.steps.some(s => s.done)
+    if (this.currentIdValue) this.refreshActions(this.currentIdValue)
+  }
+
+  // --- « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, gardé en mémoire locale,
+  //     « C'est fait » n'arrive qu'après. « C'est déjà fait » reste là pour ce qui a été fait ailleurs.
+
+  refreshActions(stepId) {
+    const step = this.step(stepId)
+    if (!step || !this.hasStartButtonTarget) return
+    const timed = step.kind !== "reponse" && (step.duration || 0) > 0
+    const running = timed && !!this.timerStart(stepId)
+    const isAnswer = step.kind === "reponse"
+
+    this.startButtonTarget.hidden = !timed || running
+    this.alreadyButtonTarget.hidden = !timed || running
+    this.stopButtonTarget.hidden = !running
+    this.timerTarget.hidden = !running
+    this.completeButtonTarget.hidden = (timed && !running) || (isAnswer && (step.aides || 0) < 2)
+    ;[this.startButtonTarget, this.alreadyButtonTarget, this.stopButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+
+    running ? this.tick(stepId) : this.clearTick()
+  }
+
+  start(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    const step = this.step(stepId)
+    this.setTimerStart(stepId, Date.now())
+    this.track("etape_commencee", { etape_id: stepId, numero: step ? step.position : "", duree: step ? step.duration : "" })
+    this.refreshActions(stepId)
+  }
+
+  stopTimer(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    this.setTimerStart(stepId, null)
+    this.refreshActions(stepId)
+    this.showHint(this.step(stepId))
+  }
+
+  tick(stepId) {
+    this.clearTick()
+    const step = this.step(stepId)
+    const render = () => {
+      const start = this.timerStart(stepId)
+      if (!start || !step) { this.clearTick(); return }
+      const left = step.duration * 60 * 1000 - (Date.now() - start)
+      const shown = Math.max(left, 0)
+      const m = Math.floor(shown / 60000), sec = Math.floor((shown % 60000) / 1000)
+      const text = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+      this.timerTimeTarget.textContent = text
+      this.timerHintTarget.textContent = left > 0 ? "Ça tourne. Revenez quand c'est fait." : "Le temps est passé, et alors ? Finissez tranquillement."
+      if (this.hasHintTarget) this.hintTarget.innerHTML = `Étape <strong data-spiral-target="hintPosition">${step.position}</strong> en cours · ${text}`
+    }
+    render()
+    this.timerInterval = setInterval(render, 1000)
+  }
+
+  clearTick() {
+    if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null }
+  }
+
+  timerStart(stepId) {
+    try { return (JSON.parse(localStorage.getItem(this.constructor.TIMER_KEY) || "{}"))[stepId] || null } catch (_) { return null }
+  }
+
+  setTimerStart(stepId, at) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.constructor.TIMER_KEY) || "{}")
+      if (at) all[stepId] = at; else delete all[stepId]
+      localStorage.setItem(this.constructor.TIMER_KEY, JSON.stringify(all))
+    } catch (_) {}
+  }
+
+  // Une étape vient d'être faite il y a moins de dix minutes : pas d'autre sollicitation dans la foulée
+  justDone() {
+    try { return Date.now() - Number(localStorage.getItem(this.constructor.LAST_DONE_KEY) || 0) < 10 * 60 * 1000 } catch (_) { return false }
+  }
+
+  showHint(step) {
+    if (!this.hasHintTarget || !step) return
+    this.hintTarget.innerHTML = `Touchez l'étape <strong data-spiral-target="hintPosition">${step.position}</strong> pour ${this.steps.some(s => s.done) ? "continuer" : "commencer"}`
+    this.hintTarget.hidden = false
   }
 
   // --- Compte léger (US09) : l'e-mail après la première étape faite, jamais avant
@@ -222,6 +307,9 @@ export default class extends Controller {
     if (!response.ok) { button.disabled = false; return }
 
     const data = await response.json()
+    this.setTimerStart(stepId, null)
+    this.clearTick()
+    try { localStorage.setItem(this.constructor.LAST_DONE_KEY, String(Date.now())) } catch (_) {}
     // La fenêtre se ferme : la jauge, le point suivant et la clôture se voient sur la spirale
     this.closeModalOf(button)
     await this.afterCompletion(data, stepId)
@@ -296,13 +384,23 @@ export default class extends Controller {
     this.setCurrent(data.next_step_id)
     await this.wait(reduced ? 0 : 800)
 
-    // 3. Clôture, score en B, bulle, intention
+    // 3. La fête, seule : la carte de clôture avec les points gagnés, deux secondes (29 octobre)
     if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite."
+    if (this.hasClosingPointsTarget) {
+      const gagnes = data.score && data.score.gagnes
+      this.closingPointsTarget.textContent = gagnes ? `+${gagnes} point${gagnes > 1 ? "s" : ""}` : ""
+      this.closingPointsTarget.hidden = !gagnes
+    }
     this.closingTarget.hidden = false
+    this.closingTarget.classList.remove("is-celebrating")
+    void this.closingTarget.offsetWidth
+    this.closingTarget.classList.add("is-celebrating")
     if (data.score) this.updateScore(data.score)
-    this.maybeShowBubble()
+    await this.wait(reduced ? 0 : 1800)
+
+    // 4. Puis « Où et quand » (US21). La bulle « Voir tout le chemin » vient après, l'e-mail à la visite suivante.
     if (data.next_step_id) this.askIntention(data.next_step_id)
-    this.maybeAskEmail()
+    else this.maybeShowBubble()
 
     // 4. Dernière sous-étape faite : l'étape parente est faite, retour à la spirale (US11)
     if (data.parent_done && data.parent_url) {
@@ -356,6 +454,7 @@ export default class extends Controller {
     this.postponePanelTarget.hidden = true
     this.shrinkFeedbackTarget.hidden = true
     this.actionsTarget.hidden = false
+    this.refreshActions(stepId)
   }
 
   setOverviewState(stepId, state, className) {
@@ -466,6 +565,7 @@ export default class extends Controller {
 
   skipIntention() {
     this.intentionFormTarget.hidden = true
+    this.maybeShowBubble()
   }
 
   async saveIntention(event) {
@@ -492,6 +592,7 @@ export default class extends Controller {
     this.showInfo(this.intentionStepId, info)
     await this.wait(1500)
     this.intentionFormTarget.hidden = true
+    this.maybeShowBubble()
   }
 
   // --- Vue d'ensemble (US08) : bouton, pincement, bulle une seule fois

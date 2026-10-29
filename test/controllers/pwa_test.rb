@@ -21,7 +21,7 @@ class PwaTest < ActionDispatch::IntegrationTest
   end
 
   test "la page pointe vers le manifeste" do
-    get root_path
+    get bienvenue_path
 
     assert_select "link[rel=manifest][href=?]", "/manifest.json"
     assert_select "meta[name=theme-color]"

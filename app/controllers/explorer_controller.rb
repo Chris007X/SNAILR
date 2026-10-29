@@ -1,9 +1,8 @@
 # Explorer (US15, enrichi le 29 octobre) : à la une, ce qui rapporte le plus, le catalogue par catégorie,
-# et les objectifs partagés.
+# Le volet « Partagés par d'autres personnes » a disparu le 29 octobre avec le bouton « Proposer dans Explorer ».
 class ExplorerController < ApplicationController
   def show
     @categories = ObjectifRecommande.categories
-    @shared = Objective.shared_titles(except_user: current_user)
     @objective = current_user.objectives.new
 
     @tendances = Objective.tendances

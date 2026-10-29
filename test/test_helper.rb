@@ -13,3 +13,11 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+class ActionDispatch::IntegrationTest
+  # L'entrée (29 octobre) : la promesse puis l'âge passent avant la première saisie.
+  # Les tests qui regardent l'accueil d'une nouvelle personne la passent ici.
+  def passer_bienvenue(majeur: false)
+    post bienvenue_path, params: { majeur: majeur ? "1" : "0" }
+  end
+end

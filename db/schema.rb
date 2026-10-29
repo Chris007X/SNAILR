@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_181000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -278,6 +278,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_160000) do
     t.bigint "last_relance_step_id"
     t.boolean "majeur", default: false, null: false
     t.boolean "offres_ok", default: false, null: false
+    t.datetime "onboarded_at"
     t.boolean "relance_active", default: false, null: false
     t.integer "relance_heure"
     t.integer "relance_jour"
@@ -287,7 +288,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_160000) do
     t.string "reset_password_token"
     t.integer "total_xp", default: 0
     t.datetime "updated_at", null: false
-    t.string "variante", default: "A", null: false
+    t.string "variante", default: "B", null: false
     t.index ["anonymous_token"], name: "index_users_on_anonymous_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["relance_token"], name: "index_users_on_relance_token", unique: true
