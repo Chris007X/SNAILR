@@ -152,10 +152,13 @@ export default class extends Controller {
       }
       const { x, y } = pathSamples[hi]
 
+      // L'infobulle s'aligne sur le bord quand le point en est proche, pour ne jamais sortir de l'écran
+      const align = (x < W * 0.3 ? " is-left" : (x > W * 0.7 ? " is-right" : "")) + (y < H * 0.3 ? " is-top" : "")
       const dot = document.createElement("div")
       dot.className = "fib-point"
         + (step.id === this.currentIdValue ? " current" : "")
         + (step.done ? " done" : "")
+        + align
       dot.dataset.stepId = step.id
       dot.style.left = x + "px"
       dot.style.top = y + "px"
@@ -163,7 +166,7 @@ export default class extends Controller {
       dot.setAttribute("data-bs-target", `#stepModal-${step.id}`)
       dot.innerHTML = `
         <div class="point-ring">${step.position}</div>
-        <div class="point-label">${step.title}</div>
+        <div class="point-label"><span class="point-label-kicker">Étape ${step.position}</span>${this.escape(step.title)}</div>
       `
       container.appendChild(dot)
     })
@@ -570,6 +573,10 @@ export default class extends Controller {
 
   statusFor(stepId) {
     return this.statusTargets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
+  escape(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
   }
 
   wait(ms) {
