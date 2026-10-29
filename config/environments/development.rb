@@ -74,6 +74,9 @@ Rails.application.configure do
   # Uncomment if you wish to allow Action Cable access from any origin.
   # config.action_cable.disable_request_forgery_protection = true
 
+  # Le téléphone sur le réseau local (29 octobre) : les mises à jour en direct passent aussi depuis 192.168.x.x ou 10.x.x.x
+  config.action_cable.allowed_request_origins = [%r{\Ahttps?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?\z}]
+
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 
