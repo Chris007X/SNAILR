@@ -93,8 +93,11 @@ export default class extends Controller {
     canvas.height = H
 
     const ctx = canvas.getContext("2d")
-    const cx = W / 2, cy = H / 2
     const maxR = Math.min(W, H) * 0.47
+    // La figure déborde plus à gauche (le bout, avec le grand point 1) et en haut qu'à droite et en bas :
+    // le centre est décalé pour que la figure visible soit centrée dans la zone (29 octobre)
+    const cx = W / 2 + 0.2 * maxR + 16
+    const cy = H / 2 + 0.13 * maxR + 8
     const turns = 5
     const stepsCount = 2000
     const rotationOffset = Math.PI

@@ -15,13 +15,16 @@ module ApplicationHelper
   def loading_spiral(steps_count = 5, scale: 1.0)
     turns = 5
     samples = 400
-    c = SPIRAL_BOX / 2.0
-    max_r = SPIRAL_BOX * 0.47 * scale
+    base_r = SPIRAL_BOX * 0.47
+    max_r = base_r * scale
+    # Même décalage du centre que spiral_controller.js, calculé sur le rayon non réduit pour que les deux spirales partagent leur centre
+    cx = SPIRAL_BOX / 2.0 + 0.2 * base_r + 13
+    cy = SPIRAL_BOX / 2.0 + 0.13 * base_r + 6
     full = turns * 2 * Math::PI
     pts = (0..samples).map do |i|
       t = i.to_f / samples * full
       r = max_r * Math.exp(-0.17 * (full - t))
-      [c + r * Math.cos(Math::PI - t), c + r * Math.sin(Math::PI - t)]
+      [cx + r * Math.cos(Math::PI - t), cy + r * Math.sin(Math::PI - t)]
     end
     cum = [0.0]
     pts.each_cons(2) { |(x1, y1), (x2, y2)| cum << cum.last + Math.hypot(x2 - x1, y2 - y1) }
