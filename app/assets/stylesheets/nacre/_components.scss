@@ -757,10 +757,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     }
 
     .search-option {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "label partner" "meta partner";
+      align-items: center;
+      column-gap: 12px;
+      row-gap: 2px;
       padding: 12px 14px;
       border-radius: 14px;
       font-size: 1rem;
@@ -769,7 +771,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 
       &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
       &--categorie .search-option-label { font-weight: 600; }
-      .search-option-meta { font-size: 0.875rem; color: $ink-soft; flex-shrink: 0; }
+      .search-option-label { grid-area: label; }
+      .search-option-meta { grid-area: meta; font-size: 0.875rem; color: $ink-soft; }
+      .search-partner { grid-area: partner; }
     }
 
     .search-empty { text-align: left; }
