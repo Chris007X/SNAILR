@@ -167,6 +167,6 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 ## Ajout du 29 octobre : Explorer enrichi
 
 - L'intro disparaît. En tête : « Les défis à la une » (`Objective.tendances`, les intitulés les plus choisis sur 14 jours, avec les 150 points d'un défi) et « Ce qui rapporte le plus » (défi, défi principal, étape 5, et les étapes qui ont le plus rapporté).
-- Catalogue : huit objectifs par catégorie dans `config/objectifs_recommandes.yml`, à relire par Christophe.
+- Catalogue : douze objectifs par catégorie dans `config/objectifs_recommandes.yml`, à relire par Christophe. Les puces de catégories ont quitté le haut d'Explorer, les volets suffisent.
 - « Soumettre un défi » : une personne majeure propose un défi ou une étape (`Proposition`), tout le monde vote (une voix par personne, `PropositionVote`), le compte est visible ; à `Proposition::SEUIL` (10) votes la proposition entre dans sa catégorie d'Explorer, avec la source `communaute`.
 - Un intitulé de tendance n'est montré que s'il vient du catalogue ou d'un objectif partagé par une personne majeure.

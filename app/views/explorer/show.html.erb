@@ -32,11 +32,7 @@
       </div>
       <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
       <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre.</p>
-      <div class="chips search-categories" aria-label="Catégories">
-        <% @categories.each do |c| %>
-          <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
-        <% end %>
-      </div>
+      <%# Pas de puces de catégories ici : les volets ci-dessous les remplacent (29 octobre) %>
     </div>
   <% end %>
 

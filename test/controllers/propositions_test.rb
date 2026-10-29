@@ -7,7 +7,7 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     @user = User.last
   end
 
-  test "Explorer montre les défis à la une avec leurs points, ce qui rapporte le plus, et huit objectifs par catégorie" do
+  test "Explorer montre les défis à la une avec leurs points, ce qui rapporte le plus, et douze objectifs par catégorie" do
     other = User.create!(anonymous_token: SecureRandom.uuid)
     2.times { other.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress, categorie: "bouger") }
     other.objectives.create!(title: "Apprendre le piano", status: :completed, categorie: "apprendre")
@@ -24,7 +24,7 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_select ".explorer-gains .points-badge--best", { text: "300 pts" }
     assert_select ".explorer-gains .explorer-item-static", /Courir 2 km/
     assert_select ".explorer-gains .points-badge", { text: "+60 pts" }
-    assert_select "#explorer-list-bouger .explorer-item", 8
+    assert_select "#explorer-list-bouger .explorer-item", 12
   end
 
   test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer" do
