@@ -289,7 +289,7 @@ class AnswersTest < ActionDispatch::IntegrationTest
     post ressources_step_path(third), headers: { "Accept" => "application/json" }
     assert_response :success
     ressources = response.parsed_body["ressources"]
-    assert_equal 2, ressources.size, "sans modèle dans les tests : les deux liens de recherche"
+    assert_equal 3, ressources.size, "sans modèle dans les tests : trois recherches (vidéos, articles, images)"
     assert ressources.all? { |r| r["recherche"] && r["url"].start_with?("https://") }
     assert_equal 0, Event.find_by(name: "ressources_vues").properties["trouvees"]
 

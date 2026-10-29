@@ -6,7 +6,7 @@ require "ipaddr"
 # Jamais le texte entier, jamais une adresse privée. Une page illisible n'est pas une faute : on garde le lien tel quel.
 # YouTube, Vimeo et Loom répondent par oEmbed (titre, et durée pour Vimeo et Loom) ; les autres par leurs balises.
 class LienLecteur
-  Lecture = Struct.new(:url, :titre, :description, :duree_s, :lue, keyword_init: true) do
+  Lecture = Struct.new(:url, :titre, :description, :duree_s, :auteur, :lue, keyword_init: true) do
     def lue? = lue == true
 
     def duree_label
@@ -137,7 +137,7 @@ class LienLecteur
   def depuis_oembed(page)
     data = JSON.parse(page.body)
     Lecture.new(url: @url, titre: propre(data["title"]), description: propre(data["description"] || data["author_name"]),
-                duree_s: data["duration"].to_i, lue: true)
+                duree_s: data["duration"].to_i, auteur: propre(data["author_name"]), lue: true)
   end
 
   def depuis_html(page)
@@ -146,7 +146,8 @@ class LienLecteur
     titre = propre(meta.call("og:title") || doc.at_css("title")&.text)
     description = propre(meta.call("description") || meta.call("og:description"))
     duree = meta.call("video:duration") || meta.call("og:video:duration")
-    Lecture.new(url: @url, titre: titre, description: description, duree_s: duree.to_i, lue: true)
+    auteur = propre(meta.call("author") || meta.call("og:site_name"))
+    Lecture.new(url: @url, titre: titre, description: description, duree_s: duree.to_i, auteur: auteur, lue: true)
   end
 
   def propre(text)

@@ -1,6 +1,6 @@
 <%# Proposer un défi (29 octobre, simplifié) : une phrase, une catégorie si on veut, replié par défaut.
     Les propositions se votent dans Explorer, là où l'on cherche des idées ; à SEUIL votes, le défi entre dans le catalogue. %>
-<details class="card explorer-block proposer" id="soumettre"<%= " open" if notice.to_s.start_with?("Proposé") || alert %>>
+<details class="card explorer-block proposer" id="soumettre" data-calage-target="carte"<%= " open" if notice.to_s.start_with?("Proposé") || alert %>>
   <summary class="explorer-summary">
     <h2 class="card-title" id="explorer-soumettre">Proposer un défi</h2>
     <% if @mes_propositions.any? %><span class="explorer-count"><%= @mes_propositions.size %></span><% end %>

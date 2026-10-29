@@ -1,6 +1,7 @@
 <% content_for :title, "Mes défis · SnailR" %>
 
-<div class="screen objectives-page">
+<%# Le défilement se cale sur les cartes ; un espace en fin de page fait tomber la dernière position sur une carte (30 octobre) %>
+<div class="screen objectives-page" data-controller="calage">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
@@ -15,21 +16,18 @@
   <%# Les défis en cours (29 octobre) ; les défis terminés sont dans Réalisations %>
   <% if @objectives.empty? %>
     <% if @termines_count.positive? %>
-      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
+      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Mes réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
     <% else %>
       <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
     <% end %>
   <% else %>
-    <% if @objectives.size > 1 %>
-      <p class="objective-list-hint">Appui long sur une carte, ou glissez-la à la souris, pour la déplacer. Celle du haut est votre défi principal.</p>
-    <% end %>
     <%# L'ordre se choisit par appui long et glisser (29 octobre) %>
     <ul class="list objective-list" data-controller="sortable" data-sortable-url-value="<%= ordonner_objectives_path %>">
       <% @objectives.each do |objective| %>
         <% steps = objective.top_steps %>
         <% done_count = steps.count(&:done) %>
         <% last_done = steps.filter_map(&:done_at).max %>
-        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>">
+        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>" data-calage-target="carte">
           <%= link_to objective_path(objective), class: "objective-link" do %>
             <% if objective.principal? %><span class="objective-badge">Défi principal</span><% end %>
             <span class="objective-title"><%= objective.title %></span>
@@ -77,4 +75,5 @@
 
   <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
   <%= render "propositions/soumettre" %>
+  <div class="calage-espace" data-calage-target="espace" aria-hidden="true"></div>
 </div>

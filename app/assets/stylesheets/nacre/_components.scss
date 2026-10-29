@@ -544,8 +544,19 @@
 }
 
 // Carte d'objectif (Mes objectifs)
+// Mes défis (30 octobre) : le défilement se cale sur les cartes ; au lâcher, la carte la plus proche vient se placer
+// entière juste sous le titre de page, jamais coupée. Le calage s'arrête pendant qu'on déplace une carte.
+html:has(.objectives-page) { scroll-snap-type: y mandatory; }
+.objectives-page .objective-card,
+.objectives-page #soumettre {
+  scroll-snap-align: start;
+  scroll-margin-top: calc(94px + env(safe-area-inset-top)); // le bas du titre de page (76 px) et l'écart entre blocs (18 px)
+}
+html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !important; }
+// L'espace de fin (calage_controller) : sans hauteur, il n'ajoute pas l'écart entre blocs
+.calage-espace { margin-top: -18px; flex-shrink: 0; }
+
 // L'ordre des défis par appui long (29 octobre) : la carte se soulève, sa place reste marquée en creux
-.objective-list-hint { font-size: 0.875rem; color: $ink-soft; margin-top: -6px; }
 .objective-list .objective-card {
   -webkit-user-select: none;
   user-select: none;

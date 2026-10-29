@@ -125,7 +125,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".screen-kicker", "Mes défis"
     assert_select ".objective-list[data-controller=sortable][data-sortable-url-value=?]", ordonner_objectives_path
-    assert_select ".objective-list-hint", /Appui long sur une carte/
+    assert_select ".objective-list-hint", 0, "pas de phrase d'aide : le geste se découvre"
     assert_equal ["Courir", "Apprendre le piano", "Écrire un poème"], css_select(".objective-card .objective-title").map(&:text)
     assert_select ".objective-card:first-child .objective-badge", "Défi principal"
     assert_select "form button", { text: "Rendre principal", count: 0 }, "plus de bouton : l'ordre suffit"

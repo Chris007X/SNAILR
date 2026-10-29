@@ -1,5 +1,14 @@
 // Fond nacré, halos de lumière douce, typographie, focus
 
+// Le fond de l'écran : le dégradé nacré, et dans le cadre sur ordinateur trois halos (rose, vert tendre, eau) par-dessus.
+// Le titre de page fixe le reprend à l'identique.
+$fond-degrade: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
+$fond-ecran:
+  radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.28) 0%, rgba(255, 196, 214, 0) 42%),
+  radial-gradient(circle at 88% 68%, rgba(206, 236, 170, 0.26) 0%, rgba(206, 236, 170, 0) 45%),
+  radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.28) 0%, rgba(200, 236, 240, 0) 40%),
+  $fond-degrade;
+
 html { background: $nacre-bg; }
 
 body {
@@ -77,14 +86,24 @@ a { color: $ink; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  // Le titre de page reste en haut quand l'écran défile (29 octobre) : il reprend le haut de l'écran et son fond,
-  // qui s'efface vers le bas pour que le contenu passe dessous sans trait
+  // Le titre de page reste en haut quand l'écran défile (29 octobre) : un bandeau opaque, peint exactement comme le fond
+  // de la page (mêmes halos, même dégradé, calés sur l'écran), sous lequel les cartes disparaissent net, sans bord visible ;
+  // une ombre fine n'apparaît que lorsque du contenu passe dessous (voir defilement_controller)
   position: sticky;
   top: 0;
   z-index: 30;
-  margin: calc(-20px - env(safe-area-inset-top)) -24px 0;
-  padding: calc(20px + env(safe-area-inset-top)) 24px 14px;
-  background: linear-gradient(180deg, #F0F2F7 0%, #EEF0F6 78%, rgba(238, 240, 246, 0) 100%);
+  // Le bandeau couvre aussi l'espace de 18 px sous le titre (marge basse négative de même taille) : la carte du dessus
+  // et son ombre disparaissent entièrement, sans liseré, et rien ne bouge dans la page
+  margin: calc(-20px - env(safe-area-inset-top)) -24px -18px;
+  padding: calc(20px + env(safe-area-inset-top)) 24px 30px;
+  // Sur un téléphone, le fond visible est le dégradé seul (le fond de la page couvre les halos)
+  background: $fond-degrade;
+  background-size: 100vw 100vh;
+  background-position: 0 0;
+  background-attachment: fixed;
+  transition: box-shadow 0.2s ease;
+
+  .is-scrolled & { box-shadow: 0 10px 16px -12px rgba(141, 148, 182, 0.6); }
 
   // L'icône 🌀 et le nom de l'écran sur une seule ligne, le reste (titre de l'objectif) en dessous
   > div {
@@ -292,27 +311,25 @@ a { color: $ink; }
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
+    // Le fond de l'écran, halos compris, ne bouge pas quand le contenu défile ; le titre de page le reprend à l'identique
+    background: $fond-ecran;
 
     &::-webkit-scrollbar { display: none; }
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.28) 0%, rgba(255, 196, 214, 0) 42%),
-        radial-gradient(circle at 88% 68%, rgba(206, 236, 170, 0.26) 0%, rgba(206, 236, 170, 0) 45%),
-        radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.28) 0%, rgba(200, 236, 240, 0) 40%);
-    }
 
     main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100%; }
     main > .screen { flex: 1 0 auto; }
     .screen { padding-top: 60px; }
-    // Dans le cadre, l'en-tête fixe passe sous l'encoche : il en reprend la hauteur
-    .screen-header { margin-top: -60px; padding-top: 60px; }
+    // Dans le cadre, l'en-tête fixe passe sous l'encoche : il en reprend la hauteur, et le fond de l'écran
+    .screen-header {
+      margin-top: -60px;
+      padding-top: 60px;
+      background: $fond-ecran;
+      background-size: 390px 844px;
+      background-attachment: scroll;
+    }
+    // Dans le cadre, c'est l'écran qui défile : le calage des cartes de Mes défis s'y applique, sous un titre plus haut (encoche)
+    &:has(.objectives-page) { scroll-snap-type: y mandatory; }
+    .objectives-page .objective-card, .objectives-page #soumettre { scroll-margin-top: 134px; }
     // Dans le cadre, la barre d'onglets commence à 108 px du bas de l'écran
     .home { min-height: 0; padding-bottom: 108px; }
   }
