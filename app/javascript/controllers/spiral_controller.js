@@ -18,7 +18,7 @@ export default class extends Controller {
     "hint", "hintPosition", "actionsHolder",
     "timer", "timerTime", "timerHint", "startButton", "alreadyButton", "stopButton", "closingPoints"
   ]
-  static values = { currentId: Number }
+  static values = { currentId: Number, soutienNom: String, soutienCadeau: String }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
@@ -386,10 +386,17 @@ export default class extends Controller {
 
     // 3. La fête, seule : la carte de clôture avec les points gagnés, deux secondes (29 octobre)
     if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite."
+    // Pas de monnaie affichée : sur un défi soutenu, la carte dit ce qu'il reste avant le cadeau, ou qu'il est débloqué
     if (this.hasClosingPointsTarget) {
-      const gagnes = data.score && data.score.gagnes
-      this.closingPointsTarget.textContent = gagnes ? `+${gagnes} point${gagnes > 1 ? "s" : ""}` : ""
-      this.closingPointsTarget.hidden = !gagnes
+      let note = ""
+      if (this.soutienNomValue) {
+        const reste = (data.total_count || 0) - (data.done_count || 0)
+        note = reste > 0
+          ? `Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${this.soutienNomValue}`
+          : `Cadeau ${this.soutienNomValue} débloqué : ${this.soutienCadeauValue}`
+      }
+      this.closingPointsTarget.textContent = note
+      this.closingPointsTarget.hidden = !note
     }
     this.closingTarget.hidden = false
     this.closingTarget.classList.remove("is-celebrating")
@@ -469,7 +476,7 @@ export default class extends Controller {
     if (!this.hasScoreTarget) return
     this.scoreTarget.dataset.tier = score.palier
     this.scoreTierTarget.textContent = score.palier_label
-    this.scorePointsTarget.textContent = score.points_label
+    if (this.hasScorePointsTarget) this.scorePointsTarget.textContent = score.points_label
     if (score.badges.length > 0) {
       this.badgesTarget.textContent = score.badges.map(b => `Badge : ${b.toLowerCase()}`).join(" · ")
       this.badgesTarget.hidden = false

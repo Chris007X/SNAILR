@@ -1,0 +1,10 @@
+<%# Badge « Soutenu par » (29 octobre, modèle défis soutenus) : mini logo de la marque, son nom, un chevron ; mène à sa page.
+    Même rendu que partnerHtml dans search_controller.js. %>
+<%= link_to partenaire_path(marque), class: "search-partner soutien",
+            aria: { label: "Soutenu par #{marque.nom} : #{marque.intitule}, voir" }, title: "Soutenu par #{marque.nom}" do %>
+  <span class="partner-logo partner-logo--mini" style="--brand: <%= marque.couleur %>" aria-hidden="true"><%= marque.initiale %></span>
+  <span class="soutien-text">
+    <span class="soutien-kicker">Soutenu par</span>
+    <span class="soutien-nom"><%= marque.nom %></span>
+  </span>
+<% end %>

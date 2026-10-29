@@ -138,6 +138,10 @@ class StepsController < ApplicationController
       end
     end
     objective.refresh_progress!
+    # Un défi soutenu terminé débloque le cadeau de la marque (29 octobre), jamais pour une personne mineure
+    if objective.completed? && !current_user.mineur? && (marque = MarquePartenaire.pour_defi(objective.title))
+      Event.track(current_user, "cadeau_debloque", objectif_id: objective.id, marque: marque.slug)
+    end
     next_step ||= step.siblings.where(done: false).order(:position).first
 
     siblings = step.siblings

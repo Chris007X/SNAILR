@@ -31,7 +31,9 @@ module ObjectifRecommande
   end
 
   def self.normalize(text)
-    I18n.transliterate(text.to_s).downcase.squish
+    str = text.to_s
+    str = str.dup.force_encoding(Encoding::UTF_8) if str.encoding == Encoding::ASCII_8BIT
+    I18n.transliterate(str).downcase.squish
   end
 
   def self.reload!

@@ -1,103 +1,132 @@
 require "test_helper"
 
-# Marques partenaires exemple et page Points (29 octobre)
+# Marques partenaires exemple, modèle « défis soutenus » (29 octobre) : une marque soutient quelques défis du catalogue,
+# son cadeau se débloque quand la personne en termine un. Jamais pour une personne mineure. Pas de monnaie affichée.
 class PartenairesTest < ActionDispatch::IntegrationTest
   setup do
     get root_path
     @user = User.last
   end
 
-  test "l'autocomplétion joint la marque de la catégorie, jamais pour une personne mineure" do
+  test "l'autocomplétion ne joint une marque qu'aux défis soutenus, jamais pour une personne mineure" do
     get recherche_path(q: "piano"), headers: { "Accept" => "application/json" }
-    objectif = response.parsed_body["objectifs"].find { |o| o["texte"] == "Apprendre le piano" }
-    assert_nil objectif["partenaire"], "mineur par défaut : rien"
+    piano = response.parsed_body["objectifs"].find { |o| o["texte"] == "Apprendre le piano" }
+    assert_nil piano["partenaire"], "mineur par défaut : rien"
 
     @user.update!(majeur: true)
-    get recherche_path(q: "piano"), headers: { "Accept" => "application/json" }
-    partenaire = response.parsed_body["objectifs"].find { |o| o["texte"] == "Apprendre le piano" }["partenaire"]
-    assert_equal "clavier-et-co", partenaire["slug"]
-    assert_equal "promo", partenaire["offre"]
-    assert_equal "-30 %", partenaire["bulle"]
-    assert_equal partenaire_path("clavier-et-co"), partenaire["url"]
-
-    get recherche_path(q: "sport"), headers: { "Accept" => "application/json" }
-    partenaire = response.parsed_body["objectifs"].find { |o| o["texte"] == "Reprendre le sport en douceur" }["partenaire"]
-    assert_equal "cadeau", partenaire["offre"]
-    assert_equal "Cadeau", partenaire["bulle"]
+    get recherche_path(q: "a"), headers: { "Accept" => "application/json" }
+    objectifs = response.parsed_body["objectifs"]
+    piano = objectifs.find { |o| o["texte"] == "Apprendre le piano" }["partenaire"]
+    assert_equal "clavier-et-co", piano["slug"]
+    assert_equal "Clavier & Co", piano["nom"]
+    assert_equal partenaire_path("clavier-et-co"), piano["url"]
+    assert_equal "#3A3480", piano["couleur"]
+    espagnol = objectifs.find { |o| o["texte"] == "Parler espagnol en voyage" }
+    assert_nil espagnol["partenaire"], "un défi non soutenu n'a pas de marque"
   end
 
-  test "la page d'une marque montre l'offre, les points requis et le manque, et mesure la visite" do
+  test "la page d'une marque montre ses défis soutenus, l'état de chacun, le cadeau débloqué quand l'un est terminé" do
     get partenaire_path("foulee")
     assert_redirected_to accueil_path, "mineur : renvoyé à l'accueil"
 
-    @user.update!(majeur: true, total_xp: 20)
+    @user.update!(majeur: true)
     get partenaire_path("foulee")
     assert_response :success
     assert_select "h1.partner-name", "Foulée"
     assert_select ".brand-menu .brand-menu-item", 6, "la liste déroulante des marques"
     assert_select ".brand-menu .brand-menu-item.is-current .list-title", "Foulée"
     assert_select ".partner-logo[style*=?]", "--brand: #F0268A"
-    assert_select ".partner-bubble", /Cadeau/
-    assert_select ".gauge-label", "20 sur 120 points"
-    assert_select ".partner-status", /Encore 100 points/
-    assert_select "a[href=?]", realisations_path(anchor: "bareme")
-    event = Event.find_by(name: "partenaire_vu")
-    assert_equal "foulee", event.properties["marque"]
-    assert_equal 120, event.properties["points_requis"]
+    assert_select ".defi-soutenu", 2
+    assert_select ".defi-soutenu form button", { text: "Je me lance", count: 2 }
+    assert_select ".partner-status", /Terminez l'un des défis/
+    assert_select ".gauge", 0, "plus de jauge de points"
+    assert_not Event.find_by(name: "partenaire_vu").properties["debloquee"]
 
-    @user.update!(total_xp: 150)
+    en_cours = @user.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress, categorie: "bouger")
     get partenaire_path("foulee")
-    assert_select ".partner-status--ok", /Débloqué/
+    assert_select ".defi-soutenu a[href=?]", objective_path(en_cours), text: "Reprendre"
+
+    en_cours.update!(status: :completed)
+    get partenaire_path("foulee")
+    assert_select ".defi-soutenu .defi-etat.is-done", "✓ Terminé"
+    assert_select ".partner-status--ok", /Cadeau débloqué/
 
     get partenaire_path("inconnue")
     assert_response :not_found
   end
 
-  test "une marque par catégorie, toutes valides" do
+  test "une marque par catégorie, deux défis du catalogue chacune, douze en tout : une minorité choisie" do
     slugs = ObjectifRecommande.categories.map(&:slug)
     assert_equal slugs.sort, MarquePartenaire.all.map(&:categorie).sort
+    catalogue = ObjectifRecommande.objectifs.map { |o| ObjectifRecommande.normalize(o.texte) }
     MarquePartenaire.all.each do |m|
       assert m.promo? ^ m.cadeau?, "#{m.slug} : promo ou cadeau"
-      assert m.points.positive?
+      assert m.couleur.present?
+      assert_equal 2, m.defis_soutenus.size, m.slug
+      m.defis_soutenus.each { |d| assert_includes catalogue, ObjectifRecommande.normalize(d), "#{d} n'est pas au catalogue" }
     end
+    assert_equal 12, MarquePartenaire.defis_soutenus.size
+    assert_equal "Potager Urbain", MarquePartenaire.pour_defi("  démarrer UN compost ").nom
+    assert_nil MarquePartenaire.pour_defi("Apprendre le piano à mon chat")
   end
 
-  test "Réalisations porte le total, le barème avec la preuve dès l'étape 3, et les points gagnés par étape" do
+  test "Réalisations n'affiche plus de monnaie : le palier nommé, les étapes faites, les défis terminés" do
     objective = @user.objectives.create!(title: "Courir", status: :in_progress, categorie: "bouger")
-    objective.make_principal!
     (1..5).each { |i| objective.steps.create!(position: i, title: "Étape #{i}") }
     objective.steps.find_by(position: 1).update!(done: true, xp_reward: 20)
     @user.update!(total_xp: 20)
 
     get points_path
-    assert_redirected_to realisations_path(anchor: "bareme")
+    assert_redirected_to realisations_path
 
     get realisations_path
     assert_response :success
-    assert_select ".points-total-value", "20"
-    assert_select ".bareme-row", 5
-    assert_select ".bareme-row--proof", 3
-    assert_select ".bareme-row:first-child .bareme-title", /moins de 30 minutes/
-    assert_select ".realisation-points", "20 pts"
-    assert_select ".step-points", "+20 pts"
-    assert_select "a.btn-secondary[href=?]", partenaires_path, 0, "mineur : pas de lien vers les partenaires"
+    assert_select ".progress-counts", "1 étape faite · 0 défi terminé"
+    assert_select ".progress-palier", 0, "sans points visibles pour une personne mineure"
+    assert_select ".points-total-value", 0
+    assert_select ".bareme", 0
+    assert_select ".step-points", 0
 
     @user.update!(majeur: true)
     get realisations_path
-    assert_select "a.btn-secondary[href=?]", partenaires_path
+    assert_select ".progress-palier", "Palier 1 : premier pas"
+    assert_select "body", { text: /points/, count: 0 }, "le mot points n'apparaît nulle part"
   end
 
-  test "l'onglet Partenaires liste les marques avec leur offre et les points, jamais pour une personne mineure" do
+  test "l'onglet Partenaires liste les marques et leurs défis soutenus, jamais pour une personne mineure" do
     get partenaires_path
     assert_response :success
     assert_select ".partner-item", 0
     assert_select ".card-title", "Réservé aux personnes majeures"
 
-    @user.update!(majeur: true, total_xp: 70)
+    @user.update!(majeur: true)
     get partenaires_path
     assert_select ".tabbar-item.is-active[href=?]", partenaires_path
+    assert_select ".screen-kicker", "Défis soutenus"
     assert_select ".partner-item", 6
-    assert_select ".partner-item[href=?] .partner-item-points", partenaire_path("clavier-et-co"), "Débloqué"
-    assert_select ".partner-item[href=?] .partner-item-points", partenaire_path("foulee"), "120 points · encore 50"
+    assert_select ".defi-soutenu", 12
+    assert_select ".partner-item-points", 0, "aucun cadeau débloqué pour l'instant"
+
+    @user.objectives.create!(title: "Démarrer un compost", status: :completed, categorie: "chez-soi")
+    get partenaires_path
+    assert_select ".partner-item-points.is-ok", { text: "Cadeau débloqué", count: 1 }
+  end
+
+  test "terminer un défi soutenu enregistre le cadeau débloqué, jamais pour une personne mineure" do
+    objective = @user.objectives.create!(title: "Démarrer un compost", status: :in_progress, categorie: "chez-soi")
+    step = objective.steps.create!(position: 1, title: "Choisir un bac")
+
+    patch mark_step_as_done_step_path(step), headers: { "Accept" => "application/json" }
+    assert_response :success
+    assert objective.reload.completed?
+    assert_nil Event.find_by(name: "cadeau_debloque"), "mineur : pas de cadeau"
+
+    @user.update!(majeur: true)
+    autre = @user.objectives.create!(title: "Faire pousser des herbes aromatiques sur mon balcon", status: :in_progress, categorie: "chez-soi")
+    step2 = autre.steps.create!(position: 1, title: "Acheter des graines")
+    patch mark_step_as_done_step_path(step2), headers: { "Accept" => "application/json" }
+    event = Event.find_by(name: "cadeau_debloque")
+    assert_equal "potager-urbain", event.properties["marque"]
+    assert_equal autre.id, event.properties["objectif_id"]
   end
 end

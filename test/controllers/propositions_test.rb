@@ -7,35 +7,29 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     @user = User.last
   end
 
-  test "Explorer montre les défis à la une avec leurs points, ce qui rapporte le plus, et douze défis par catégorie" do
+  test "Explorer : les défis à la une sans monnaie, le volet des défis soutenus, douze défis par catégorie" do
     other = User.create!(anonymous_token: SecureRandom.uuid)
     2.times { other.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress, categorie: "bouger") }
     other.objectives.create!(title: "Apprendre le piano", status: :completed, categorie: "apprendre")
-    old = other.objectives.create!(title: "Vieux défi", status: :completed)
-    old.update_column(:created_at, 60.days.ago)
-    other.objectives.first.steps.create!(position: 3, title: "Étape privée de quelqu'un d'autre", done: true, xp_reward: 60)
-    mine = @user.objectives.create!(title: "Courir 10 kilomètres", status: :in_progress, categorie: "bouger")
-    mine.steps.create!(position: 2, title: "Courir 2 km", done: true, xp_reward: 40)
 
     get explorer_path
     assert_response :success
     assert_select ".card-text", { text: /objectifs proposés par SnailR/, count: 0 }, "l'ancien texte d'intro a disparu"
     une = css_select("#explorer-list-une .explorer-item").map(&:text)
     assert_equal ["Courir 5 kilomètres sans m'arrêter", "Apprendre le piano"], une
-    assert_select "#explorer-list-une .points-badge", { text: "150 pts", count: 2 }
-    assert_select ".explorer-gains .points-badge--best", { text: "300 pts" }
-    assert_select ".explorer-gains .explorer-item-static", { text: /Votre étape : Courir 2 km/, count: 1 }, "mes étapes, oui"
-    assert_select ".explorer-gains .points-badge", { text: "+40 pts" }
-    assert_select ".explorer-gains", { text: /Étape privée de quelqu'un d'autre/, count: 0 }, "jamais les étapes des autres"
-    assert_select ".explorer-gains .points-badge", { text: "+60 pts", count: 0 }
+    assert_select ".points-badge", 0, "plus de monnaie affichée"
+    assert_select "#explorer-gains", 0
+    assert_select "#explorer-soutenus-block", 0, "mineur : pas de défis soutenus"
     assert_select "#explorer-list-bouger .explorer-item", 12
-    assert_select "#explorer-list-bouger .search-partner", 0, "mineur : pas de badge partenaire"
+    assert_select ".search-partner", 0
 
     @user.update!(majeur: true)
     get explorer_path
-    assert_select "#explorer-list-bouger .search-partner[href=?]", partenaire_path("foulee"), 12
-    assert_select "#explorer-list-une .search-partner[href=?]", partenaire_path("clavier-et-co"), 1
-    assert_select "#explorer-list-bouger .search-partner .search-partner-bubble", { text: "Cadeau", count: 12 }
+    assert_select "#explorer-list-soutenus .explorer-item", 12
+    assert_select "#explorer-list-une .search-partner.soutien[href=?]", partenaire_path("foulee"), 1
+    assert_select "#explorer-list-bouger .search-partner.soutien", 2, "deux défis soutenus dans Bouger, pas douze"
+    assert_select "#explorer-list-bouger .soutien-nom", { text: "Foulée", count: 2 }
+    assert_select "#explorer-list-apprendre .search-partner.soutien[href=?]", partenaire_path("clavier-et-co"), 2
   end
 
   test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer ; tout se fait depuis Mes défis" do

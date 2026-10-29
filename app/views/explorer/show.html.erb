@@ -1,7 +1,6 @@
 <% content_for :title, "Explorer · SnailR" %>
-<% points_defi = Scoring.points_objectif %>
 
-<%# Explorer (US15, enrichi le 29 octobre) : recherche, à la une, meilleurs gains, catalogue, partagés, propositions au vote %>
+<%# Explorer (US15, enrichi le 29 octobre) : recherche, à la une, défis soutenus, catalogue par catégorie. Sans monnaie affichée. %>
 <div class="screen explorer-page">
   <header class="screen-header">
     <div>
@@ -36,7 +35,19 @@
     </div>
   <% end %>
 
-  <%# Les défis à la une : les plus choisis ces deux dernières semaines, avec ce qu'ils rapportent %>
+  <%# Une ligne de défi : le bouton qui lance le découpage, le détail, et le soutien d'une marque s'il y en a un %>
+  <% ligne = lambda do |titre, categorie, source, meta = nil|
+       soutien = @soutiens[ObjectifRecommande.normalize(titre)] %>
+    <li class="explorer-row">
+      <%= button_to titre, objectives_path, method: :post, class: "btn-text explorer-item",
+                    params: { "objective[title]" => titre, "objective[categorie]" => categorie.to_s, source: source },
+                    form: { data: { turbo: false } } %>
+      <% if meta %><span class="explorer-meta"><%= meta %></span><% end %>
+      <% if soutien %><%= render "partenaires/soutien", marque: soutien %><% end %>
+    </li>
+  <% end %>
+
+  <%# Les défis à la une : les plus choisis ces deux dernières semaines %>
   <details class="card explorer-block" open>
     <summary class="explorer-summary">
       <h2 class="card-title" id="explorer-une">🔥 Les défis à la une</h2>
@@ -48,36 +59,29 @@
     <% else %>
       <ul class="list explorer-list" id="explorer-list-une">
         <% @tendances.each do |t| %>
-          <li class="explorer-row">
-            <%= button_to t.titre, objectives_path, method: :post, class: "btn-text explorer-item",
-                          params: { "objective[title]" => t.titre, "objective[categorie]" => t.categorie.to_s, source: "tendances" },
-                          form: { data: { turbo: false } } %>
-            <span class="explorer-meta"><%= t.choisis %> choisi<%= "s" if t.choisis > 1 %><% if t.termines.positive? %> · <%= t.termines %> terminé<%= "s" if t.termines > 1 %><% end %></span>
-            <span class="points-badge"><%= points_defi %> pts</span>
-            <% if (m = @partenaires[t.categorie]) %><%= render "partenaires/offre", marque: m %><% end %>
-          </li>
+          <% meta = "#{t.choisis} choisi#{"s" if t.choisis > 1}#{" · #{t.termines} terminé#{"s" if t.termines > 1}" if t.termines.positive?}" %>
+          <% ligne.call(t.titre, t.categorie, "tendances", meta) %>
         <% end %>
       </ul>
     <% end %>
   </details>
 
-  <%# Ce qui rapporte le plus : un défi entier, un défi principal, et les étapes qui ont le plus rapporté %>
-  <details class="card explorer-block">
-    <summary class="explorer-summary">
-      <h2 class="card-title" id="explorer-gains">💎 Ce qui rapporte le plus</h2>
-      <span class="explorer-chevron" aria-hidden="true"></span>
-    </summary>
-    <ul class="list explorer-list explorer-gains">
-      <li class="explorer-row"><span class="explorer-item-static">Un défi terminé, 5 étapes</span><span class="points-badge"><%= points_defi %> pts</span></li>
-      <li class="explorer-row"><span class="explorer-item-static">Le même, en défi principal</span><span class="points-badge points-badge--best"><%= Scoring.points_objectif(principal: true) %> pts</span></li>
-      <li class="explorer-row"><span class="explorer-item-static">L'étape 5 d'un défi principal, avec preuve</span><span class="points-badge points-badge--best"><%= Scoring::POINTS_PER_POSITION * Scoring::STEPS_COUNT * 2 %> pts</span></li>
-      <%# Mes propres étapes, jamais celles des autres %>
-      <% @meilleures_etapes.each do |title, xp| %>
-        <li class="explorer-row"><span class="explorer-item-static">Votre étape : <%= title %></span><span class="points-badge">+<%= xp %> pts</span></li>
-      <% end %>
-    </ul>
-    <%= link_to "Voir le barème", realisations_path(anchor: "bareme"), class: "explorer-link" %>
-  </details>
+  <%# Les défis soutenus par une marque : peu, choisis ; terminer l'un d'eux débloque le cadeau %>
+  <% if @defis_soutenus.any? %>
+    <details class="card explorer-block" id="explorer-soutenus-block">
+      <summary class="explorer-summary">
+        <h2 class="card-title" id="explorer-soutenus">⭐ Les défis soutenus</h2>
+        <span class="explorer-count"><%= @defis_soutenus.size %></span>
+        <span class="explorer-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="card-text">Quelques défis ont une marque qui y croit. Terminez-en un, le cadeau est pour vous.</p>
+      <ul class="list explorer-list" id="explorer-list-soutenus">
+        <% @defis_soutenus.each do |titre, m| %>
+          <% ligne.call(titre, m.categorie, "soutenu", "#{m.cadeau? ? "Cadeau" : m.valeur} · #{m.intitule}") %>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
 
   <%# Le catalogue par catégorie, plus les propositions acceptées par les votes %>
   <% @categories.each do |c| %>
@@ -89,26 +93,12 @@
       </summary>
       <ul class="list explorer-list" id="explorer-list-<%= c.slug %>">
         <% c.objectifs.each do |texte| %>
-          <li class="explorer-row">
-            <%= button_to texte, objectives_path, method: :post, class: "btn-text explorer-item",
-                          params: { "objective[title]" => texte, "objective[categorie]" => c.slug, source: "app" },
-                          form: { data: { turbo: false } } %>
-            <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
-            <% if (m = @partenaires[c.slug]) %><%= render "partenaires/offre", marque: m %><% end %>
-          </li>
+          <% ligne.call(texte, c.slug, "app") %>
         <% end %>
         <% (@acceptees[c.slug] || []).each do |p| %>
-          <li class="explorer-row">
-            <%= button_to p.title, objectives_path, method: :post, class: "btn-text explorer-item",
-                          params: { "objective[title]" => p.title, "objective[categorie]" => c.slug, source: "communaute" },
-                          form: { data: { turbo: false } } %>
-            <span class="explorer-meta">Voté par <%= p.votes_count %> personnes</span>
-            <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
-            <% if (m = @partenaires[c.slug]) %><%= render "partenaires/offre", marque: m %><% end %>
-          </li>
+          <% ligne.call(p.title, c.slug, "communaute", "Voté par #{p.votes_count} personnes") %>
         <% end %>
       </ul>
     </details>
   <% end %>
-
 </div>

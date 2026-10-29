@@ -1,16 +1,16 @@
 <% content_for :title, "#{@marque.nom} · SnailR" %>
 
-<%# Marque partenaire exemple (29 octobre) : la marque, sa promotion ou son cadeau, les points requis %>
+<%# La page d'une marque (29 octobre, modèle défis soutenus) : la marque, les défis qu'elle soutient, le cadeau à la fin %>
 <div class="screen partner-page">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker"><%= link_to "Partenaires", partenaires_path, class: "kicker-link" %></p>
+      <p class="screen-kicker"><%= link_to "Défis soutenus", partenaires_path, class: "kicker-link" %></p>
     </div>
     <%= render "shared/back", path: partenaires_path, label: "Retour" %>
   </header>
 
-  <p class="card-text partner-intro">Réaliser un défi débloque des promotions et des cadeaux chez nos marques partenaires.</p>
+  <p class="card-text partner-intro">Quelques défis ont une marque qui y croit. Terminez-en un, le cadeau est pour vous.</p>
 
   <%= render "partenaires/menu", courante: @marque %>
 
@@ -31,22 +31,17 @@
       <h2 class="card-title" id="offer-title"><%= @marque.intitule %></h2>
     </div>
     <p class="card-text"><%= @marque.texte %></p>
-
-    <div class="partner-points">
-      <span class="gauge">
-        <span class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= [(@points * 100.0 / @marque.points).round, 100].min %>%"></span></span>
-        <span class="gauge-label"><%= @points %> sur <%= @marque.points %> points</span>
-      </span>
-      <% if @manque.zero? %>
-        <p class="partner-status partner-status--ok">Débloqué : vous avez les points nécessaires.</p>
-      <% else %>
-        <p class="partner-status">Encore <%= @manque %> point<%= "s" if @manque > 1 %> pour débloquer cette offre, en validant des étapes.</p>
-      <% end %>
-    </div>
+    <% if @debloquee %>
+      <p class="partner-status partner-status--ok">Cadeau débloqué : vous avez terminé un défi soutenu par <%= @marque.nom %>.</p>
+    <% else %>
+      <p class="partner-status">Terminez l'un des défis ci-dessous, et c'est à vous.</p>
+    <% end %>
   </section>
 
-  <%= link_to "Comment gagner des points", realisations_path(anchor: "bareme"), class: "btn-secondary" %>
-  <%= link_to "Choisir un défi", accueil_path, class: "btn-primary" %>
+  <section class="card" aria-labelledby="defis-title">
+    <h2 class="card-title" id="defis-title">Les défis soutenus par <%= @marque.nom %></h2>
+    <%= render "partenaires/defis", marque: @marque, etats: @etats %>
+  </section>
 
   <p class="note">Marque exemple, fictive, en attendant les partenaires signés.</p>
 </div>

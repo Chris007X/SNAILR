@@ -1,7 +1,7 @@
-# Marques partenaires exemple (29 octobre), une par catégorie d'objectif. Toutes FICTIVES, à remplacer
-# par de vrais partenaires signés. Une marque propose soit une promotion (valeur « -30 % »), soit un cadeau.
-# Les points requis suivent les paliers de Scoring : 60 = palier « en route », 120 = « ça tient ».
-# Jamais montrées à une personne mineure (règle de l'US17).
+# Marques partenaires exemple (29 octobre), une par catégorie. Toutes FICTIVES, à remplacer par de vrais partenaires signés.
+# Modèle « défis soutenus » (29 octobre, soir) : une marque soutient quelques défis du catalogue, et son cadeau ou sa
+# promotion se débloque quand la personne termine l'un d'eux. Pas de points requis. Les défis soutenus restent une
+# minorité du catalogue (ici 12 sur 72). Jamais montrées à une personne mineure (règle de l'US17).
 marques:
   - slug: clavier-et-co
     couleur: "#3A3480"
@@ -12,8 +12,10 @@ marques:
     offre: promo
     valeur: "-30 %"
     intitule: 30 % sur les trois premiers mois d'abonnement
-    texte: Le code se débloque dans SnailR dès le palier atteint, valable sur tous les cours en ligne.
-    points: 60
+    texte: Le code arrive dans SnailR dès qu'un de ces défis est terminé, valable sur tous les cours en ligne.
+    defis:
+      - Apprendre le piano
+      - Apprendre à jouer trois accords de guitare
 
   - slug: foulee
     couleur: "#F0268A"
@@ -24,8 +26,10 @@ marques:
     offre: cadeau
     valeur: Cadeau
     intitule: Une paire de chaussettes techniques offerte
-    texte: À retirer en boutique ou livrée avec votre première commande, dès le palier atteint.
-    points: 120
+    texte: À retirer en boutique ou livrée avec votre première commande, dès qu'un de ces défis est terminé.
+    defis:
+      - Courir 5 kilomètres sans m'arrêter
+      - Marcher 10 000 pas par jour pendant un mois
 
   - slug: papier-lune
     couleur: "#0F8B8D"
@@ -36,8 +40,10 @@ marques:
     offre: promo
     valeur: "-20 %"
     intitule: 20 % sur tout le matériel de dessin
-    texte: Le code se débloque dans SnailR dès le palier atteint, valable une fois.
-    points: 60
+    texte: Le code arrive dans SnailR dès qu'un de ces défis est terminé, valable une fois.
+    defis:
+      - Tenir un carnet de dessin
+      - Peindre une aquarelle de mon quartier
 
   - slug: cap-metier
     couleur: "#D97706"
@@ -48,8 +54,10 @@ marques:
     offre: cadeau
     valeur: Cadeau
     intitule: Un entretien d'orientation de 30 minutes offert
-    texte: En visio ou par téléphone, à réserver dès le palier atteint.
-    points: 120
+    texte: En visio ou par téléphone, à réserver dès qu'un de ces défis est terminé.
+    defis:
+      - Changer de métier
+      - Préparer un entretien d'embauche
 
   - slug: potager-urbain
     couleur: "#2F9E44"
@@ -60,8 +68,10 @@ marques:
     offre: promo
     valeur: "-30 %"
     intitule: 30 % sur le premier kit
-    texte: Le code se débloque dans SnailR dès le palier atteint.
-    points: 60
+    texte: Le code arrive dans SnailR dès qu'un de ces défis est terminé.
+    defis:
+      - Faire pousser des herbes aromatiques sur mon balcon
+      - Démarrer un compost
 
   - slug: atelier-partage
     couleur: "#E05A47"
@@ -72,5 +82,7 @@ marques:
     offre: cadeau
     valeur: Cadeau
     intitule: Une place offerte pour la personne de votre choix
-    texte: Sur l'atelier de votre choix, dès le palier atteint.
-    points: 120
+    texte: Sur l'atelier de votre choix, dès qu'un de ces défis est terminé.
+    defis:
+      - Transmettre une recette ou un savoir-faire à mes enfants
+      - Organiser un repas avec les voisins

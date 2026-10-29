@@ -108,7 +108,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
 
     get objective_path(@objective)
     assert_select ".score[data-tier=1] .tier-name", "Palier 1 : premier pas"
-    assert_select "#score-points", "20 points"
+    assert_select "#score-points", 0, "les points restent une mesure interne, jamais affichés (29 octobre)"
     assert_select ".score-badges", /Badge : première étape faite/
   end
 

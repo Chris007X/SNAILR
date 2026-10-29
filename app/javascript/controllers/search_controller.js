@@ -155,13 +155,12 @@ export default class extends Controller {
     this.activeIndex = -1
   }
 
-  // Marque partenaire (29 octobre) : icône et bulle « -30 % » ou cadeau, lien vers la page de la marque
+  // « Soutenu par » (29 octobre, modèle défis soutenus) : mini logo et nom de la marque, lien vers sa page
   partnerHtml(p) {
     if (!p) return ""
-    const icon = p.offre === "cadeau"
-      ? `<span class="search-partner-icon" aria-hidden="true">🎁</span>`
-      : `<svg class="search-partner-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v11h18V9"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M9 20v-6h6v6"/></svg>`
-    return `<a class="search-partner search-partner--${this.escape(p.offre)}" href="${this.escape(p.url)}" aria-label="${this.escape(p.nom)} : ${this.escape(p.bulle)}, voir l'offre partenaire">${icon}<span class="search-partner-bubble">${this.escape(p.bulle)}</span></a>`
+    return `<a class="search-partner soutien" href="${this.escape(p.url)}" aria-label="Soutenu par ${this.escape(p.nom)} : ${this.escape(p.cadeau || "")}, voir" title="Soutenu par ${this.escape(p.nom)}">`
+      + `<span class="partner-logo partner-logo--mini" style="--brand: ${this.escape(p.couleur || "#3A3480")}" aria-hidden="true">${this.escape(p.initiale || "")}</span>`
+      + `<span class="soutien-text"><span class="soutien-kicker">Soutenu par</span><span class="soutien-nom">${this.escape(p.nom)}</span></span></a>`
   }
 
   escape(text) {

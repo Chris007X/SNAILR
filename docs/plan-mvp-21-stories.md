@@ -186,3 +186,14 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - **Défis libres** : la réponse de l'IA est lue en flux ; dès que l'intitulé de l'étape 1 est complet, il s'affiche sous la spirale d'attente (« Première étape : … Je prépare les suivantes »), le reste arrive derrière. `ObjectiveSplitter#on_first_step`, diffusé par Turbo depuis `LlmResponseJob`.
 - **Sans phase de réflexion** : `ObjectiveSplitter.chat_rapide` appelle le modèle avec `with_thinking(budget: 0)` pour tous les appels de l'app. Mesuré le 29 octobre sur un défi libre : étape 1 à 1,3 s, réponse complète à 1,9 s, contre 13,6 s et 14,2 s avec réflexion ; réponse valide dans les deux cas.
 - Les tests tournent sans le catalogue pré-découpé (`CatalogueDecoupe.desactiver!`), sauf celui qui vérifie que les 72 défis sont couverts et valides.
+
+
+## Décision du 29 octobre, soir : le modèle « défis soutenus » seul
+
+Arbitrage de Christophe après l'audit UX et la comparaison des modèles : pas de monnaie de points affichée, des marques qui soutiennent des défis précis.
+
+- **Les points restent une mesure interne** (`Scoring`, `users.total_xp`, `steps.xp_reward`) : ils nomment les paliers et serviront à rendre des comptes aux marques. Ils ne s'affichent plus nulle part : plus de badges « 150 pts », plus de barème, plus de « +20 points » sur la carte de fête, plus de chiffre à côté du palier.
+- **Une marque soutient des défis** (`config/marques_partenaires.yml`, clé `defis`) : deux défis du catalogue par marque, douze sur 72, une minorité choisie. Son cadeau ou sa promotion se débloque quand la personne termine l'un d'eux (`MarquePartenaire#debloquee_par?`, événement `cadeau_debloque`). Pas de bonus de points, pas de seuil.
+- **Où ça se voit** : badge « Soutenu par » avec le mini logo sur les défis soutenus (suggestions de l'accueil, Explorer), volet « Les défis soutenus » dans Explorer, ligne « Soutenu par Foulée · un cadeau à la fin » sous le titre de la spirale, carte de fête « Plus que 2 étapes avant le cadeau Foulée » puis « Cadeau débloqué », onglet Partenaires renommé « Défis soutenus » avec l'état de chaque défi (Je me lance, Reprendre, Terminé), page de marque idem.
+- **Réalisations** : le palier nommé (version avec points, majeurs), les étapes faites, les défis terminés ; plus de total ni de barème.
+- **Règles tenues** : jamais pour une personne mineure, défis soutenus minoritaires et toujours signalés, la motivation première reste le défi. Le catalogue `Offre` (US17) reste dormant, à fusionner quand un partenaire signe.

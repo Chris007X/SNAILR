@@ -18,7 +18,7 @@
       <%= f.check_box :majeur %>
       <span>J'ai 18 ans ou plus</span>
     </label>
-    <p class="card-text">Les points, les paliers et les offres des partenaires sont réservés aux personnes de 18 ans ou plus.</p>
+    <p class="card-text">Les défis soutenus par une marque, et leurs cadeaux, sont réservés aux personnes de 18 ans ou plus.</p>
 
     <%# Offres partenaires (US17) : accord explicite, jamais pour une personne mineure, aucune offre tant qu'aucun partenaire n'est signé %>
     <% unless current_user.mineur? %>
@@ -26,7 +26,7 @@
         <%= f.check_box :offres_ok %>
         <span>Recevoir des offres de partenaires liées à mes défis, débloquées par mes étapes faites</span>
       </label>
-      <p class="card-text">Les offres n'apparaissent qu'en version B, et ne sont jamais inventées. Les marques exemple sont dans l'onglet Partenaires.</p>
+      <p class="card-text">Les marques exemple et les défis qu'elles soutiennent sont dans l'onglet Partenaires. Rien n'est jamais inventé.</p>
     <% end %>
 
     <div style="height: 8px"></div>

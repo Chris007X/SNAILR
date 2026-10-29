@@ -1054,7 +1054,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   // Titre et badge sur la même ligne, le détail en dessous
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title badge" "meta partner";
+  grid-template-areas: "title title" "meta partner"; // le titre prend toute la largeur, le soutien à droite dessous
   align-items: center;
   column-gap: 10px;
   row-gap: 4px;
@@ -1066,8 +1066,8 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   .search-partner { grid-area: partner; justify-self: end; }
   .explorer-item-static { font-size: 1rem; color: $ink; padding: 8px 0; }
 
-  // Le chevron de la ligne seulement quand rien ne prend la droite (le badge partenaire garde le sien)
-  &:has(.points-badge) .explorer-item { padding-right: 2px; &::after { display: none; } }
+  // Le chevron de la ligne seulement quand rien ne prend la droite (le badge « Soutenu par » garde le sien)
+  &:has(.points-badge) .explorer-item, &:has(.search-partner) .explorer-item { padding-right: 2px; &::after { display: none; } }
 }
 .explorer-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; align-self: flex-end; }
 
@@ -1314,4 +1314,50 @@ details.explorer-block {
   .welcome-answers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; form { width: 100%; } }
   .welcome-step { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; margin-top: 6px; }
   .btn-primary, .btn-secondary { width: 100%; max-width: 360px; }
+}
+
+// Modèle « défis soutenus » (29 octobre, soir)
+.partner-logo--mini { width: 24px; height: 24px; font-size: 0.75rem; border-radius: 8px; box-shadow: 2px 2px 5px color-mix(in srgb, var(--brand) 35%, transparent); }
+.search-partner.soutien { gap: 8px; padding: 0 10px 0 6px; min-height: 40px; }
+.soutien-text { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+.soutien-kicker { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
+.soutien-nom { font-size: 0.8125rem; font-weight: 700; color: $indigo; white-space: nowrap; }
+
+.spiral-soutien {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: $ink-soft;
+  text-decoration: none;
+  background: $lift-raised;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+
+  strong { color: $ink; }
+  &:active { box-shadow: $inset-neu-sm; }
+}
+
+.progress-card { align-items: center; text-align: center; gap: 4px; }
+.progress-palier { font-family: $font-display; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.progress-counts { font-size: 0.9375rem; color: $ink-soft; }
+
+.defis-soutenus { gap: 8px; margin-top: 6px; }
+.defi-soutenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(138, 132, 163, 0.18); }
+.defi-soutenu-titre { font-size: 1rem; color: $ink; flex: 1 1 auto; min-width: 0; }
+.defi-soutenu form { flex-shrink: 0; }
+.defi-etat { font-size: 0.9375rem; font-weight: 700; color: $ink-soft; white-space: nowrap; &.is-done { color: $amber; } }
+.partner-item .partner-item-head { text-decoration: none; color: inherit; }
+
+// Les boutons des défis soutenus : petits, en relief
+.defi-soutenu .btn-small, .defi-soutenu a.btn-small {
+  @extend .btn-secondary;
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  border-radius: 14px;
+  white-space: nowrap;
 }
