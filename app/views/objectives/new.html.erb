@@ -2,10 +2,8 @@
 <% title_error = @objective.errors[:title].first %>
 <% base_error = @objective.errors[:base].first %>
 <% has_objectives = current_user.objectives.exists? %>
-<% principal = current_user.principal_objective %>
-<% resume = principal if principal&.in_progress? %>
 
-<%# Accueil en trois blocs (29 octobre) : 1. la question et le champ avec son bouton, 2. des idées si on n'en a pas, 3. reprendre le défi en cours %>
+<%# Accueil en deux blocs (29 octobre) : 1. la question et le champ avec son bouton, 2. des idées si on n'en a pas %>
 <div class="screen home">
   <% if @principal_completed %>
     <p class="notice" role="status">Objectif terminé. Un autre ?</p>
@@ -20,8 +18,9 @@
 
     <%# 1. La question, le champ (écrire, chercher, dicter) et le bouton, d'un seul tenant %>
     <section class="home-hero" aria-labelledby="home-title">
-      <%# Pas de ligne d'en-tête à part : le menu se range à droite du titre, et l'icône 🌀 n'a pas lieu d'être sur l'accueil qu'elle désigne %>
+      <%# Pas de ligne d'en-tête à part : l'icône 🌀 à gauche du titre, le menu à droite, sur la même ligne %>
       <div class="home-title-row">
+        <%= render "shared/brand" %>
         <h1 class="screen-title" id="home-title">Quel défi aujourd'hui&nbsp;?</h1>
         <% if has_objectives %><%= render "shared/menu" %><% end %>
       </div>
@@ -72,28 +71,6 @@
           <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
         <% end %>
       </div>
-    </section>
-  <% end %>
-
-  <%# 3. Reprendre le défi en cours, s'il y en a un %>
-  <% if resume %>
-    <% steps = resume.top_steps %>
-    <% done = steps.count(&:done) %>
-    <section class="home-resume" aria-labelledby="home-resume-title">
-      <h2 class="home-section-title" id="home-resume-title">Votre défi en cours</h2>
-      <%= link_to objective_path(resume), class: "card home-resume-card" do %>
-        <span class="card-title"><%= resume.title %></span>
-        <% if steps.any? %>
-          <span class="gauge">
-            <span class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= (done * 100.0 / steps.size).round %>%"></span></span>
-            <span class="gauge-label"><%= done %> sur <%= steps.size %></span>
-          </span>
-          <% if (next_step = resume.current_step) %>
-            <span class="card-text">Ensuite : <%= next_step.title %></span>
-          <% end %>
-        <% end %>
-        <span class="home-resume-cta" aria-hidden="true">Reprendre →</span>
-      <% end %>
     </section>
   <% end %>
 </div>
