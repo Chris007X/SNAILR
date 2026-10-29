@@ -17,7 +17,7 @@
   transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
 
   // Enfoncé : le bouton descend sur son socle et l'ombre se raccourcit
-  &:active { transform: translateY(3px); }
+  &:active { transform: translateY(2px); }
   &:disabled { opacity: 0.6; cursor: wait; transform: none; }
 }
 
@@ -27,11 +27,11 @@
   border: none;
   background: $lift-primary;
   color: #FFFFFF;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
   box-shadow: $shadow-primary, $inset-primary;
 
   &:hover { filter: brightness(1.08); color: #FFFFFF; }
-  &:active { box-shadow: 0 1px 0 #262155, 0 2px 4px rgba(0, 0, 0, 0.2), $inset-primary; }
+  &:active { box-shadow: 0 0 0 #2D2866, 0 2px 6px rgba(58, 52, 128, 0.22), $inset-primary; }
 }
 
 .btn-secondary {
@@ -43,7 +43,7 @@
   box-shadow: $shadow-raised, $inset-raised;
 
   &:hover { background: rgba(255, 255, 255, 0.9); color: $ink; }
-  &:active { box-shadow: 0 1px 0 rgba(138, 132, 163, 0.55), 0 2px 4px rgba(58, 52, 128, 0.12), $inset-raised; }
+  &:active { box-shadow: 0 0 0 rgba(138, 132, 163, 0.35), 0 2px 6px rgba(58, 52, 128, 0.10), $inset-raised; }
 }
 
 .btn-text {
@@ -82,14 +82,14 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 
   &:hover { background: rgba(255, 255, 255, 0.9); }
-  &:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(138, 132, 163, 0.55), $inset-raised; }
+  &:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(138, 132, 163, 0.35), 0 2px 6px rgba(58, 52, 128, 0.10), $inset-raised; }
 
   &.is-selected,
   &--primary {
     background: $lift-primary;
     border-color: $indigo;
     color: #FFFFFF;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
     box-shadow: $shadow-chip, $inset-primary;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -123,7 +123,7 @@
     background: $lift-primary;
     border-color: $indigo;
     color: #FFFFFF;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
     box-shadow: $shadow-chip, $inset-primary;
   }
 
@@ -591,13 +591,22 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .notice { font-size: 1rem; font-weight: 600; color: $indigo; }
 
 
-// Accueil (29 octobre) : trois blocs, une hiérarchie claire
+// Accueil (29 octobre) : la page occupe toute la hauteur, titre en haut, champ et bouton au centre, idées en bas
 .home {
   gap: 28px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
 
-  .home-form { display: flex; flex-direction: column; gap: 28px; }
+  .home-form { display: flex; flex-direction: column; gap: 28px; flex: 1 1 auto; }
 
-  .home-hero { display: flex; flex-direction: column; gap: 22px; margin-top: 8px; }
+  .home-hero { display: flex; flex-direction: column; gap: 22px; margin-top: 8px; flex: 1 1 auto; }
+
+  // Le champ et le bouton flottent au milieu de l'espace libre
+  .home-field { margin: auto 0; padding: 24px 0; }
+
+  .home-ideas { margin-top: auto; }
 
   // Titre et menu sur la même ligne : le menu s'aligne sur la première ligne du titre
   .home-title-row {
