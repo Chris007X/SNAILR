@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "container", "fill", "label",
-    "currentCard", "currentMeta", "currentTitle", "postponeInfo", "actions",
+    "actions",
     "completeButton", "shrinkButton", "shrinkFeedback",
     "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeFeedback",
     "closing", "closingTitle",
@@ -14,7 +14,8 @@ export default class extends Controller {
     "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
     "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
     "emailInvite", "emailInput", "emailFeedback",
-    "answerButton", "answerForm", "answerHelp", "answerSubmit"
+    "answerForm", "answerHelp", "answerSubmit",
+    "hint", "hintPosition", "actionsHolder"
   ]
   static values = { currentId: Number }
 
@@ -25,6 +26,7 @@ export default class extends Controller {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
     this.renderSpiral()
     this.listenForPinch()
+    this.listenForModals()
     if (this.steps.some(s => s.done)) this.maybeShowBubble()
     if (this.hasEmailInviteTarget && this.flag(this.constructor.EMAIL_KEY)) this.emailInviteTarget.hidden = true
   }
@@ -67,6 +69,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener("show.bs.modal", this.onModalShow)
+    this.element.removeEventListener("hidden.bs.modal", this.onModalHidden)
     const c = this.containerTarget
     c.removeEventListener("touchstart", this.onTouchStart)
     c.removeEventListener("touchmove", this.onTouchMove)
@@ -165,6 +169,31 @@ export default class extends Controller {
     })
   }
 
+  // --- Les actions de l'étape en cours vivent dans sa fenêtre (29 octobre) : toucher son point l'ouvre,
+  //     le bloc d'actions s'y glisse, et revient se parquer quand la fenêtre se ferme.
+
+  listenForModals() {
+    this.onModalShow = (e) => {
+      const modal = e.target
+      if (!modal.classList.contains("step-modal")) return
+      if (Number(modal.dataset.stepId) !== this.currentIdValue) return
+      modal.querySelector(".modal-actions-slot").appendChild(this.actionsTarget)
+      this.actionsTarget.hidden = false
+    }
+    this.onModalHidden = (e) => {
+      if (!e.target.classList.contains("step-modal")) return
+      if (this.actionsTarget.closest(".modal") === e.target) this.actionsHolderTarget.appendChild(this.actionsTarget)
+      this.postponePanelTarget.hidden = true
+      this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+    }
+    this.element.addEventListener("show.bs.modal", this.onModalShow)
+    this.element.addEventListener("hidden.bs.modal", this.onModalHidden)
+  }
+
+  closeModalOf(element) {
+    element.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+  }
+
   // --- « C'est fait » (US04) : jauge en 600 ms, point suivant en 800 ms, clôture, puis retours
 
   async complete(event) {
@@ -180,6 +209,8 @@ export default class extends Controller {
     if (!response.ok) { button.disabled = false; return }
 
     const data = await response.json()
+    // La fenêtre se ferme : la jauge, le point suivant et la clôture se voient sur la spirale
+    this.closeModalOf(button)
     await this.afterCompletion(data, stepId)
     button.disabled = false
   }
@@ -234,7 +265,6 @@ export default class extends Controller {
 
   skipAnswer(event) {
     const stepId = Number(event.currentTarget.dataset.stepId)
-    event.currentTarget.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
     this.completeButtonTarget.dataset.stepId = stepId
     this.completeButtonTarget.click()
   }
@@ -285,7 +315,7 @@ export default class extends Controller {
     this.currentIdValue = stepId || 0
     if (!stepId) {
       this.actionsTarget.hidden = true
-      this.currentCardTarget.hidden = true
+      if (this.hasHintTarget) this.hintTarget.hidden = true
       return
     }
 
@@ -296,29 +326,22 @@ export default class extends Controller {
     if (status) status.textContent = "En cours"
     this.setOverviewState(stepId, "en cours", "is-current")
 
-    // La carte et les boutons passent à l'étape suivante
-    if (step) {
-      this.currentMetaTarget.textContent = step.meta || ""
-      this.currentTitleTarget.textContent = step.title
-      this.postponeInfoTarget.textContent = step.info || ""
-      this.postponeInfoTarget.hidden = !step.info
+    // L'invitation et les boutons passent à l'étape suivante
+    if (step && this.hasHintTarget) {
+      this.hintPositionTarget.textContent = step.position
+      this.hintTarget.hidden = false
     }
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
-    // Étape de type réponse (US24) : « Répondre » à la place de « C'est fait »
-    if (this.hasAnswerButtonTarget) {
-      const isAnswer = step && step.kind === "reponse"
-      this.answerButtonTarget.hidden = !isAnswer
-      this.answerButtonTarget.dataset.stepId = stepId
-      this.answerButtonTarget.setAttribute("data-bs-target", `#stepModal-${stepId}`)
-      this.completeButtonTarget.textContent = isAnswer ? "Passer à la suite" : "C'est fait"
-      this.completeButtonTarget.hidden = isAnswer && (step.aides || 0) < 2
-    }
+    // Étape de type réponse (US24) : la fenêtre porte le formulaire, « C'est fait » devient « Passer à la suite » après deux aides
+    const isAnswer = !!(step && step.kind === "reponse")
+    this.completeButtonTarget.textContent = isAnswer ? "Passer à la suite" : "C'est fait"
+    this.completeButtonTarget.hidden = isAnswer && (step.aides || 0) < 2
+
     // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
     if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
     this.postponePanelTarget.hidden = true
     this.shrinkFeedbackTarget.hidden = true
-    this.currentCardTarget.hidden = false
     this.actionsTarget.hidden = false
   }
 
@@ -409,11 +432,18 @@ export default class extends Controller {
     const info = `Reviendra ${data.label}`
     const step = this.step(stepId)
     if (step) step.info = info
-    this.postponeInfoTarget.textContent = info
-    this.postponeInfoTarget.hidden = false
+    this.showInfo(stepId, info)
     this.postponeFeedbackTarget.hidden = true
     this.postponePanelTarget.hidden = true
     this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+  }
+
+  // La ligne « Reviendra … · lieu » de la fenêtre d'une étape
+  showInfo(stepId, info) {
+    const line = this.element.querySelector(`.postpone-info[data-step-id="${stepId}"]`)
+    if (!line) return
+    line.textContent = info
+    line.hidden = !info
   }
 
   // --- Intention « où et quand » (US21) : deux champs facultatifs, « Plus tard » pour passer
@@ -452,10 +482,7 @@ export default class extends Controller {
     const info = [data.label ? `Reviendra ${data.label}` : null, data.place].filter(Boolean).join(" · ")
     const step = this.step(this.intentionStepId)
     if (step) step.info = info
-    if (this.intentionStepId === this.currentIdValue) {
-      this.postponeInfoTarget.textContent = info
-      this.postponeInfoTarget.hidden = false
-    }
+    this.showInfo(this.intentionStepId, info)
     await this.wait(1500)
     this.intentionFormTarget.hidden = true
   }

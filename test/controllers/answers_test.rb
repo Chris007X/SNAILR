@@ -40,7 +40,7 @@ class AnswersTest < ActionDispatch::IntegrationTest
 
   test "la carte propose « Répondre », la fenêtre a un champ par libellé, et Compte mentionne le fournisseur" do
     get objective_path(@objective)
-    assert_select ".btn-answer:not([hidden])[data-bs-target=?]", "#stepModal-#{@step.id}", text: "Répondre"
+    assert_select ".step-modal[data-step-id=?] .answer-form", @step.id.to_s, 1, "le formulaire de réponse est dans la fenêtre de l'étape"
     assert_select ".btn-complete[hidden]", text: "Passer à la suite"
     assert_select "#stepModal-#{@step.id} .answer-form textarea[name='contenus[]'][maxlength=500]", 3
     assert_select "#stepModal-#{@step.id} .answer-form label span", "Compétence 2"

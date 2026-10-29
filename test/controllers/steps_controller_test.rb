@@ -325,7 +325,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".btn-complete", 1
     assert_select ".btn-complete[data-step-id=?]", @steps[1].id.to_s
-    assert_select ".current-title", "Jouer la gamme numéro 2"
+    assert_select ".spiral-hint strong", "2", "l'invitation vise l'étape 2"
     assert_select ".objective-heading", "Apprendre le piano"
     assert_select ".screen-kicker", 0, "plus de « Étape 2 sur 5 »"
     assert_select ".spiral-closing[hidden] .card-text", "Rien d'autre à faire aujourd'hui."

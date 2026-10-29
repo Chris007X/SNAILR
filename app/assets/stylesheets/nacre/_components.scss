@@ -18,7 +18,7 @@
 
   // Enfoncé : le bouton descend sur son socle et l'ombre se raccourcit
   &:active { transform: translateY(2px); }
-  &:disabled { opacity: 0.6; cursor: wait; transform: none; }
+  &:disabled { opacity: 0.6; cursor: default; transform: none; }
 }
 
 .btn-primary {

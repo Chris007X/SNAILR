@@ -68,27 +68,10 @@
       </div>
     </div>
 
-    <%# L'étape en cours %>
-    <section class="current-step" aria-live="polite" data-spiral-target="currentCard"<%= " hidden" unless current %>>
-      <span class="tag" data-spiral-target="currentMeta"><%= current ? step_meta(current) : "" %></span>
-      <p class="current-title" data-spiral-target="currentTitle"><%= current&.title %></p>
-      <p class="current-info postpone-info" data-spiral-target="postponeInfo"<%= " hidden" if current.nil? || !(current.postponed? || current.intention&.place) %>>
-        <%= current ? [(current.postponed? ? "Reviendra #{slot_label(current.postponed_until)}" : nil), current.intention&.place].compact.join(" · ") : "" %>
-      </p>
-
-      <%# Sous-étapes (US11) : redécouper l'étape en cours, ou ouvrir sa sous-spirale %>
-      <% if current && !parent %>
-        <div class="split-box" data-spiral-target="splitBox">
-          <% if current.substeps_ready? %>
-            <%= link_to "Voir les #{current.substeps.count} sous-étapes", step_path(current), class: "btn-secondary split-link" %>
-          <% elsif current.substeps_status == "pending" %>
-            <%= link_to "Redécoupage en cours", step_path(current), class: "btn-text" %>
-          <% elsif current.splittable? %>
-            <%= button_to "Redécouper en sous-étapes", split_step_path(current), method: :post, class: "btn-text split-button", form: { data: { turbo: false } } %>
-          <% end %>
-        </div>
-      <% end %>
-    </section>
+    <%# L'invitation : toucher le point de l'étape en cours ouvre sa fenêtre, où se trouvent toutes les actions (29 octobre) %>
+    <p class="spiral-hint" data-spiral-target="hint"<%= " hidden" unless current %>>
+      Touchez l'étape <strong data-spiral-target="hintPosition"><%= current&.position %></strong> pour <%= done_count.zero? ? "commencer" : "continuer" %>
+    </p>
 
     <div class="gauge">
       <div class="gauge-track" aria-hidden="true">
@@ -97,45 +80,56 @@
       <span class="gauge-label progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
     </div>
 
-    <div class="actions" data-spiral-target="actions"<%= " hidden" unless current %>>
-      <%# Étape de type réponse (US24) : « Répondre » ouvre la fenêtre de l'étape à la place de « C'est fait » %>
-      <button type="button" class="btn-primary btn-answer"
-              data-spiral-target="answerButton"
-              data-bs-toggle="modal" data-bs-target="#stepModal-<%= current&.id %>"
-              data-step-id="<%= current&.id %>"<%= " hidden" unless current&.reponse? %>>Répondre</button>
-      <button type="button" class="btn-primary btn-complete"
-              data-spiral-target="completeButton"
-              data-action="spiral#complete"
-              data-step-id="<%= current&.id %>"<%= " hidden" if current&.reponse? && current.aides_count < 2 %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
-      <div style="height: 10px"></div>
-      <div class="btn-row">
-        <button type="button" class="btn-secondary btn-shrink"
-                data-spiral-target="shrinkButton"
-                data-action="spiral#shrink"
-                data-step-id="<%= current&.id %>">Trop gros</button>
-        <button type="button" class="btn-secondary btn-postpone"
-                data-spiral-target="postponeButton"
-                data-action="spiral#togglePostpone"
-                data-step-id="<%= current&.id %>"
-                aria-expanded="false">Pas aujourd'hui</button>
-      </div>
-    </div>
+    <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
+        « C'est fait » ne vaut que pour une étape, jamais pour l'objectif entier. %>
+    <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
+      <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
+        <button type="button" class="btn-primary btn-complete"
+                data-spiral-target="completeButton"
+                data-action="spiral#complete"
+                data-step-id="<%= current&.id %>"<%= " hidden" if current&.reponse? && current.aides_count < 2 %>><%= current&.reponse? ? "Passer à la suite" : "C'est fait" %></button>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary btn-shrink"
+                  data-spiral-target="shrinkButton"
+                  data-action="spiral#shrink"
+                  data-step-id="<%= current&.id %>">Trop gros</button>
+          <button type="button" class="btn-secondary btn-postpone"
+                  data-spiral-target="postponeButton"
+                  data-action="spiral#togglePostpone"
+                  data-step-id="<%= current&.id %>"
+                  aria-expanded="false">Pas aujourd'hui</button>
+        </div>
 
-    <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
+        <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
 
-    <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
-    <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
-      <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
-      <div class="chips">
-        <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
-        <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
-        <label class="chip btn-choice">
-          <span>Je choisis</span>
-          <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
-        </label>
-        <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+        <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
+        <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
+          <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
+          <div class="chips">
+            <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
+            <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
+            <label class="chip btn-choice">
+              <span>Je choisis</span>
+              <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
+            </label>
+            <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
+          </div>
+          <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
+        </div>
+
+        <%# Sous-étapes (US11) : redécouper l'étape en cours, ou ouvrir sa sous-spirale %>
+        <% if current && !parent %>
+          <div class="split-box" data-spiral-target="splitBox">
+            <% if current.substeps_ready? %>
+              <%= link_to "Voir les #{current.substeps.count} sous-étapes", step_path(current), class: "btn-secondary split-link" %>
+            <% elsif current.substeps_status == "pending" %>
+              <%= link_to "Redécoupage en cours", step_path(current), class: "btn-text" %>
+            <% elsif current.splittable? %>
+              <%= button_to "Redécouper en sous-étapes", split_step_path(current), method: :post, class: "btn-text split-button", form: { data: { turbo: false } } %>
+            <% end %>
+          </div>
+        <% end %>
       </div>
-      <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
     </div>
 
     <%# Bandeau de clôture (US04) %>
@@ -249,7 +243,7 @@
 
     <%# Une fenêtre de détail par étape, ouverte au clic sur son point %>
     <% steps.each do |step| %>
-      <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true" aria-labelledby="stepModalTitle-<%= step.id %>">
+      <div class="modal fade step-modal" id="stepModal-<%= step.id %>" data-step-id="<%= step.id %>" tabindex="-1" aria-hidden="true" aria-labelledby="stepModalTitle-<%= step.id %>">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header">
@@ -287,6 +281,9 @@
                   <% end %>
                 </form>
               <% end %>
+
+              <%# Les actions de l'étape en cours arrivent ici quand sa fenêtre s'ouvre %>
+              <div class="modal-actions-slot" data-step-id="<%= step.id %>"></div>
             </div>
             <div class="modal-footer">
               <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
