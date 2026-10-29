@@ -13,5 +13,7 @@ class ExplorerController < ApplicationController
 
     # Les propositions acceptées par les votes rejoignent leur catégorie ; soumettre et voter se font dans Mes défis
     @acceptees = Proposition.acceptees.group_by(&:categorie)
+    # Le badge partenaire de chaque catégorie (29 octobre), jamais pour une personne mineure (règle de l'US17)
+    @partenaires = current_user.mineur? ? {} : @categories.to_h { |c| [c.slug, MarquePartenaire.pour_categorie(c.slug)] }
   end
 end

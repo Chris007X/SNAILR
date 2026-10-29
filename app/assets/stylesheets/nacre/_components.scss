@@ -323,21 +323,38 @@
 }
 
 // Marque partenaire (29 octobre) : icône boutique ou cadeau, bulle « -30 % » en ambre
+// Badge partenaire (29 octobre) : un vrai bouton en relief, icône, bulle et chevron, enfoncé au toucher
 .search-partner {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
   align-self: center;
-  min-height: 32px;
-  padding: 0 8px 0 6px;
+  min-height: 36px;
+  padding: 0 10px 0 8px;
   border-radius: 999px;
   color: $indigo;
   text-decoration: none;
-  background: rgba(58, 52, 128, 0.08);
+  background: $lift-raised;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  transition: box-shadow 0.15s ease;
 
-  &:hover { background: rgba(58, 52, 128, 0.14); }
+  &:hover { color: $indigo; }
+  &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
   .search-partner-icon { display: inline-flex; font-size: 1rem; line-height: 1; }
+
+  // Le chevron : « ça s'ouvre »
+  &::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: 2px;
+    border-right: 2px solid $indigo;
+    border-bottom: 2px solid $indigo;
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+  }
 }
 
 .search-partner-bubble {
@@ -1037,18 +1054,20 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   // Titre et badge sur la même ligne, le détail en dessous
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title badge" "meta meta";
+  grid-template-areas: "title badge" "meta partner";
   align-items: center;
   column-gap: 10px;
-  padding: 4px 0;
+  row-gap: 4px;
+  padding: 4px 0 8px;
 
   form, .explorer-item-static { grid-area: title; min-width: 0; }
   .points-badge { grid-area: badge; }
-  .explorer-meta { grid-area: meta; font-size: 0.8125rem; color: $ink-soft; padding: 0 0 6px 2px; }
+  .explorer-meta { grid-area: meta; font-size: 0.8125rem; color: $ink-soft; padding: 0 0 0 2px; align-self: center; }
+  .search-partner { grid-area: partner; justify-self: end; }
   .explorer-item-static { font-size: 1rem; color: $ink; padding: 8px 0; }
 
-  // Le chevron seulement quand rien ne prend la droite
-  .points-badge ~ *, &:has(.points-badge) .explorer-item { padding-right: 2px; &::after { display: none; } }
+  // Le chevron de la ligne seulement quand rien ne prend la droite (le badge partenaire garde le sien)
+  &:has(.points-badge) .explorer-item { padding-right: 2px; &::after { display: none; } }
 }
 .explorer-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; align-self: flex-end; }
 

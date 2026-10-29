@@ -54,6 +54,7 @@
                           form: { data: { turbo: false } } %>
             <span class="explorer-meta"><%= t.choisis %> choisi<%= "s" if t.choisis > 1 %><% if t.termines.positive? %> · <%= t.termines %> terminé<%= "s" if t.termines > 1 %><% end %></span>
             <span class="points-badge"><%= points_defi %> pts</span>
+            <% if (m = @partenaires[t.categorie]) %><%= render "partenaires/offre", marque: m %><% end %>
           </li>
         <% end %>
       </ul>
@@ -92,6 +93,7 @@
                           params: { "objective[title]" => texte, "objective[categorie]" => c.slug, source: "app" },
                           form: { data: { turbo: false } } %>
             <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
+            <% if (m = @partenaires[c.slug]) %><%= render "partenaires/offre", marque: m %><% end %>
           </li>
         <% end %>
         <% (@acceptees[c.slug] || []).each do |p| %>
@@ -101,6 +103,7 @@
                           form: { data: { turbo: false } } %>
             <span class="explorer-meta">Voté par <%= p.votes_count %> personnes</span>
             <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
+            <% if (m = @partenaires[c.slug]) %><%= render "partenaires/offre", marque: m %><% end %>
           </li>
         <% end %>
       </ul>

@@ -51,7 +51,9 @@ class Objective < ApplicationRecord
     rows.group_by { |title, *_| ObjectifRecommande.normalize(title) }.filter_map do |key, items|
       next unless catalogue.include?(key) || items.any? { |_, _, _, partage, majeur| partage && majeur }
 
-      Tendance.new(titre: items.first[0], categorie: items.first[1], choisis: items.size, termines: items.count { |_, _, st, _, _| st == "completed" })
+      # La catégorie : celle d'un des défis, sinon celle du catalogue pour cet intitulé
+      categorie = items.map { |_, c, *_| c }.compact.first || ObjectifRecommande.objectifs.find { |o| ObjectifRecommande.normalize(o.texte) == key }&.categorie
+      Tendance.new(titre: items.first[0], categorie: categorie, choisis: items.size, termines: items.count { |_, _, st, _, _| st == "completed" })
     end.sort_by { |t| [-t.choisis, -t.termines, t.titre] }.first(limit)
   end
 

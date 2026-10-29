@@ -25,6 +25,13 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_select ".explorer-gains .explorer-item-static", /Courir 2 km/
     assert_select ".explorer-gains .points-badge", { text: "+60 pts" }
     assert_select "#explorer-list-bouger .explorer-item", 12
+    assert_select "#explorer-list-bouger .search-partner", 0, "mineur : pas de badge partenaire"
+
+    @user.update!(majeur: true)
+    get explorer_path
+    assert_select "#explorer-list-bouger .search-partner[href=?]", partenaire_path("foulee"), 12
+    assert_select "#explorer-list-une .search-partner[href=?]", partenaire_path("clavier-et-co"), 1
+    assert_select "#explorer-list-bouger .search-partner .search-partner-bubble", { text: "Cadeau", count: 12 }
   end
 
   test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer ; tout se fait depuis Mes défis" do
