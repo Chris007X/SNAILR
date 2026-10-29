@@ -1,0 +1,336 @@
+// Fond nacré, halos de lumière douce, typographie, focus
+
+html { background: $nacre-bg; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: $font;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: $ink;
+  background: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Trois halos (rose, lavande, eau) et une petite sphère nacrée, en CSS, sans image
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.28) 0%, rgba(255, 196, 214, 0) 42%),
+    radial-gradient(circle at 88% 68%, rgba(206, 236, 170, 0.26) 0%, rgba(206, 236, 170, 0) 45%),
+    radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.28) 0%, rgba(200, 236, 240, 0) 40%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: -22px;
+  right: 18%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EEF7E0 45%, #C6E3A0 100%);
+  box-shadow: 0 10px 24px rgba($pomme-sombre, 0.25);
+}
+
+// Pas de barre de chargement Turbo ni de surbrillance au toucher (29 octobre)
+html body .turbo-progress-bar, .turbo-progress-bar { display: none !important; visibility: hidden !important; height: 0 !important; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+
+h1, h2, h3 { margin: 0; line-height: 1.2; color: $ink; font-family: $font-display; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: $ink; }
+
+:focus-visible {
+  outline: 3px solid $accent;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Colonne d'écran : 390 px dans la maquette, pleine largeur sur téléphone
+.screen {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 24px calc(124px + env(safe-area-inset-bottom)); // place pour la barre d'onglets
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.screen-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  // Le titre de page reste en haut quand l'écran défile (29 octobre) : il reprend le haut de l'écran et son fond,
+  // qui s'efface vers le bas pour que le contenu passe dessous sans trait
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: calc(-20px - env(safe-area-inset-top)) -24px 0;
+  padding: calc(20px + env(safe-area-inset-top)) 24px 14px;
+  background: linear-gradient(180deg, #F0F2F7 0%, #EEF0F6 78%, rgba(238, 240, 246, 0) 100%);
+
+  // L'icône 🌀 et le nom de l'écran sur une seule ligne, le reste (titre de l'objectif) en dessous
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 4px;
+    min-width: 0;
+
+    > :not(.brand-link):not(.screen-kicker):not(.objective-heading) { flex-basis: 100%; }
+    > .objective-heading { flex: 1 1 0; min-width: 0; margin: 0; padding-top: 2px; }
+  }
+}
+
+.screen-kicker { font-family: $font-display; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; color: $ink; }
+.screen-sub { font-size: 0.9375rem; color: $ink-soft; }
+.screen-brand { font-size: 0.9375rem; font-weight: 600; color: $ink; }
+
+// Le mot SnailR, lien vers l'accueil, à la même place sur chaque écran (US26)
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -10px;
+  font-size: 1.625rem;
+  line-height: 1;
+  font-weight: 600;
+  color: $ink;
+  text-decoration: none;
+
+  // Jamais de soulignement : sous l'emoji, c'était la « barre noire » au survol et au toucher (29 octobre)
+  text-decoration: none;
+  &:hover, &:focus, &:active { text-decoration: none; }
+}
+
+// Le logo dessiné, en relief comme les boutons : une ombre violette douce
+.logo-spirale {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(2px 3px 4px rgba($pomme-sombre, 0.28));
+}
+.welcome-logo .logo-spirale { margin: 0 auto; }
+
+.screen-title {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.text-soft { color: $ink-soft; }
+.text-center { text-align: center; }
+.note { font-size: 0.875rem; color: $ink-soft; text-align: center; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// Barre d'onglets en pied (29 octobre) : pastille arrondie en relief, flottante, le « + » au centre
+// Le fond de la barre du bas (29 octobre) : du haut de la barre jusqu'au bas de l'écran, le contenu qui défile passe
+// dessous sans se voir ; il s'efface vers le haut pour ne pas faire de trait
+.tabbar-fond {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  height: calc(118px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(234, 237, 244, 0) 0%, #EAEDF4 22px, #E9ECF3 100%);
+}
+
+.tabbar {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(24px + env(safe-area-inset-bottom)); // remontée de 12 px (29 octobre)
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 402px;
+  margin: 0 auto;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 32px;
+  background: rgba(243, 245, 250, 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: $shadow-neu, inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.tabbar-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 16px;
+  color: $ink-soft;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+
+  .tabbar-icon { display: inline-flex; }
+  .tabbar-label { display: none; white-space: nowrap; }
+
+  // L'onglet actif : pastille indigo en relief, icône et libellé, comme sur la planche
+  &.is-active {
+    color: #FFFFFF;
+    background: $lift-primary;
+    box-shadow: $shadow-chip, $inset-primary;
+    padding: 0 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+
+    .tabbar-label { display: inline; overflow: hidden; text-overflow: ellipsis; }
+    svg { flex-shrink: 0; }
+  }
+
+  // Un onglet sans libellé reste un rond compact, même actif
+  &.is-icon-only.is-active { flex: 0 0 auto; padding: 0; width: 48px; border-radius: 50%; }
+
+  &:hover:not(.is-active) { color: $accent; }
+  &:active:not(.is-active) { box-shadow: $inset-neu-sm; }
+
+  // Le « + » reste un rond de la même taille sur toutes les pages, même quand c'est l'onglet actif
+  &.is-center,
+  &.is-center.is-active {
+    flex: 0 0 auto;
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: $lift-primary;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: $shadow-primary, $inset-primary;
+
+    svg { width: 28px; height: 28px; stroke-width: 2.4; }
+    &:hover { color: #FFFFFF; filter: brightness(1.06); }
+    &:active { box-shadow: 4px 4px 10px rgba($pomme-sombre, 0.3), $inset-primary; transform: scale(0.97); }
+  }
+}
+
+// Sur un grand écran, l'app se présente dans le cadre d'un smartphone, comme un prototype (29 octobre).
+// Sur un téléphone, rien ne change : pas de cadre.
+@media (min-width: 760px) {
+  html { background: #D7DAE4; }
+
+  body {
+    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, #E6E8F0 0%, #D3D6E1 60%, #C9CDDA 100%) fixed;
+  }
+
+  body::before, body::after { display: none; }
+
+  // Le téléphone tient dans la hauteur de la fenêtre (un MacBook Air 13 pouces n'a pas 844 px) : même proportion, plus petit si besoin
+  // L'écran garde ses 390 × 844 px, c'est tout le téléphone qui est réduit à l'échelle (--device-scale, calculée dans le layout)
+  .device {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    flex-shrink: 0;
+    transform: scale(var(--device-scale, 1));
+    transform-origin: center center;
+    padding: 12px;
+    box-sizing: content-box;
+    border-radius: 56px;
+    background: #17171C;
+    box-shadow: 0 40px 90px rgba(20, 20, 40, 0.45), 0 10px 24px rgba(20, 20, 40, 0.25), inset 0 0 0 2px #3C3C46;
+
+    // L'encoche
+    &::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 34px;
+      border-radius: 0 0 22px 22px;
+      background: #17171C;
+      z-index: 60;
+    }
+  }
+
+  // L'écran : il défile tout seul, et devient le repère des éléments fixes (barre d'onglets, fenêtres)
+  .device-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 44px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
+
+    &::-webkit-scrollbar { display: none; }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 196, 214, 0.28) 0%, rgba(255, 196, 214, 0) 42%),
+        radial-gradient(circle at 88% 68%, rgba(206, 236, 170, 0.26) 0%, rgba(206, 236, 170, 0) 45%),
+        radial-gradient(circle at 60% -8%, rgba(200, 236, 240, 0.28) 0%, rgba(200, 236, 240, 0) 40%);
+    }
+
+    main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100%; }
+    main > .screen { flex: 1 0 auto; }
+    .screen { padding-top: 60px; }
+    // Dans le cadre, l'en-tête fixe passe sous l'encoche : il en reprend la hauteur
+    .screen-header { margin-top: -60px; padding-top: 60px; }
+    // Dans le cadre, la barre d'onglets commence à 108 px du bas de l'écran
+    .home { min-height: 0; padding-bottom: 108px; }
+  }
+
+  // Le téléphone est le repère des éléments fixes (il est transformé) : la barre reste en bas pendant que l'écran défile
+  .device .tabbar { left: 26px; right: 26px; bottom: 42px; }
+  .device .tabbar-fond { left: 12px; right: 12px; bottom: 12px; height: 124px; border-radius: 0 0 44px 44px; }
+  // Les fenêtres restent dans l'écran arrondi, jamais sur le bezel ; le voile est dans le téléphone, pas sur la page
+  .device .modal {
+    inset: 12px;
+    width: auto;
+    height: auto;
+    border-radius: 44px;
+    overflow: hidden auto;
+    background: rgba($pomme-sombre, 0.3);
+    padding: 0 !important;
+  }
+  .device .modal-dialog { margin: 16px; max-width: none; }
+  .device .modal-dialog-centered { min-height: calc(100% - 32px); }
+  .modal-backdrop { display: none; }
+}

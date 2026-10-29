@@ -1,0 +1,40 @@
+<%# Proposer un défi (29 octobre, simplifié) : une phrase, une catégorie si on veut, replié par défaut.
+    Les propositions se votent dans Explorer, là où l'on cherche des idées ; à SEUIL votes, le défi entre dans le catalogue. %>
+<details class="card explorer-block proposer" id="soumettre"<%= " open" if notice.to_s.start_with?("Proposé") || alert %>>
+  <summary class="explorer-summary">
+    <h2 class="card-title" id="explorer-soumettre">Proposer un défi</h2>
+    <% if @mes_propositions.any? %><span class="explorer-count"><%= @mes_propositions.size %></span><% end %>
+    <span class="explorer-chevron" aria-hidden="true"></span>
+  </summary>
+  <p class="card-text">Un défi qui manque au catalogue ? Dites-le en une phrase. À <%= Proposition::SEUIL %> votes dans Explorer, il y entre pour tout le monde.</p>
+
+  <% if current_user.mineur? %>
+    <p class="note">Proposer est réservé aux personnes de 18 ans ou plus (case dans <%= link_to "Compte", compte_path %>). Vous pouvez voter dans Explorer.</p>
+  <% else %>
+    <%= form_with model: @proposition, url: propositions_path, class: "proposition-form", data: { turbo: false } do |f| %>
+      <%= f.hidden_field :kind, value: "defi" %>
+      <label class="intention-field">
+        <span>Votre idée, en une phrase</span>
+        <%= f.text_field :title, maxlength: Objective::TITLE_MAX_LENGTH, required: true, placeholder: "Apprendre à jongler" %>
+      </label>
+      <div class="proposition-fields">
+        <label class="intention-field proposition-cat">
+          <span>Catégorie</span>
+          <%= f.select :categorie, @categories.map { |c| [c.nom, c.slug] }, { include_blank: "Au choix" }, class: "select" %>
+        </label>
+        <%= f.button "Envoyer", type: :submit, class: "btn-primary proposition-submit" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if @mes_propositions.any? %>
+    <ul class="list propositions-miennes" aria-label="Vos propositions">
+      <% @mes_propositions.each do |p| %>
+        <li class="list-meta" id="ma-proposition-<%= p.id %>">
+          <span class="list-title"><%= p.title %></span>
+          · <%= p.acceptee? ? "dans Explorer" : "#{p.votes_count} vote#{"s" if p.votes_count > 1}, encore #{p.manque}" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</details>

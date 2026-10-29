@@ -1,0 +1,58 @@
+<% content_for :title, "Compte · SnailR" %>
+
+<%# Compte (mise en page du 29 octobre) : les réglages en lignes avec interrupteur, la relance, puis ce qui part chez le fournisseur %>
+<div class="screen account-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Compte</p>
+    </div>
+  </header>
+
+  <% if notice %>
+    <p class="notice account-notice" role="status"><%= notice %></p>
+  <% end %>
+
+  <section class="account-section" aria-labelledby="reglages-title">
+    <h2 class="screen-kicker" id="reglages-title">Réglages</h2>
+    <%= form_with model: current_user, url: compte_path, method: :patch, class: "card settings-card" do |f| %>
+      <%# Plus d'interrupteur A/B visible (29 octobre) : la version avec points est servie aux personnes majeures %>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title">J'ai 18 ans ou plus</span>
+          <span class="setting-hint">Pour les points, les défis soutenus par une marque et leurs cadeaux.</span>
+        </span>
+        <%= f.check_box :majeur, class: "switch", role: "switch" %>
+      </label>
+
+      <%# Offres partenaires (US17) : accord explicite, jamais pour une personne mineure %>
+      <% unless current_user.mineur? %>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-title">Offres des partenaires</span>
+            <span class="setting-hint">Les cadeaux des marques, débloqués quand vous terminez un défi qu'elles soutiennent. Rien n'est jamais inventé.</span>
+          </span>
+          <%= f.check_box :offres_ok, class: "switch", role: "switch" %>
+        </label>
+      <% end %>
+
+      <%= f.button "Enregistrer", type: :submit, class: "btn-primary settings-save" %>
+    <% end %>
+  </section>
+
+  <%= render "relances/form" %>
+
+  <section class="account-section" aria-labelledby="donnees-title">
+    <h2 class="screen-kicker" id="donnees-title">Vos données</h2>
+    <div class="card privacy-card">
+      <span class="privacy-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      </span>
+      <p class="card-text">Vos défis, vos comptes rendus et les liens que vous donnez (le titre et la description de la page, jamais plus) sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, et les intitulés des étapes pour chercher des tutos sur le web, sans aucun identifiant.</p>
+    </div>
+  </section>
+
+  <% if user_signed_in? %>
+    <p class="note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
+  <% end %>
+</div>

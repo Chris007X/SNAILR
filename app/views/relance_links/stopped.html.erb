@@ -1,0 +1,17 @@
+<% content_for :title, "Relance · SnailR" %>
+
+<div class="screen">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Relance</p>
+    </div>
+  </header>
+
+  <div class="card" role="status">
+    <p class="card-title">Vous ne recevrez plus de relance.</p>
+    <p class="card-text">Votre chemin reste là, vous pouvez le rouvrir quand vous voulez.</p>
+  </div>
+
+  <%= link_to "Ouvrir SnailR", root_path, class: "btn-primary" %>
+</div>

@@ -1,0 +1,23 @@
+<%# Les défis soutenus par une marque, avec l'état de la personne : à lancer, en cours, terminé %>
+<ul class="list defis-soutenus" aria-label="Défis soutenus par <%= marque.nom %>">
+  <% etats.each do |e| %>
+    <li class="defi-soutenu">
+      <span class="defi-soutenu-titre"><%= e[:titre] %></span>
+      <% case e[:etat] %>
+      <% when "completed" %>
+        <% if e[:prouve] %>
+          <span class="defi-etat is-done">✓ Terminé</span>
+        <% else %>
+          <%# Terminé, mais des étapes passées sans compte rendu (29 octobre) : les raconter débloque le cadeau %>
+          <%= link_to "Terminé · #{e[:a_raconter]} étape#{"s" if e[:a_raconter] > 1} à raconter", objective_path(e[:objective]), class: "btn-small" %>
+        <% end %>
+      <% when "in_progress" %>
+        <%= link_to "Reprendre", objective_path(e[:objective]), class: "btn-small" %>
+      <% else %>
+        <%= button_to "Je me lance", objectives_path, method: :post, class: "btn-small",
+                      params: { "objective[title]" => e[:titre], "objective[categorie]" => marque.categorie, source: "soutenu" },
+                      form: { data: { turbo: false } } %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

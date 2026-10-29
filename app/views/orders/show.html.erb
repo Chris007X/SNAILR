@@ -1,0 +1,53 @@
+<% content_for :title, "Ordre des étapes · SnailR" %>
+
+<div class="screen order-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Ordre des étapes</p>
+      <p class="screen-sub"><%= @objective.title %></p>
+    </div>
+    <%= render "shared/back", path: objective_path(@objective), label: "Retour" %>
+  </header>
+
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+  <% if alert %><p class="field-error" role="alert"><%= alert %></p><% end %>
+
+  <p class="card-text">Les étapes faites restent à leur place. Montez celle que vous pouvez faire aujourd'hui : elle devient l'étape en cours.</p>
+
+  <% if @too_long %>
+    <div class="card" role="status">
+      <p class="card-title">Cette étape fait <%= @current.duration_min %> minutes. On la coupe en deux ?</p>
+      <p class="card-text"><%= @current.title %></p>
+      <%= button_to "+ simple", shrink_step_path(@current), method: :post, class: "btn-secondary", form: { data: { turbo: false } }, aria: { label: "Plus simple : une étape plus petite" } %>
+    </div>
+  <% end %>
+
+  <% movable = @steps.reject(&:done) %>
+  <ol class="list order-list" aria-label="Étapes dans l'ordre">
+    <% @steps.each do |step| %>
+      <li class="list-row order-row<%= " is-done" if step.done %><%= " is-current" if step == @current %>">
+        <span class="list-number" aria-hidden="true"><%= step.position %></span>
+        <span class="list-text">
+          <span class="list-title"><%= step.title %></span>
+          <span class="list-meta">
+            <%= "#{step_meta(step)} · " if step_meta(step).present? %><%= step.done ? "faite" : (step == @current ? "en cours" : "à venir") %>
+          </span>
+        </span>
+        <% unless step.done %>
+          <% i = movable.index(step) %>
+          <span class="order-actions">
+            <%= button_to "Monter", ordre_objective_path(@objective, step_id: step.id, direction: "up"), method: :patch,
+                          class: "btn-small", disabled: i.zero?, form: { data: { turbo: false } },
+                          aria: { label: "Monter l'étape #{step.position}" } %>
+            <%= button_to "Descendre", ordre_objective_path(@objective, step_id: step.id, direction: "down"), method: :patch,
+                          class: "btn-small", disabled: i == movable.size - 1, form: { data: { turbo: false } },
+                          aria: { label: "Descendre l'étape #{step.position}" } %>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+
+  <%= link_to "Retour à la spirale", objective_path(@objective), class: "btn-primary" %>
+</div>

@@ -1,0 +1,106 @@
+<% content_for :title, "Explorer · SnailR" %>
+
+<%# Explorer (US15, enrichi le 29 octobre) : recherche, à la une, défis soutenus, catalogue par catégorie. Sans monnaie affichée. %>
+<div class="screen explorer-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Explorer</p>
+    </div>
+    <%= render "shared/back", path: accueil_path, label: "Retour" %>
+  </header>
+
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+  <% if alert %><p class="field-error" role="alert"><%= alert %></p><% end %>
+
+  <%# Un défi choisi part comme une saisie normale : titre, catégorie et source (US22) %>
+  <%= form_with model: @objective, url: objectives_path, data: { controller: "search", search_url_value: recherche_path } do |f| %>
+    <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
+    <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
+
+    <div class="search" data-search-target="root">
+      <label for="objective-search" class="field-label search-label visually-hidden">Chercher un défi</label>
+      <div class="search-box">
+        <input id="objective-search" type="search" name="objective[title]" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" class="search-input"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
+               autocomplete="off" placeholder="Chercher un défi…"
+               data-search-target="input"
+               data-action="input->search#query focus->search#query keydown->search#keydown">
+        <%= render "shared/close", extra_class: "search-clear", label: "Fermer les suggestions",
+                   attrs: { hidden: true, data: { search_target: "clear", action: "search#dismiss" } } %>
+      </div>
+      <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
+      <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun défi trouvé. Écrivez le vôtre.</p>
+      <%# Pas de puces de catégories ici : les volets ci-dessous les remplacent (29 octobre) %>
+    </div>
+  <% end %>
+
+  <%# Une ligne de défi : le bouton qui lance le découpage, le détail, et le soutien d'une marque s'il y en a un %>
+  <% ligne = lambda do |titre, categorie, source, meta = nil|
+       soutien = @soutiens[ObjectifRecommande.normalize(titre)] %>
+    <li class="explorer-row">
+      <%= button_to titre, objectives_path, method: :post, class: "btn-text explorer-item",
+                    params: { "objective[title]" => titre, "objective[categorie]" => categorie.to_s, source: source },
+                    form: { data: { turbo: false } } %>
+      <% if meta %><span class="explorer-meta"><%= meta %></span><% end %>
+      <% if soutien %><%= render "partenaires/soutien", marque: soutien %><% end %>
+    </li>
+  <% end %>
+
+  <%# Les défis à la une : les plus choisis ces deux dernières semaines %>
+  <details class="card explorer-block" open>
+    <summary class="explorer-summary">
+      <h2 class="card-title" id="explorer-une">🔥 Les défis à la une</h2>
+      <span class="explorer-count"><%= @tendances.size %></span>
+      <span class="explorer-chevron" aria-hidden="true"></span>
+    </summary>
+    <% if @tendances.empty? %>
+      <p class="card-text">Pas encore de tendance : les premiers défis choisis apparaîtront ici.</p>
+    <% else %>
+      <ul class="list explorer-list" id="explorer-list-une">
+        <% @tendances.each do |t| %>
+          <% meta = "#{t.choisis} choisi#{"s" if t.choisis > 1}#{" · #{t.termines} terminé#{"s" if t.termines > 1}" if t.termines.positive?}" %>
+          <% ligne.call(t.titre, t.categorie, "tendances", meta) %>
+        <% end %>
+      </ul>
+    <% end %>
+  </details>
+
+  <%# Les défis soutenus par une marque : peu, choisis ; terminer l'un d'eux débloque le cadeau %>
+  <% if @defis_soutenus.any? %>
+    <details class="card explorer-block" id="explorer-soutenus-block">
+      <summary class="explorer-summary">
+        <h2 class="card-title" id="explorer-soutenus">⭐ Les défis soutenus</h2>
+        <span class="explorer-count"><%= @defis_soutenus.size %></span>
+        <span class="explorer-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="card-text">Quelques défis ont une marque qui y croit. Terminez-en un, le cadeau est pour vous.</p>
+      <ul class="list explorer-list" id="explorer-list-soutenus">
+        <% @defis_soutenus.each do |titre, m| %>
+          <% ligne.call(titre, m.categorie, "soutenu", "#{m.cadeau? ? "Cadeau" : m.valeur} · #{m.intitule}") %>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+
+  <%# Le catalogue par catégorie, plus les propositions acceptées par les votes %>
+  <% @categories.each do |c| %>
+    <details class="card explorer-block">
+      <summary class="explorer-summary">
+        <h2 class="card-title" id="explorer-<%= c.slug %>"><%= c.nom %></h2>
+        <span class="explorer-count"><%= c.objectifs.size + (@acceptees[c.slug] || []).size %></span>
+        <span class="explorer-chevron" aria-hidden="true"></span>
+      </summary>
+      <ul class="list explorer-list" id="explorer-list-<%= c.slug %>">
+        <% c.objectifs.each do |texte| %>
+          <% ligne.call(texte, c.slug, "app") %>
+        <% end %>
+        <% (@acceptees[c.slug] || []).each do |p| %>
+          <% ligne.call(p.title, c.slug, "communaute", "Voté par #{p.votes_count} personnes") %>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+
+  <%= render "propositions/votes", propositions: @propositions, votees: @votees %>
+</div>

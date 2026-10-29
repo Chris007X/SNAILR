@@ -1,73 +1,352 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Spirale : dessine la courbe et les points, puis gère l'étape en cours sous la spirale :
+// « C'est fait » (US04), score en B (US16), bulle de la vue d'ensemble (US08),
+// « Trop gros » (US10), « Pas aujourd'hui » (US18), intention « où et quand » (US21).
 export default class extends Controller {
+  static targets = [
+    "container", "fill", "label",
+    "actions",
+    "completeButton", "shrinkButton", "shrinkFeedback",
+    "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeFeedback",
+    "closing", "closingTitle",
+    "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
+    "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
+    "emailInvite", "emailInput", "emailFeedback",
+    "answerForm", "answerHelp", "answerSubmit",
+    "hint", "hintPosition", "actionsHolder",
+    "timer", "timerTime", "timerHint", "startButton", "doneButton", "stopButton", "closingPoints",
+    "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
+    "closingGain", "closingRecompenses", "closingProchain",
+    "helpButton", "helpPanel", "fiche", "ressources"
+  ]
+  static values = { currentId: Number, dessin: Boolean }
+
+  static BUBBLE_KEY = "snailr_bulle_chemin"
+  static EMAIL_KEY = "snailr_email_plus_tard"
+  static TIMER_KEY = "snailr_minuteur"
+  static LAST_DONE_KEY = "snailr_derniere_etape_at"
+  static DESSIN_KEY = "snailr_spirale_dessinee_"
+  static DESSIN_MS = 2400
+
   connect() {
-    const steps = JSON.parse(this.element.dataset.steps || "[]")
-    this.renderSpiral(steps)
+    this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
+    this.renderSpiral()
+    this.listenForPinch()
+    this.listenForModals()
+    if (this.steps.some(s => s.done)) this.maybeShowBubble()
+    // L'e-mail (US09) se propose à la visite suivante, jamais dans la foulée d'une étape faite
+    if (this.hasEmailInviteTarget) this.emailInviteTarget.hidden = this.flag(this.constructor.EMAIL_KEY) || this.justDone() || !this.steps.some(s => s.done)
+    if (this.currentIdValue) this.refreshActions(this.currentIdValue)
   }
 
-  renderSpiral(steps) {
-    this.element.querySelectorAll(".fib-point").forEach(el => el.remove())
+  // --- « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, gardé en mémoire locale.
+  //     Chaque étape se finit par son compte rendu ; « Passer à la suite » n'arrive qu'après deux aides.
 
-    const canvas = this.element.querySelector("#spiral-canvas")
+  refreshActions(stepId) {
+    const step = this.step(stepId)
+    if (!step || !this.hasStartButtonTarget) return
+    const timed = step.kind !== "reponse" && (step.duration || 0) > 0
+    const running = timed && !!this.timerStart(stepId)
+
+    this.startButtonTarget.hidden = !timed || running
+    this.stopButtonTarget.hidden = !running
+    this.timerTarget.hidden = !running
+    this.completeButtonTarget.hidden = (step.aides || 0) < 2
+    // « C'est fait » ouvre les trois questions ; une fois ouvertes, ou sur une étape réponse, il n'a plus lieu d'être
+    if (this.hasDoneButtonTarget) this.doneButtonTarget.hidden = step.kind === "reponse" || this.questionsOpen(stepId)
+    ;[this.startButtonTarget, this.doneButtonTarget, this.stopButtonTarget].forEach(b => { if (b) b.dataset.stepId = stepId })
+
+    running ? this.tick(stepId) : this.clearTick()
+  }
+
+  // Tutos et ressources (29 octobre) : de vrais liens trouvés sur le web, ouverts dans un nouvel onglet
+  async showRessources(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const list = this.forStep(this.ressourcesTargets, stepId)
+    if (!list) return
+    button.disabled = true
+    button.textContent = "Je cherche des tutos"
+
+    const response = await fetch(`/steps/${stepId}/ressources`, { method: "POST", headers: this.headers() })
+    const data = await response.json().catch(() => ({}))
+    const items = (response.ok && data.ressources) || []
+    list.innerHTML = items.length === 0
+      ? `<li class="step-ressource-vide">Je n'ai rien trouvé pour l'instant.</li>`
+      : items.map(r => {
+          const url = /^https?:\/\//.test(r.url) ? r.url : "#"
+          const meta = [r.site, r.duree].filter(Boolean).join(" · ")
+          return `<li class="step-ressource${r.recherche ? " is-recherche" : ""}">
+            <a href="${this.escape(url)}" target="_blank" rel="noopener">${this.escape(r.titre)}</a>
+            <span class="step-ressource-meta">${this.escape(meta)}</span>
+          </li>`
+        }).join("")
+    list.hidden = false
+    button.hidden = true
+  }
+
+  // La fiche de l'app (29 octobre) : écrite à la demande, une fois ; l'app dit quand elle ne peut pas
+  async showFiche(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const card = this.forStep(this.ficheTargets, stepId)
+    if (!card) return
+    const text = card.querySelector(".step-fiche-text")
+    button.disabled = true
+    button.textContent = "J'écris la fiche"
+
+    const response = await fetch(`/steps/${stepId}/fiche`, { method: "POST", headers: this.headers() })
+    const data = await response.json().catch(() => ({}))
+    if (response.ok && data.recherche) {
+      // Des applications : le nom avant le tiret, et un lien de recherche sûr plutôt qu'une adresse inventée
+      text.innerHTML = data.fiche.split("\n").map(line => {
+        const name = line.split(/\s[—–-]\s|\s:\s/)[0].trim()
+        const url = `https://www.google.com/search?q=${encodeURIComponent(`${name} application`)}`
+        return `<span class="step-fiche-line">${this.escape(line)} <a href="${url}" target="_blank" rel="noopener">Chercher</a></span>`
+      }).join("")
+    } else {
+      text.textContent = response.ok ? data.fiche : (data.error || "Je n'ai pas pu écrire la fiche pour l'instant.")
+    }
+    card.hidden = false
+    button.hidden = true
+  }
+
+  // « C'est fait » (29 octobre) : les trois questions de l'étape se montrent, la première prend le focus
+  openQuestions(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    const form = this.forStep(this.answerFormTargets, stepId)
+    if (form) { form.hidden = false; form.querySelector("textarea")?.focus() }
+    event.currentTarget.hidden = true
+  }
+
+  questionsOpen(stepId) {
+    const form = this.forStep(this.answerFormTargets, stepId)
+    return !!form && !form.hidden
+  }
+
+  start(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    const step = this.step(stepId)
+    this.setTimerStart(stepId, Date.now())
+    this.track("etape_commencee", { etape_id: stepId, numero: step ? step.position : "", duree: step ? step.duration : "" })
+    this.refreshActions(stepId)
+  }
+
+  stopTimer(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    this.setTimerStart(stepId, null)
+    this.refreshActions(stepId)
+    this.showHint(this.step(stepId))
+  }
+
+  tick(stepId) {
+    this.clearTick()
+    const step = this.step(stepId)
+    const render = () => {
+      const start = this.timerStart(stepId)
+      if (!start || !step) { this.clearTick(); return }
+      const left = step.duration * 60 * 1000 - (Date.now() - start)
+      const shown = Math.max(left, 0)
+      const m = Math.floor(shown / 60000), sec = Math.floor((shown % 60000) / 1000)
+      const text = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+      this.timerTimeTarget.textContent = text
+      this.timerHintTarget.textContent = left > 0 ? "Ça tourne. Revenez quand c'est fait." : "Le temps est passé, et alors ? Finissez tranquillement."
+      if (this.hasHintTarget) this.hintTarget.innerHTML = `Étape <strong data-spiral-target="hintPosition">${step.position}</strong> en cours · ${text}`
+    }
+    render()
+    this.timerInterval = setInterval(render, 1000)
+  }
+
+  clearTick() {
+    if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null }
+  }
+
+  timerStart(stepId) {
+    try { return (JSON.parse(localStorage.getItem(this.constructor.TIMER_KEY) || "{}"))[stepId] || null } catch (_) { return null }
+  }
+
+  setTimerStart(stepId, at) {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.constructor.TIMER_KEY) || "{}")
+      if (at) all[stepId] = at; else delete all[stepId]
+      localStorage.setItem(this.constructor.TIMER_KEY, JSON.stringify(all))
+    } catch (_) {}
+  }
+
+  // Une étape vient d'être faite il y a moins de dix minutes : pas d'autre sollicitation dans la foulée
+  justDone() {
+    try { return Date.now() - Number(localStorage.getItem(this.constructor.LAST_DONE_KEY) || 0) < 10 * 60 * 1000 } catch (_) { return false }
+  }
+
+  showHint(step) {
+    if (!this.hasHintTarget || !step) return
+    this.hintTarget.innerHTML = `Touchez l'étape <strong data-spiral-target="hintPosition">${step.position}</strong> pour ${this.steps.some(s => s.done) ? "continuer" : "commencer"}`
+    this.hintTarget.hidden = false
+  }
+
+  // --- Compte léger (US09) : l'e-mail après la première étape faite, jamais avant
+
+  maybeAskEmail() {
+    if (!this.hasEmailInviteTarget || this.flag(this.constructor.EMAIL_KEY)) return
+    this.emailInviteTarget.hidden = false
+  }
+
+  skipEmail() {
+    this.emailInviteTarget.hidden = true
+    this.setFlag(this.constructor.EMAIL_KEY)
+  }
+
+  async saveEmail(event) {
+    event.preventDefault()
+    const body = new FormData()
+    body.append("email", this.emailInputTarget.value.trim())
+    const response = await fetch("/lien", { method: "POST", headers: this.headers(), body })
+    const data = await response.json().catch(() => ({}))
+
+    const feedback = this.emailFeedbackTarget
+    feedback.textContent = response.ok ? data.message : (data.error || "Indiquez un e-mail")
+    feedback.hidden = false
+    if (!response.ok) return
+
+    this.setFlag(this.constructor.EMAIL_KEY)
+    await this.wait(2500)
+    this.emailInviteTarget.hidden = true
+  }
+
+  flag(key) {
+    try { return localStorage.getItem(key) === "1" } catch (_) { return false }
+  }
+
+  setFlag(key) {
+    try { localStorage.setItem(key, "1") } catch (_) {}
+  }
+
+  disconnect() {
+    if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
+    this.element.removeEventListener("show.bs.modal", this.onModalShow)
+    this.element.removeEventListener("hidden.bs.modal", this.onModalHidden)
+    const c = this.containerTarget
+    c.removeEventListener("touchstart", this.onTouchStart)
+    c.removeEventListener("touchmove", this.onTouchMove)
+    c.removeEventListener("touchend", this.onTouchEnd)
+    c.removeEventListener("wheel", this.onWheel)
+  }
+
+  // --- La spirale existante, inchangée : courbe logarithmique et un point par étape
+
+  renderSpiral() {
+    const container = this.containerTarget
+    container.querySelectorAll(".fib-point").forEach(el => el.remove())
+    if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
+
+    const canvas = container.querySelector("#spiral-canvas")
     if (!canvas) return
 
-    const W = this.element.offsetWidth
-    const H = this.element.offsetHeight
+    const W = container.offsetWidth
+    const H = container.offsetHeight
+    // La zone n'a pas encore de taille (page en cours de mise en place) : on réessaie à l'image suivante, vingt fois au plus
+    if (W === 0 || H === 0) {
+      this.renderTries = (this.renderTries || 0) + 1
+      if (this.renderTries < 20) requestAnimationFrame(() => this.renderSpiral())
+      return
+    }
+    this.renderTries = 0
     canvas.width = W
     canvas.height = H
 
-    const ctx = canvas.getContext("2d")
-    const cx = W / 2, cy = H / 2
     const maxR = Math.min(W, H) * 0.47
-    const turns = 5
-    const stepsCount = 2000
+    // La figure déborde plus à gauche (le bout, avec le grand point 1) et en haut qu'à droite et en bas :
+    // le centre est décalé pour que la figure visible soit centrée dans la zone (29 octobre)
+    const geo = { W, H, maxR, cx: W / 2 + 0.2 * maxR + 16, cy: H / 2 + 0.13 * maxR + 8, turns: 5, stepsCount: 2000, rotationOffset: Math.PI }
+    const ctx = canvas.getContext("2d")
 
-    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.5)
-    grd.addColorStop(0, "rgba(140,130,114,0.08)")
-    grd.addColorStop(1, "rgba(0,0,0,0)")
-    ctx.fillStyle = grd
-    ctx.fillRect(0, 0, W, H)
-
-    const drawSpiral = (scale, opacity, lineWidth) => {
-      ctx.beginPath()
-      for (let i = 0; i <= stepsCount; i++) {
-        const t = (i / stepsCount) * turns * 2 * Math.PI
-        const r = maxR * scale * Math.exp(-0.17 * (turns * 2 * Math.PI - t))
-        const x = cx + r * Math.cos(t)
-        const y = cy + r * Math.sin(t)
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-      }
-      ctx.strokeStyle = `rgba(140,130,114,${opacity})`
-      ctx.lineWidth = lineWidth
-      ctx.stroke()
-    }
-
-    drawSpiral(1, 0.35, 1.2)
-    drawSpiral(0.85, 0.12, 0.6)
-
-    if (steps.length === 0) return
-
+    // Le trait, échantillonné du centre vers l'extérieur, et sa longueur cumulée (pour placer les points et pour le dessin)
     const pathSamples = []
-    for (let i = 0; i <= stepsCount; i++) {
-      const t = (i / stepsCount) * turns * 2 * Math.PI
-      const r = maxR * Math.exp(-0.17 * (turns * 2 * Math.PI - t))
-      pathSamples.push({ x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) })
-    }
-
+    for (let i = 0; i <= geo.stepsCount; i++) pathSamples.push(this.spiralPoint(geo, i, 1))
     const cumLen = [0]
     for (let i = 1; i < pathSamples.length; i++) {
       const dx = pathSamples[i].x - pathSamples[i - 1].x
       const dy = pathSamples[i].y - pathSamples[i - 1].y
       cumLen.push(cumLen[i - 1] + Math.sqrt(dx * dx + dy * dy))
     }
-    const totalLen = cumLen[cumLen.length - 1]
-    const totalPoints = steps.length
 
-    steps.forEach((step, i) => {
-      const target = totalPoints > 1
-        ? (i / (totalPoints - 1)) * totalLen
-        : totalLen / 2
+    const dots = this.placePoints(pathSamples, cumLen)
+
+    // Un défi tout neuf (29 octobre) : la spirale se dessine du centre vers l'extérieur, les étapes apparaissent quand le trait
+    // les atteint, l'étape 1 en dernier. Une fois par défi et par onglet, jamais si la personne réduit les animations.
+    if (this.shouldDraw()) this.animateDraw(ctx, geo, cumLen, dots)
+    else this.paintSpiral(ctx, geo, geo.stepsCount)
+  }
+
+  spiralPoint(geo, i, scale) {
+    const t = (i / geo.stepsCount) * geo.turns * 2 * Math.PI
+    const r = geo.maxR * scale * Math.exp(-0.17 * (geo.turns * 2 * Math.PI - t))
+    return { x: geo.cx + r * Math.cos(geo.rotationOffset - t), y: geo.cy + r * Math.sin(geo.rotationOffset - t) }
+  }
+
+  // Le halo et les deux traits (le principal et son écho plus fin), jusqu'à l'échantillon « upto »
+  paintSpiral(ctx, geo, upto) {
+    ctx.clearRect(0, 0, geo.W, geo.H)
+    const grd = ctx.createRadialGradient(geo.cx, geo.cy, 0, geo.cx, geo.cy, geo.W * 0.5)
+    grd.addColorStop(0, "rgba(255,255,255,0.35)")
+    grd.addColorStop(1, "rgba(255,255,255,0)")
+    ctx.fillStyle = grd
+    ctx.fillRect(0, 0, geo.W, geo.H)
+
+    ;[[1, 0.35, 1.2], [0.85, 0.12, 0.6]].forEach(([scale, opacity, lineWidth]) => {
+      ctx.beginPath()
+      for (let i = 0; i <= upto; i++) {
+        const { x, y } = this.spiralPoint(geo, i, scale)
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+      }
+      ctx.strokeStyle = `rgba(95,155,22,${opacity})`
+      ctx.lineWidth = lineWidth
+      ctx.stroke()
+    })
+  }
+
+  shouldDraw() {
+    if (!this.dessinValue || this.steps.length === 0) return false
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+    const key = this.constructor.DESSIN_KEY + (this.steps[0]?.id || "")
+    try {
+      if (sessionStorage.getItem(key)) return false
+      sessionStorage.setItem(key, "1")
+    } catch (_) {}
+    return true
+  }
+
+  // Le trait avance à vitesse visuelle constante (par longueur, pas par angle), en ralentissant à la fin
+  animateDraw(ctx, geo, cumLen, dots) {
+    const total = cumLen[cumLen.length - 1]
+    dots.forEach(d => d.classList.add("is-waiting"))
+    const start = performance.now()
+    const frame = (now) => {
+      const p = Math.min(1, (now - start) / this.constructor.DESSIN_MS)
+      const len = (1 - Math.pow(1 - p, 3)) * total
+      let lo = 0, hi = cumLen.length - 1
+      while (lo < hi - 1) {
+        const mid = Math.floor((lo + hi) / 2)
+        cumLen[mid] < len ? lo = mid : hi = mid
+      }
+      const upto = p >= 1 ? geo.stepsCount : hi
+      this.paintSpiral(ctx, geo, upto)
+      dots.forEach(d => { if (Number(d.dataset.sample) <= upto) d.classList.remove("is-waiting") })
+      if (p < 1) this.drawFrame = requestAnimationFrame(frame)
+      else this.drawFrame = null
+    }
+    this.drawFrame = requestAnimationFrame(frame)
+  }
+
+  placePoints(pathSamples, cumLen) {
+    if (this.steps.length === 0) return []
+    const container = this.containerTarget
+    const totalLen = cumLen[cumLen.length - 1]
+    const fractions = this.constructor.fractions(this.steps.length)
+
+    return this.steps.map((step, i) => {
+      const target = fractions[i] * totalLen
 
       let lo = 0, hi = cumLen.length - 1
       while (lo < hi - 1) {
@@ -76,17 +355,508 @@ export default class extends Controller {
       }
       const { x, y } = pathSamples[hi]
 
+      // Pas d'infobulle au survol (29 octobre) : l'étape se lit dans sa fenêtre, en touchant le point
       const dot = document.createElement("div")
-      dot.className = "fib-point" + (i === 0 ? " highlight" : "") + (step.done ? " done" : "")
+      dot.className = "fib-point"
+        + (step.id === this.currentIdValue ? " current" : "")
+        + (step.done ? " done" : "")
+      dot.dataset.stepId = step.id
+      dot.dataset.sample = hi
       dot.style.left = x + "px"
       dot.style.top = y + "px"
       dot.setAttribute("data-bs-toggle", "modal")
       dot.setAttribute("data-bs-target", `#stepModal-${step.id}`)
-      dot.innerHTML = `
-        <div class="point-ring">${step.position}</div>
-        <div class="point-label">${step.title}</div>
-      `
-      this.element.appendChild(dot)
+      dot.setAttribute("role", "button")
+      dot.setAttribute("aria-label", `Étape ${step.position}`)
+      dot.innerHTML = `<div class="point-ring">${step.position}</div>`
+      container.appendChild(dot)
+      return dot
     })
+  }
+
+  // Où placer chaque étape sur le trait, en part de longueur depuis le centre.
+  // Cinq étapes : 1 à gauche, 2 en haut, 3 en bas à droite, 4 en bas à gauche, 5 au centre (demande du 29 octobre).
+  // Même table que ApplicationHelper#loading_spiral, pour que l'attente se fonde dans la spirale.
+  static fractions(n) {
+    if (n === 5) return [1, 0.75, 0.5, 0.4, 0]
+    return Array.from({ length: n }, (_, i) => n > 1 ? (n - 1 - i) / (n - 1) : 0.5)
+  }
+
+  // --- Les actions de l'étape en cours vivent dans sa fenêtre (29 octobre) : toucher son point l'ouvre,
+  //     le bloc d'actions s'y glisse, et revient se parquer quand la fenêtre se ferme.
+
+  listenForModals() {
+    this.onModalShow = (e) => {
+      const modal = e.target
+      if (!modal.classList.contains("step-modal")) return
+      if (Number(modal.dataset.stepId) !== this.currentIdValue) return
+      modal.querySelector(".modal-actions-slot").appendChild(this.actionsTarget)
+      this.actionsTarget.hidden = false
+    }
+    this.onModalHidden = (e) => {
+      if (!e.target.classList.contains("step-modal")) return
+      if (this.actionsTarget.closest(".modal") === e.target) this.actionsHolderTarget.appendChild(this.actionsTarget)
+      this.closeHelp()
+    }
+    this.element.addEventListener("show.bs.modal", this.onModalShow)
+    this.element.addEventListener("hidden.bs.modal", this.onModalHidden)
+  }
+
+  // « Un coup de pouce » (29 octobre) : les aides s'ouvrent d'un geste, se referment avec la fenêtre
+  toggleHelp(event) {
+    const panel = this.helpPanelTarget
+    panel.hidden = !panel.hidden
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
+    if (panel.hidden) this.postponePanelTarget.hidden = true
+  }
+
+  closeHelp() {
+    if (!this.hasHelpPanelTarget) return
+    this.helpPanelTarget.hidden = true
+    this.helpButtonTarget.setAttribute("aria-expanded", "false")
+    this.postponePanelTarget.hidden = true
+    this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+  }
+
+  closeModalOf(element) {
+    element.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+  }
+
+  // --- « C'est fait » (US04) : jauge en 600 ms, point suivant en 800 ms, clôture, puis retours
+
+  async complete(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    button.disabled = true
+
+    const response = await fetch(`/steps/${stepId}/mark_step_as_done`, {
+      method: "PATCH",
+      headers: this.headers()
+    })
+
+    if (!response.ok) { button.disabled = false; return }
+
+    const data = await response.json()
+    this.setTimerStart(stepId, null)
+    this.clearTick()
+    try { localStorage.setItem(this.constructor.LAST_DONE_KEY, String(Date.now())) } catch (_) {}
+    // La fenêtre se ferme : la jauge, le point suivant et la clôture se voient sur la spirale
+    this.closeModalOf(button)
+    await this.afterCompletion(data, stepId)
+    button.disabled = false
+  }
+
+  // --- Répondre à une étape (US24) : un envoi, une aide ou l'étape faite
+
+  async sendAnswer(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const stepId = Number(form.dataset.stepId)
+    const submit = this.forStep(this.answerSubmitTargets, stepId)
+    const help = this.forStep(this.answerHelpTargets, stepId)
+
+    if (submit) submit.disabled = true
+    if (help) { help.textContent = "Je lis votre réponse"; help.hidden = false }
+
+    const response = await fetch(`/steps/${stepId}/reponse`, { method: "POST", headers: this.headers(), body: new FormData(form) })
+    const data = await response.json().catch(() => ({}))
+    if (submit) submit.disabled = false
+
+    if (!response.ok) {
+      if (help) { help.textContent = data.error || "Je n'ai pas pu lire votre réponse"; help.hidden = false }
+      if (data.skip) this.showSkip(stepId)
+      return
+    }
+
+    if (data.accepted) {
+      // Le mot de l'app (29 octobre) : une phrase qui reprend ce que la personne a fait, puis la fête sur la spirale
+      if (help) { help.textContent = [data.note, data.mot || "C'est noté."].filter(Boolean).join(" "); help.hidden = false }
+      form.querySelectorAll("textarea, input").forEach(t => { t.readOnly = true })
+      form.querySelector(".intention-actions")?.remove()
+      if (data.apres_coup) { this.afterLateProof(help, data); return }
+      // Comme « Passer à la suite » : le minuteur s'arrête, et rien d'autre n'est demandé dans la foulée
+      this.setTimerStart(stepId, null)
+      this.clearTick()
+      try { localStorage.setItem(this.constructor.LAST_DONE_KEY, String(Date.now())) } catch (_) {}
+      form.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
+      await this.afterCompletion(data, stepId)
+      return
+    }
+
+    // Une aide, jamais un refus : le texte de la personne reste dans les champs
+    if (help) { help.textContent = data.aide; help.hidden = false }
+    const step = this.step(stepId)
+    if (step) { step.aides = data.aides; step.essais = (step.essais || 0) + 1 }
+    if (data.skip) this.showSkip(stepId)
+    if (step && step.essais >= 3 && submit) submit.hidden = true
+  }
+
+  // « Passer à la suite » après deux aides : l'utilisateur garde la main, c'est un « C'est fait »
+  showSkip(stepId) {
+    const form = this.forStep(this.answerFormTargets, stepId)
+    const skip = form?.querySelector(".answer-skip")
+    if (skip) skip.hidden = false
+    if (stepId === this.currentIdValue) { this.completeButtonTarget.hidden = false; this.completeButtonTarget.textContent = "Passer à la suite" }
+  }
+
+  skipAnswer(event) {
+    const stepId = Number(event.currentTarget.dataset.stepId)
+    this.completeButtonTarget.dataset.stepId = stepId
+    this.completeButtonTarget.click()
+  }
+
+  // Un compte rendu ajouté après coup sur une étape passée : la spirale ne bouge pas, le cadeau peut se débloquer
+  afterLateProof(help, data) {
+    if (!help || !data.cadeau) return
+    const c = data.cadeau
+    const note = c.debloque
+      ? `${this.escape(`Cadeau ${c.nom} débloqué : ${c.intitule}.`)} <a class="spiral-closing-link" href="${this.escape(c.url)}">Voir mon code</a>`
+      : this.escape(`Encore ${c.a_raconter} étape${c.a_raconter > 1 ? "s" : ""} à raconter pour le cadeau ${c.nom}.`)
+    help.innerHTML = `${this.escape(help.textContent)}<br>${note}`
+  }
+
+  async afterCompletion(data, stepId) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const doneStep = this.step(stepId)
+
+    // 1. La jauge se remplit (600 ms)
+    this.fillTarget.style.width = `${data.progress}%`
+    this.labelTarget.textContent = `${data.done_count} sur ${data.total_count} étapes`
+    await this.wait(reduced ? 0 : 600)
+
+    // 2. L'étape suivante devient la plus grande (800 ms)
+    this.markDone(stepId)
+    this.setCurrent(data.next_step_id)
+    await this.wait(reduced ? 0 : 800)
+
+    // 3. La fête (29 octobre) : la carte de clôture avec le mot de l'app et une piste ;
+    //    un défi terminé a son trophée, son parcours, et le cadeau de sa marque s'il est prouvé
+    const completed = !!data.completed && !data.parent_done
+    if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = completed ? "Défi terminé." : (doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite.")
+    if (this.hasClosingCheckTarget) this.closingCheckTarget.textContent = completed ? (data.trophee_emoji || "🏆") : "✓"
+    this.setClosingLine("closingTrophee", completed ? (data.trophee || "Trophée Défi") : "")
+    // Les points de l'étape, ce qu'elle a rapporté (un badge, un palier franchi) et le palier suivant (29 octobre)
+    const score = data.score
+    this.setClosingLine("closingGain", score ? `+${score.gagnes} points` : "")
+    if (this.hasClosingRecompensesTarget) {
+      const items = (score && score.recompenses) || []
+      this.closingRecompensesTarget.innerHTML = items.map(r => `<li>${this.escape(r)}</li>`).join("")
+      this.closingRecompensesTarget.hidden = items.length === 0
+    }
+    this.setClosingLine("closingProchain", score
+      ? `Total : ${score.total} points${score.prochain ? ` · plus que ${score.prochain.reste} avant « ${score.prochain.nom} »` : ""}`
+      : "")
+    // À la fin du défi, le parcours reprend déjà le mot de la dernière étape
+    this.setClosingLine("closingMot", completed ? "" : (data.mot || ""))
+    this.setClosingLine("closingBilan", completed ? (data.bilan || "") : "")
+    this.setClosingLine("closingPiste", data.piste ? `Une piste : ${data.piste}` : "")
+    this.setClosingLine("closingText", (completed || data.mot) ? "" : "Rien d'autre à faire aujourd'hui.")
+    if (this.hasClosingLinkTarget) this.closingLinkTarget.hidden = !completed
+    // Pas de monnaie affichée : sur un défi soutenu, la carte dit ce qu'il reste avant le cadeau, qu'il est débloqué, ou ce qu'il attend
+    if (this.hasClosingPointsTarget) {
+      let note = ""
+      const c = data.cadeau
+      if (c && !completed) {
+        const reste = (data.total_count || 0) - (data.done_count || 0)
+        note = this.escape(`Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${c.nom}`)
+      } else if (c && c.debloque) {
+        note = `${this.escape(`Cadeau ${c.nom} débloqué : ${c.intitule}`)}<br><a class="spiral-closing-link" href="${this.escape(c.url)}">Voir mon code</a>`
+      } else if (c) {
+        note = this.escape(`Le cadeau ${c.nom} attend ${c.a_raconter} compte${c.a_raconter > 1 ? "s" : ""} rendu${c.a_raconter > 1 ? "s" : ""} : touchez une étape passée pour la raconter`)
+      }
+      this.closingPointsTarget.innerHTML = note
+      this.closingPointsTarget.hidden = !note
+    }
+    this.closingTarget.classList.toggle("is-trophee", completed)
+    this.closingTarget.hidden = false
+    this.closingTarget.classList.remove("is-celebrating")
+    void this.closingTarget.offsetWidth
+    this.closingTarget.classList.add("is-celebrating")
+    // La carte arrive sous la spirale : on l'amène en vue, son haut en haut de l'écran (29 octobre)
+    this.closingTarget.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
+    await this.wait(reduced ? 0 : (completed ? 3200 : 1800))
+
+    // 4. Puis « Où et quand » (US21). La bulle « Voir tout le chemin » vient après, l'e-mail à la visite suivante.
+    if (data.next_step_id) this.askIntention(data.next_step_id)
+    else this.maybeShowBubble()
+
+    // 4. Dernière sous-étape faite : l'étape parente est faite, retour à la spirale (US11)
+    if (data.parent_done && data.parent_url) {
+      await this.wait(reduced ? 0 : 1500)
+      window.Turbo ? window.Turbo.visit(data.parent_url) : (window.location.href = data.parent_url)
+    }
+  }
+
+  // Une ligne de la carte de clôture : le texte, ou rien
+  setClosingLine(name, text) {
+    if (!this[`has${name.charAt(0).toUpperCase()}${name.slice(1)}Target`]) return
+    const el = this[`${name}Target`]
+    el.textContent = text || ""
+    el.hidden = !text
+  }
+
+  markDone(stepId) {
+    const step = this.step(stepId)
+    if (step) step.done = true
+
+    const dot = this.dot(stepId)
+    dot?.classList.remove("current")
+    dot?.classList.add("done")
+
+    const status = this.statusFor(stepId)
+    if (status) status.textContent = "Terminée"
+    this.setOverviewState(stepId, "faite", "is-done")
+  }
+
+  setCurrent(stepId) {
+    this.currentIdValue = stepId || 0
+    if (!stepId) {
+      this.actionsTarget.hidden = true
+      if (this.hasHintTarget) this.hintTarget.hidden = true
+      return
+    }
+
+    const step = this.step(stepId)
+    this.dot(stepId)?.classList.add("current")
+
+    const status = this.statusFor(stepId)
+    if (status) status.textContent = "En cours"
+    this.setOverviewState(stepId, "en cours", "is-current")
+
+    // L'invitation et les boutons passent à l'étape suivante (la ligne est refaite : un minuteur a pu l'occuper)
+    if (step) this.showHint(step)
+    ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+
+    // Les questions de l'étape (29 octobre) attendent « C'est fait » ; une étape réponse ou déjà entamée les montre tout de suite.
+    // « Passer à la suite » n'arrive qu'après deux aides.
+    const form = this.forStep(this.answerFormTargets, stepId)
+    if (form && step && (step.kind === "reponse" || (step.essais || 0) > 0)) form.hidden = false
+    this.completeButtonTarget.textContent = "Passer à la suite"
+    this.completeButtonTarget.hidden = !step || (step.aides || 0) < 2
+
+    // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
+    if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
+    this.closeHelp()
+    this.shrinkFeedbackTarget.hidden = true
+    this.actionsTarget.hidden = false
+    this.refreshActions(stepId)
+  }
+
+  setOverviewState(stepId, state, className) {
+    const item = this.overviewStepTargets.find(el => Number(el.dataset.stepId) === stepId)
+    if (!item) return
+    item.classList.remove("is-current")
+    item.classList.add(className)
+    const label = item.querySelector("[data-overview-state]")
+    if (label) label.textContent = state
+  }
+
+  // --- « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge
+
+  async shrink(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const feedback = this.shrinkFeedbackTarget
+
+    button.disabled = true
+    this.completeButtonTarget.disabled = true
+    feedback.textContent = "Je cherche une étape plus petite"
+    feedback.hidden = false
+
+    const response = await fetch(`/steps/${stepId}/shrink`, { method: "POST", headers: this.headers() })
+
+    if (response.ok) {
+      window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
+      return
+    }
+
+    const data = await response.json().catch(() => ({}))
+    feedback.textContent = data.error || "Je n'ai pas trouvé plus petit. Essayez cette étape telle quelle."
+    button.disabled = false
+    this.completeButtonTarget.disabled = false
+  }
+
+  // --- « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur, la progression ne bouge pas
+
+  togglePostpone(event) {
+    const panel = this.postponePanelTarget
+    panel.hidden = !panel.hidden
+    event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden))
+
+    const input = this.postponeInputTarget
+    if (!input.dataset.bound) {
+      input.dataset.bound = "1"
+      input.addEventListener("input", () => { this.postponeConfirmTarget.hidden = input.value === "" })
+    }
+  }
+
+  async postpone(event) {
+    const slot = event.currentTarget.dataset.slot
+    const stepId = Number(this.postponeButtonTarget.dataset.stepId)
+
+    const body = new FormData()
+    body.append("slot", slot)
+    if (slot === "je_choisis") body.append("at", this.postponeInputTarget.value)
+
+    const response = await fetch(`/steps/${stepId}/postpone`, { method: "POST", headers: this.headers(), body })
+    const data = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      this.postponeFeedbackTarget.textContent = data.error || "Choisissez un moment à venir"
+      this.postponeFeedbackTarget.hidden = false
+      return
+    }
+
+    const info = `Reviendra ${data.label}`
+    const step = this.step(stepId)
+    if (step) step.info = info
+    this.showInfo(stepId, info)
+    this.postponeFeedbackTarget.hidden = true
+    this.postponePanelTarget.hidden = true
+    this.postponeButtonTarget.setAttribute("aria-expanded", "false")
+  }
+
+  // La ligne « Reviendra … · lieu » de la fenêtre d'une étape
+  showInfo(stepId, info) {
+    const line = this.element.querySelector(`.postpone-info[data-step-id="${stepId}"]`)
+    if (!line) return
+    line.textContent = info
+    line.hidden = !info
+  }
+
+  // --- Intention « où et quand » (US21) : deux champs facultatifs, « Plus tard » pour passer
+
+  askIntention(stepId) {
+    if (!this.hasIntentionFormTarget) return
+    this.intentionStepId = stepId
+    this.intentionPlaceTarget.value = ""
+    this.intentionAtTarget.value = ""
+    this.intentionFeedbackTarget.hidden = true
+    this.intentionFormTarget.hidden = false
+  }
+
+  skipIntention() {
+    this.intentionFormTarget.hidden = true
+    this.maybeShowBubble()
+  }
+
+  async saveIntention(event) {
+    event.preventDefault()
+    const place = this.intentionPlaceTarget.value.trim()
+    const at = this.intentionAtTarget.value
+    if (!place && !at) { this.skipIntention(); return }
+
+    const body = new FormData()
+    body.append("place", place)
+    body.append("at", at)
+    const response = await fetch(`/steps/${this.intentionStepId}/intention`, { method: "POST", headers: this.headers(), body })
+    const data = await response.json().catch(() => ({}))
+
+    const feedback = this.intentionFeedbackTarget
+    feedback.hidden = false
+    if (!response.ok) { feedback.textContent = data.error || "Choisissez un moment à venir"; return }
+
+    feedback.textContent = ["C'est noté", data.label ? `pour ${data.label}` : null, data.place ? `(${data.place})` : null]
+      .filter(Boolean).join(" ") + "."
+    const info = [data.label ? `Reviendra ${data.label}` : null, data.place].filter(Boolean).join(" · ")
+    const step = this.step(this.intentionStepId)
+    if (step) step.info = info
+    this.showInfo(this.intentionStepId, info)
+    await this.wait(1500)
+    this.intentionFormTarget.hidden = true
+    this.maybeShowBubble()
+  }
+
+  // --- Vue d'ensemble (US08) : bouton, pincement, bulle une seule fois
+
+  listenForPinch() {
+    const distance = (touches) => Math.hypot(
+      touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY
+    )
+    this.onTouchStart = (e) => { if (e.touches.length === 2) this.pinchStart = distance(e.touches) }
+    this.onTouchMove = (e) => {
+      if (e.touches.length !== 2 || !this.pinchStart) return
+      if (distance(e.touches) < this.pinchStart * 0.8) {
+        this.pinchStart = null
+        this.openOverview({ trigger: "pincement" })
+      }
+    }
+    this.onTouchEnd = () => { this.pinchStart = null }
+    this.onWheel = (e) => {
+      if (!e.ctrlKey || e.deltaY <= 0) return
+      e.preventDefault()
+      if (this.wheelLock) return
+      this.wheelLock = setTimeout(() => { this.wheelLock = null }, 1000)
+      this.openOverview({ trigger: "pincement" })
+    }
+
+    const c = this.containerTarget
+    c.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    c.addEventListener("touchmove", this.onTouchMove, { passive: true })
+    c.addEventListener("touchend", this.onTouchEnd, { passive: true })
+    c.addEventListener("wheel", this.onWheel, { passive: false })
+  }
+
+  openOverview(event) {
+    const trigger = event?.trigger || "bouton"
+    if (trigger === "pincement") this.overviewTriggerTarget.click()
+    this.closeBubble()
+    this.track("vue_ensemble", { declencheur: trigger })
+  }
+
+  maybeShowBubble() {
+    if (!this.hasBubbleTarget || this.bubbleSeen()) return
+    this.bubbleTarget.hidden = false
+  }
+
+  closeBubble() {
+    if (!this.hasBubbleTarget) return
+    this.bubbleTarget.hidden = true
+    try { localStorage.setItem(this.constructor.BUBBLE_KEY, "1") } catch (_) {}
+  }
+
+  bubbleSeen() {
+    try { return localStorage.getItem(this.constructor.BUBBLE_KEY) === "1" } catch (_) { return true }
+  }
+
+  // --- Outils
+
+  track(name, properties) {
+    const body = new FormData()
+    body.append("name", name)
+    Object.entries(properties).forEach(([k, v]) => body.append(`properties[${k}]`, v))
+    fetch("/events", { method: "POST", headers: { "X-CSRF-Token": this.csrf() }, body }).catch(() => {})
+  }
+
+  headers() {
+    return { "X-CSRF-Token": this.csrf(), "Accept": "application/json" }
+  }
+
+  csrf() {
+    return document.querySelector("meta[name=csrf-token]").content
+  }
+
+  step(stepId) {
+    return this.steps.find(s => s.id === stepId)
+  }
+
+  forStep(targets, stepId) {
+    return targets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
+  dot(stepId) {
+    return this.containerTarget.querySelector(`.fib-point[data-step-id="${stepId}"]`)
+  }
+
+  statusFor(stepId) {
+    return this.statusTargets.find(el => Number(el.dataset.stepId) === stepId)
+  }
+
+  escape(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+  }
+
+  wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
   }
 }

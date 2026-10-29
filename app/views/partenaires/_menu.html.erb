@@ -1,0 +1,31 @@
+<%# Liste déroulante des marques partenaires (29 octobre) : logo, nom, secteur et offre ; la marque ouverte est marquée %>
+<details class="card brand-menu">
+  <summary class="brand-menu-summary">
+    <% if local_assigns[:courante] %>
+      <%= render "partenaires/logo", marque: courante, size: "small" %>
+      <span class="brand-menu-text">
+        <span class="brand-menu-label">Nos marques partenaires</span>
+        <span class="brand-menu-current"><%= courante.nom %></span>
+      </span>
+    <% else %>
+      <span class="brand-menu-text"><span class="brand-menu-current">Nos marques partenaires</span></span>
+    <% end %>
+    <span class="explorer-count"><%= MarquePartenaire.all.size %></span>
+    <span class="explorer-chevron" aria-hidden="true"></span>
+  </summary>
+  <ul class="brand-menu-list">
+    <% MarquePartenaire.all.each do |m| %>
+      <li>
+        <%= link_to partenaire_path(m), class: "brand-menu-item#{" is-current" if local_assigns[:courante]&.slug == m.slug}",
+                    aria: { current: (local_assigns[:courante]&.slug == m.slug ? "page" : nil) } do %>
+          <%= render "partenaires/logo", marque: m, size: "small" %>
+          <span class="brand-menu-item-text">
+            <span class="list-title"><%= m.nom %></span>
+            <span class="list-meta"><%= m.categorie_nom %> · <%= m.secteur %></span>
+          </span>
+          <span class="partner-bubble partner-bubble--<%= m.offre %>"><%= m.cadeau? ? "🎁" : m.valeur %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</details>

@@ -1,0 +1,27 @@
+<%# Barre d'onglets en pied (29 octobre), pensée mobile : Défis, Réalisations, Nouveau défi au centre, Partenaires, Compte ; l'onglet actif montre son nom %>
+<%
+  tabs = [
+    { label: "Défis", path: objectives_path, active: controller_name == "objectives" && action_name == "index",
+      icon: '<path d="M4 6h16M4 12h16M4 18h10"/>' },
+    { label: "Réalisations", path: realisations_path, active: controller_name == "realisations",
+      icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a3 3 0 003 3M17 6h3a3 3 0 01-3 3"/>' },
+    { label: "Nouveau défi", path: accueil_path, active: controller_name == "objectives" && action_name == "new", center: true,
+      icon: '<path d="M12 5v14M5 12h14"/>' },
+    { label: "Partenaires", path: partenaires_path, active: controller_name == "partenaires",
+      icon: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7a3 3 0 00-3-3 3 3 0 00-3 3h6zM12 7a3 3 0 013-3 3 3 0 013 3h-6z"/>' },
+    { label: "Compte", path: compte_path, active: controller_name == "accounts" || controller_name == "relances",
+      icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>' }
+  ]
+%>
+<div class="tabbar-fond" aria-hidden="true"></div>
+<nav class="tabbar" aria-label="Navigation principale">
+  <% tabs.each do |tab| %>
+    <%= link_to tab[:path], class: "tabbar-item#{" is-center" if tab[:center]}#{" is-active" if tab[:active]}#{" is-icon-only" if tab[:no_label]}",
+                aria: { current: (tab[:active] ? "page" : nil), label: ((tab[:center] || tab[:no_label]) ? tab[:label] : nil) }, title: tab[:label] do %>
+      <span class="tabbar-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><%= tab[:icon].html_safe %></svg>
+      </span>
+      <% unless tab[:center] || tab[:no_label] %><span class="tabbar-label"><%= tab[:label] %></span><% end %>
+    <% end %>
+  <% end %>
+</nav>

@@ -1,109 +1,399 @@
+<%# Écran 2 et 3 de la maquette : en-tête, spirale existante, étape en cours, jauge, actions, retours %>
 <div id="spiral-section">
-  <% if steps.empty? %>
-    <div class="spiral-loading">
-      <div class="loading-rings">
-        <div class="loading-ring"></div>
-        <div class="loading-ring"></div>
-        <div class="loading-ring"></div>
+  <%# parent : l'étape redécoupée quand on affiche sa sous-spirale (US11) %>
+  <% parent = local_assigns[:parent] %>
+  <% current = steps.reject(&:done).min_by(&:position) %>
+  <% done_count = steps.count(&:done) %>
+  <% failed = parent ? parent.substeps_status == "failed" : objective.failed? %>
+  <% level = parent ? "Sous-étape" : "Étape" %>
+  <%# Le soutien d'une marque (29 octobre, modèle défis soutenus) : sur le défi lui-même, jamais pour une personne mineure %>
+  <% soutien = (parent.nil? && !objective.user.mineur?) ? MarquePartenaire.pour_defi(objective.title) : nil %>
+
+  <%# Le défi mis en scène (29 octobre) : le logo seul en haut, puis le défi en titre centré, Sora en dégradé %>
+  <header class="spiral-header">
+    <div class="home-bar"><%= render "shared/brand" %></div>
+    <p class="spiral-kicker"><%= parent ? "Étape #{parent.position} de « #{objective.title.truncate(40)} »" : (objective.principal? ? "Mon défi principal" : "Mon défi") %></p>
+    <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
+    <% if soutien %>
+      <%= link_to partenaire_path(soutien), class: "spiral-soutien" do %>
+        <span class="partner-logo partner-logo--mini" style="--brand: <%= soutien.couleur %>" aria-hidden="true"><%= soutien.initiale %></span>
+        <span>Soutenu par <strong><%= soutien.nom %></strong> · <%= soutien.cadeau? ? "un cadeau" : soutien.valeur %> à la fin</span>
+      <% end %>
+    <% end %>
+    <% if !failed && steps.any? && current.nil? %><p class="spiral-done"><%= parent ? "Étape terminée" : "Défi terminé" %></p><% end %>
+  </header>
+
+  <% if parent %>
+    <%= link_to "Retour à la spirale", objective_path(objective), class: "btn-text", style: "align-self: flex-start; padding: 0" %>
+  <% end %>
+
+  <% if failed %>
+    <div class="spiral-failed" role="alert">
+      <% if parent %>
+        <p class="spiral-failed-text">Je n'ai pas réussi à redécouper cette étape. Essayez-la telle quelle, ou « + simple ».</p>
+        <%= link_to "Retour à la spirale", objective_path(objective), class: "btn-primary" %>
+      <% else %>
+        <p class="spiral-failed-text">Je n'ai pas réussi à découper ce défi. Essayez de le formuler autrement.</p>
+        <%= link_to "Reformuler mon défi", accueil_path, class: "btn-primary" %>
+      <% end %>
+    </div>
+  <% elsif steps.empty? %>
+    <%# Attente du découpage : la spirale de l'écran suivant se trace du centre vers l'extérieur pendant toute l'attente,
+        ses étapes apparaissent quand le trait les atteint, et une phrase dit ce qui se passe %>
+    <% main = loading_spiral %>
+    <% inner = loading_spiral(scale: 0.85) %>
+    <div class="spiral-loading" data-controller="loading" data-loading-sub-value="<%= parent.present? %>">
+      <div class="spiral-stage">
+        <svg class="loading-spiral" viewBox="0 0 <%= ApplicationHelper::SPIRAL_BOX %> <%= ApplicationHelper::SPIRAL_BOX %>" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path class="loading-path-faint" d="<%= inner[:path] %>" />
+          <path class="loading-path" pathLength="100" d="<%= main[:path] %>" />
+          <% main[:dots].reverse_each do |dot| %>
+            <g class="loading-dot<%= " is-first" if dot[:position] == 1 %>" style="animation-delay: <%= (dot[:frac] * 10).round(2) %>s">
+              <circle cx="<%= dot[:x] %>" cy="<%= dot[:y] %>" r="<%= dot[:position] == 1 ? 26 : 16 %>" />
+              <text x="<%= dot[:x] %>" y="<%= dot[:y] %>" dy="0.35em"><%= dot[:position] %></text>
+            </g>
+          <% end %>
+        </svg>
       </div>
-      <p class="loading-text">Crafting your path...</p>
+      <p class="loading-text" role="status" aria-live="polite" data-loading-target="text"><%= parent ? "Je redécoupe cette étape" : "Je cherche votre première étape" %></p>
+      <p class="loading-sub" aria-hidden="true">Une dizaine de secondes</p>
     </div>
   <% else %>
-  <div id="spiral-container"
-       data-controller="spiral"
-       data-steps="<%= steps.map { |s| { id: s.id, position: s.position, title: s.title, done: s.done, xp_reward: s.xp_reward } }.to_json %>">
-    <canvas id="spiral-canvas"></canvas>
-  </div>
+  <% progress = (done_count * 100.0 / steps.size).round %>
+  <% steps_json = steps.map { |s|
+       { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind, duration: s.duration_min.to_i,
+         aides: s.aides_count, essais: s.reponses.count,
+         info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
+     }.to_json %>
 
-  <% done_count = steps.count(&:done) %>
-  <% progress = steps.any? ? (done_count * 100.0 / steps.size).round : 0 %>
-  <div class="progress-bar-wrapper" id="progress-bar-wrapper">
-    <div class="progress-track">
-      <div class="progress-fill" style="width: <%= progress %>%"></div>
+  <%# Un défi tout neuf (29 octobre) : la spirale se dessine à son arrivée, qu'elle vienne du catalogue ou de l'IA %>
+  <% dessin = parent.nil? && done_count.zero? && objective.created_at > 2.minutes.ago %>
+  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>" data-spiral-dessin-value="<%= dessin %>">
+
+    <div class="spiral-stage">
+      <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
+        <canvas id="spiral-canvas" aria-hidden="true"></canvas>
+      </div>
     </div>
-    <span class="progress-label"><%= done_count %>/<%= steps.size %> steps</span>
-  </div>
 
-  <% steps.each do |step| %>
-    <div class="modal fade" id="stepModal-<%= step.id %>" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-corner"><%= step.position %></div>
-          <div class="modal-header">
-            <div class="modal-title-wrapper flex-column">
-              <span class="modal-index">Step <%= step.position %></span>
-              <span class="modal-title"><%= step.title %></span>
+    <%# L'invitation : toucher le point de l'étape en cours ouvre sa fenêtre, où se trouvent toutes les actions (29 octobre) %>
+    <p class="spiral-hint" data-spiral-target="hint"<%= " hidden" unless current %>>
+      Touchez l'étape <strong data-spiral-target="hintPosition"><%= current&.position %></strong> pour <%= done_count.zero? ? "commencer" : "continuer" %>
+    </p>
+
+    <div class="gauge">
+      <div class="gauge-track" aria-hidden="true">
+        <span class="gauge-fill" data-spiral-target="fill" style="width: <%= progress %>%"></span>
+      </div>
+      <span class="gauge-label progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
+    </div>
+
+    <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
+        Chaque étape se finit par son compte rendu (29 octobre) ; « Passer à la suite » n'arrive qu'après deux aides, et ne vaut que pour une étape. %>
+    <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
+      <% minutee = current && !current.reponse? && current.duration_min.to_i.positive? %>
+      <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
+        <%# « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, le compte rendu vient quand c'est fait %>
+        <div class="step-timer" data-spiral-target="timer" hidden>
+          <span class="step-timer-time" data-spiral-target="timerTime">00:00</span>
+          <span class="step-timer-hint" data-spiral-target="timerHint">Ça tourne. Revenez quand c'est fait.</span>
+        </div>
+        <button type="button" class="btn-secondary btn-start"
+                data-spiral-target="startButton"
+                data-action="spiral#start"
+                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee %>>Je commence</button>
+        <%# « C'est fait » (29 octobre) : ouvre les trois questions de l'étape, dont les réponses relues valident l'étape %>
+        <button type="button" class="btn-primary btn-done"
+                data-spiral-target="doneButton"
+                data-action="spiral#openQuestions"
+                data-step-id="<%= current&.id %>"<%= " hidden" if current.nil? || current.reponse? || current.reponses.any? %>>C'est fait</button>
+        <button type="button" class="btn-primary btn-complete"
+                data-spiral-target="completeButton"
+                data-action="spiral#complete"
+                data-step-id="<%= current&.id %>"<%= " hidden" if current.nil? || current.aides_count < 2 %>>Passer à la suite</button>
+        <button type="button" class="btn-text btn-stop"
+                data-spiral-target="stopButton"
+                data-action="spiral#stopTimer"
+                data-step-id="<%= current&.id %>" hidden>Arrêter le minuteur</button>
+        <%# « Un coup de pouce » (29 octobre) : les aides réunies en un geste nommé, chacune avec une ligne qui dit ce qu'elle fait %>
+        <button type="button" class="btn-secondary btn-help"
+                data-spiral-target="helpButton"
+                data-action="spiral#toggleHelp"
+                aria-expanded="false" aria-controls="help-panel">Un coup de pouce</button>
+        <div class="help-panel" id="help-panel" data-spiral-target="helpPanel" hidden>
+          <button type="button" class="help-option btn-shrink"
+                  data-spiral-target="shrinkButton"
+                  data-action="spiral#shrink"
+                  data-step-id="<%= current&.id %>">
+            <span class="help-option-title">+ simple</span>
+            <span class="help-option-text">Une étape plus petite, 15 minutes au plus, s'ajoute avant celle-ci.</span>
+          </button>
+          <p class="feedback shrink-feedback" role="status" data-spiral-target="shrinkFeedback" hidden></p>
+
+          <button type="button" class="help-option btn-postpone"
+                  data-spiral-target="postponeButton"
+                  data-action="spiral#togglePostpone"
+                  data-step-id="<%= current&.id %>"
+                  aria-expanded="false">
+            <span class="help-option-title">Pas aujourd'hui</span>
+            <span class="help-option-text">Choisir un autre moment, sans compteur ni reproche.</span>
+          </button>
+          <%# « Pas aujourd'hui » (US18) : trois créneaux, aucun compteur %>
+          <div class="postpone-panel" data-spiral-target="postponePanel" hidden>
+            <p class="postpone-title">Quand voulez-vous la reprendre ?</p>
+            <div class="chips">
+              <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="demain_soir">Demain soir</button>
+              <button type="button" class="chip btn-choice" data-action="spiral#postpone" data-slot="samedi_matin">Samedi matin</button>
+              <label class="chip btn-choice">
+                <span>Je choisis</span>
+                <input type="datetime-local" data-spiral-target="postponeInput" aria-label="Date et heure choisies">
+              </label>
+              <button type="button" class="chip chip--primary btn-choice" data-action="spiral#postpone" data-slot="je_choisis" hidden data-spiral-target="postponeConfirm">Garder ce moment</button>
             </div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
+            <p class="feedback" role="status" data-spiral-target="postponeFeedback" hidden></p>
           </div>
-          <div class="modal-body">
-            <div class="fib-status">
-              <% if step.done %>
-                <span class="status-done">&#10003; Completed</span>
-              <% else %>
-                <span class="status-pending">&#9675; In progress</span>
+
+          <%# Sous-étapes (US11) : redécouper l'étape en cours, ou ouvrir sa sous-spirale %>
+          <% if current && !parent %>
+            <div class="split-box" data-spiral-target="splitBox">
+              <% if current.substeps_ready? %>
+                <%= link_to step_path(current), class: "help-option split-link" do %>
+                  <span class="help-option-title">Voir les <%= current.substeps.count %> sous-étapes</span>
+                  <span class="help-option-text">Cette étape est déjà coupée en petits pas.</span>
+                <% end %>
+              <% elsif current.substeps_status == "pending" %>
+                <%= link_to step_path(current), class: "help-option" do %>
+                  <span class="help-option-title">Redécoupage en cours</span>
+                  <span class="help-option-text">Les sous-étapes arrivent.</span>
+                <% end %>
+              <% elsif current.splittable? %>
+                <%= button_to split_step_path(current), method: :post, class: "help-option split-button", form: { data: { turbo: false } } do %>
+                  <span class="help-option-title">Redécouper en sous-étapes</span>
+                  <span class="help-option-text">Cinq petits pas pour cette seule étape.</span>
+                <% end %>
               <% end %>
-              <div class="fib-ratio">&#10022; <strong><%= step.xp_reward %> XP</strong> reward</div>
             </div>
-            <div class="step-details mt-3">
-              <div class="step-detail-item">
-                <div class="step-detail-label">Goal</div>
-                <div class="step-detail-value"><%= step.goal %></div>
-              </div>
-              <div class="step-detail-item mt-2">
-                <div class="step-detail-label">Obstacle</div>
-                <div class="step-detail-value"><%= step.obstacle %></div>
-              </div>
-              <div class="step-detail-item mt-2">
-                <div class="step-detail-label">Quick Fix</div>
-                <div class="step-detail-value"><%= step.quick_fix %></div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn-gold" data-bs-dismiss="modal">Close</button>
-            <% unless step.done %>
-              <button type="button" class="btn-complete" data-step-id="<%= step.id %>">
-                <i class="fa-solid fa-check"></i> Mark as completed
-              </button>
-            <% end %>
-          </div>
+          <% end %>
+
+          <%= link_to compte_path(anchor: "relance"), class: "help-option" do %>
+            <span class="help-option-title">Me relancer</span>
+            <span class="help-option-text">Un e-mail au moment choisi, une fois par semaine au plus.</span>
+          <% end %>
         </div>
       </div>
     </div>
-  <% end %>
 
-  <script>
-    document.querySelectorAll('.btn-complete').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var stepId = this.dataset.stepId;
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Completed';
-        btn.classList.add('btn-completed');
+    <%# Bandeau de clôture (US04) %>
+    <%# La fête (29 octobre) : une étape faite a le mot de l'app et une piste ; un défi terminé a son trophée, son parcours, son cadeau %>
+    <div class="card spiral-closing" role="status" data-spiral-target="closing" hidden>
+      <div class="spiral-confetti" aria-hidden="true"><% 14.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
+      <span class="spiral-closing-check" data-spiral-target="closingCheck" aria-hidden="true">✓</span>
+      <p class="card-title" data-spiral-target="closingTitle">Étape faite.</p>
+      <p class="spiral-closing-trophee" data-spiral-target="closingTrophee" hidden></p>
+      <%# Les points de l'étape et ce qu'elle a rapporté (29 octobre) %>
+      <p class="spiral-closing-gain" data-spiral-target="closingGain" hidden></p>
+      <ul class="spiral-closing-recompenses" data-spiral-target="closingRecompenses" hidden></ul>
+      <p class="spiral-closing-prochain" data-spiral-target="closingProchain" hidden></p>
+      <p class="spiral-closing-mot" data-spiral-target="closingMot" hidden></p>
+      <p class="spiral-closing-bilan" data-spiral-target="closingBilan" hidden></p>
+      <p class="spiral-closing-points" data-spiral-target="closingPoints" hidden></p>
+      <p class="spiral-closing-piste" data-spiral-target="closingPiste" hidden></p>
+      <p class="card-text" data-spiral-target="closingText">Rien d'autre à faire aujourd'hui.</p>
+      <%= link_to "Voir mes trophées", realisations_path, class: "btn-secondary spiral-closing-trophees", hidden: true, data: { spiral_target: "closingLink" } %>
+    </div>
 
-        fetch('/steps/' + stepId + '/mark_step_as_done', {
-          method: 'PATCH',
-          headers: {
-            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json'
-          }
-        }).then(function(r) { return r.json(); }).then(function(data) {
-          var fill = document.querySelector('.progress-fill');
-          var label = document.querySelector('.progress-label');
-          if (fill) fill.style.width = data.progress + '%';
-          if (label) label.textContent = data.done_count + '/' + data.total_count + ' steps';
+    <%# Le palier et les badges ne s'affichent plus sur la spirale (29 octobre) : le palier est celui de la personne, pas du défi,
+        et il déroutait sur un défi à peine commencé. Il reste sur Réalisations. Les points sont une mesure interne. %>
+    <% if objective.user.variant_b? %>
+      <%# Offres partenaires (US17) : version B, accord donné, jamais mineur, seuil de points atteint, catalogue fourni par les partenaires %>
+      <% offres = Offre.pour(objective, objective.user) %>
+      <% if offres.any? %>
+        <section class="card offres" aria-labelledby="offres-title">
+          <h2 class="card-title" id="offres-title">Offres débloquées par vos étapes</h2>
+          <ul class="list">
+            <% offres.each do |offre| %>
+              <li class="list-row offre" data-offre-id="<%= offre.id %>">
+                <span class="list-text">
+                  <span class="list-title"><%= offre.partenaire %> · <%= offre.intitule %></span>
+                  <span class="list-meta"><%= offre.texte %></span>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    <% end %>
 
-          var modal = btn.closest('.modal');
-          if (modal) {
-            var status = modal.querySelector('.fib-status');
-            if (status) {
-              var span = status.querySelector('.status-pending');
-              if (span) { span.className = 'status-done'; span.innerHTML = '&#10003; Completed'; }
-            }
-          }
-        });
-      });
-    });
-  </script>
+    <%# Intention d'implémentation (US21) %>
+    <form class="intention-form" data-spiral-target="intentionForm" data-action="submit->spiral#saveIntention" hidden>
+      <p class="intention-title">Où et quand ferez-vous la suivante ?</p>
+      <div class="intention-fields">
+        <label class="intention-field"><span>Lieu</span><input type="text" name="place" maxlength="80" autocomplete="off" data-spiral-target="intentionPlace"></label>
+        <label class="intention-field"><span>Moment</span><input type="datetime-local" name="at" data-spiral-target="intentionAt"></label>
+      </div>
+      <p class="feedback" role="status" data-spiral-target="intentionFeedback" hidden></p>
+      <div class="intention-actions">
+        <button type="button" class="btn-text" data-action="spiral#skipIntention">Plus tard</button>
+        <button type="submit" class="btn-primary btn-save" style="width: auto">Enregistrer</button>
+      </div>
+    </form>
+
+    <%# Compte léger (US09) : l'e-mail est demandé après la première étape faite, jamais avant %>
+    <% if !parent && objective.user.email.blank? %>
+      <form class="card email-invite" data-spiral-target="emailInvite" data-action="submit->spiral#saveEmail"<%= " hidden" if done_count.zero? %>>
+        <p class="card-title">Retrouver votre chemin ailleurs ?</p>
+        <p class="card-text">Laissez votre e-mail, vous recevrez un lien pour rouvrir votre spirale sur un autre appareil. Sans mot de passe.</p>
+        <label class="intention-field"><span>Votre e-mail</span><input type="email" name="email" autocomplete="email" inputmode="email" data-spiral-target="emailInput"></label>
+        <p class="feedback" role="status" data-spiral-target="emailFeedback" hidden></p>
+        <div class="intention-actions">
+          <button type="button" class="btn-text" data-action="spiral#skipEmail">Plus tard</button>
+          <button type="submit" class="btn-primary" style="width: auto">Me relancer</button>
+        </div>
+      </form>
+    <% end %>
+
+    <%# Vue d'ensemble (US08) : bulle une seule fois, bouton toujours disponible, pincement équivalent %>
+    <div class="help-bubble spiral-bubble" role="status" data-spiral-target="bubble" hidden>
+      <p class="help-text">Pincez la spirale pour voir tout le chemin</p>
+      <div class="help-actions">
+        <button type="button" class="btn-secondary" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+      </div>
+      <%= render "shared/close", extra_class: "bubble-close", attrs: { data: { action: "spiral#closeBubble" } } %>
+    </div>
+    <button type="button" class="btn-text btn-outline" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+    <button type="button" hidden tabindex="-1" aria-hidden="true" data-spiral-target="overviewTrigger" data-bs-toggle="modal" data-bs-target="#overviewModal"></button>
+
+    <%# Fenêtre « Tout le chemin » %>
+    <div class="modal fade" id="overviewModal" tabindex="-1" aria-hidden="true" aria-labelledby="overviewTitle">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <span class="modal-title" id="overviewTitle">Tout le chemin</span>
+            <%= render "shared/close", attrs: { data: { bs_dismiss: "modal" } } %>
+          </div>
+          <div class="modal-body">
+            <ol class="list overview-list">
+              <% steps.each do |step| %>
+                <% state = step.done ? "faite" : (step == current ? "en cours" : "à venir") %>
+                <li class="list-row overview-step<%= " is-done" if step.done %><%= " is-current" if step == current %>"
+                    data-spiral-target="overviewStep" data-step-id="<%= step.id %>">
+                  <span class="list-number overview-number" aria-hidden="true"><%= step.position %></span>
+                  <span class="list-text">
+                    <span class="list-title overview-title"><%= step.title %></span>
+                    <span class="list-meta overview-meta"><%= "#{step_meta(step)} · " if step_meta(step).present? %><span data-overview-state><%= state %></span></span>
+                  </span>
+                </li>
+              <% end %>
+            </ol>
+          </div>
+          <% unless parent %>
+            <div class="modal-footer">
+              <%= link_to "Changer l'ordre", ordre_objective_path(objective), class: "btn-secondary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%# Une fenêtre de détail par étape, ouverte au clic sur son point %>
+    <% steps.each do |step| %>
+      <div class="modal fade step-modal" id="stepModal-<%= step.id %>" data-step-id="<%= step.id %>" tabindex="-1" aria-hidden="true" aria-labelledby="stepModalTitle-<%= step.id %>">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div>
+                <p class="modal-kicker modal-index">Étape <%= step.position %><%= " · #{kind_label(step.kind)}" if step.kind %></p>
+                <p class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></p>
+              </div>
+              <%= render "shared/close", attrs: { data: { bs_dismiss: "modal" } } %>
+            </div>
+            <div class="modal-body">
+              <p class="modal-text fib-status">
+                <span data-spiral-target="status" data-step-id="<%= step.id %>"><%= step.done ? "Terminée" : (step == current ? "En cours" : "À venir") %></span>
+                <% if step_meta(step).present? %> · <span class="fib-ratio"><strong><%= step_meta(step) %></strong></span><% end %>
+                <%# Ce que vaut l'étape (29 octobre), ou ce qu'elle a rapporté ; version B seulement %>
+                <% if objective.user.variant_b? && !parent %>
+                  <% if step.done %>
+                    <% if step.xp_reward.to_i.positive? %> · <span class="step-points">+<%= step.xp_reward %> points</span><% end %>
+                  <% else %>
+                    · <span class="step-points">vaut <%= Scoring.points_for(step, principal: objective.principal?) %> points</span>
+                  <% end %>
+                <% end %>
+              </p>
+              <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
+              <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
+
+              <%# Tutos et ressources (29 octobre) : de vrais liens du web pour réaliser l'étape, trouvés à la demande %>
+              <% if step.ressources_possibles? && !step.done %>
+                <div class="step-ressources" data-step-id="<%= step.id %>">
+                  <button type="button" class="btn-secondary btn-ressources" data-action="spiral#showRessources" data-step-id="<%= step.id %>">Tutos et ressources</button>
+                  <ul class="step-ressources-list" data-spiral-target="ressources" data-step-id="<%= step.id %>" hidden></ul>
+                </div>
+              <% end %>
+
+              <%# La fiche de l'app (29 octobre) : le support de l'étape, écrit par l'app à la demande, gardé pour tout le monde %>
+              <% if step.fiche_possible? %>
+                <div class="step-fiche" data-step-id="<%= step.id %>">
+                  <button type="button" class="btn-secondary btn-fiche" data-action="spiral#showFiche" data-step-id="<%= step.id %>">Voir la fiche de l'app</button>
+                  <div class="step-fiche-card" data-spiral-target="fiche" data-step-id="<%= step.id %>" hidden>
+                    <p class="step-fiche-kicker">Écrite par l'app · à vérifier en cas de doute</p>
+                    <p class="step-fiche-text"></p>
+                  </div>
+                </div>
+              <% end %>
+
+              <%# Le compte rendu de l'étape (US24, étendu le 29 octobre à toute étape) : les champs d'une étape réponse, ou les trois
+                  questions que « C'est fait » ouvre, avec parfois un lien. Relu par l'app, c'est ce qui finit l'étape et ce qui la prouve.
+                  Une étape passée sans compte rendu peut le recevoir après coup. %>
+              <% acceptee = step.reponse_acceptee %>
+              <% last = step.reponses.order(:created_at).last %>
+              <% apres_coup = step.done && acceptee.nil? %>
+              <% if step.reponse? || !step.done || apres_coup || acceptee %>
+                <% cache = !step.reponse? && !step.done && (step != current || step.reponses.none?) %>
+                <form class="answer-form<%= " answer-form--note" unless step.reponse? %><%= " answer-form--apres-coup" if apres_coup %>" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
+                      data-action="submit->spiral#sendAnswer"<%= " data-done" if acceptee %><%= " hidden" if cache %>>
+                  <% unless step.reponse? || acceptee %>
+                    <p class="answer-kicker"><%= apres_coup ? "Cette étape n'a pas été racontée : trois réponses, et c'est fait." : "Racontez en trois réponses, courtes." %></p>
+                  <% end %>
+                  <% step.champs_list.each_with_index do |label, i| %>
+                    <label class="intention-field">
+                      <span><%= label %></span>
+                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if acceptee %>><%= (acceptee || last)&.contenus&.dig(i) %></textarea>
+                    </label>
+                  <% end %>
+                  <% if acceptee %>
+                    <% if acceptee.lien.present? %>
+                      <p class="answer-lien">Lien : <%= link_to acceptee.lien_label, acceptee.lien, target: "_blank", rel: "noopener" %><%= " · #{acceptee.lien_duree_label}" if acceptee.lien_duree_label %></p>
+                    <% end %>
+                    <% if acceptee.mot.present? %><p class="answer-mot"><%= acceptee.mot %></p><% end %>
+                    <% if acceptee.piste.present? %><p class="answer-piste">Une piste : <%= acceptee.piste %></p><% end %>
+                  <% else %>
+                    <%# Le lien (29 octobre) : ouvert quand l'étape parle de lire, regarder ou publier ; sinon replié, toujours là %>
+                    <details class="answer-link"<%= " open" if step.lien_attendu? || last&.lien.present? %>>
+                      <summary>Ajouter un lien <span class="answer-link-hint">(article, vidéo, document…)</span></summary>
+                      <label class="intention-field">
+                        <span class="visually-hidden">Adresse du lien</span>
+                        <input type="url" name="lien" inputmode="url" autocomplete="off" placeholder="https://…" value="<%= last&.lien %>">
+                      </label>
+                    </details>
+                    <p class="feedback answer-help" role="status" data-spiral-target="answerHelp" data-step-id="<%= step.id %>"<%= " hidden" if last&.aide.blank? %>><%= last&.aide %></p>
+                    <div class="intention-actions">
+                      <% unless apres_coup %>
+                        <button type="button" class="btn-text answer-skip" data-action="spiral#skipAnswer" data-step-id="<%= step.id %>"<%= " hidden" if step.aides_count < 2 %>>Passer à la suite</button>
+                      <% end %>
+                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>><%= step.reponse? ? "Envoyer ma réponse" : (apres_coup ? "Envoyer" : "Envoyer et valider") %></button>
+                    </div>
+                  <% end %>
+                </form>
+              <% end %>
+
+              <%# Les actions de l'étape en cours arrivent ici quand sa fenêtre s'ouvre %>
+              <div class="modal-actions-slot" data-step-id="<%= step.id %>"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
   <% end %>
 </div>

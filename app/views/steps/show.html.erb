@@ -1,0 +1,7 @@
+<% content_for :title, "#{truncate(@step.title, length: 40)} · SnailR" %>
+
+<%= turbo_stream_from @step %>
+
+<div class="screen" data-variant="<%= current_variant %>">
+  <%= render "objectives/spiral", objective: @step.objective, steps: @steps, parent: @step %>
+</div>

@@ -1,0 +1,567 @@
+// Écran 2 et 3 : la spirale existante, habillée en nacre
+
+.spiral-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// La spirale prend presque tout l'écran (29 octobre) : carrée, bornée par la hauteur du téléphone
+.spiral-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 60vh;
+  max-height: 60dvh;
+  border-radius: $radius-l;
+  overflow: visible;
+}
+
+// L'invitation à toucher le point en cours
+.spiral-hint {
+  text-align: center;
+  font-size: 1.0625rem;
+  color: $ink-soft;
+  margin-top: -6px;
+
+  strong { color: $accent; }
+}
+
+// Les actions de l'étape en cours, dans sa fenêtre
+.step-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+
+  .split-box { justify-content: center; }
+}
+
+#spiral-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#spiral-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fib-point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 5;
+  transition: opacity 0.35s ease;
+
+  // Pendant que la spirale se dessine (29 octobre) : le point attend le trait, puis éclot
+  &.is-waiting { opacity: 0; pointer-events: none; }
+  &.is-waiting .point-ring { transform: scale(0.3); }
+
+  .point-ring {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: $lift-raised;
+    box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+    font-family: $font;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: $ink-soft;
+    line-height: 1;
+    transition: transform 0.25s ease, width 0.8s ease-out, height 0.8s ease-out,
+                background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+
+    // L'onde qui part du point en cours : un anneau vert franc et un voile clair, bien visibles sur la nacre (29 octobre)
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba($pomme, 0.8);
+      background: rgba($pomme-clair, 0.18);
+      opacity: 0;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+  }
+
+  // Pas de survol (29 octobre) : sur un téléphone il n'existe pas ; une étape se lit en touchant son point, qui ouvre sa fenêtre
+  &:active .point-ring { transform: scale(0.94); }
+
+  // L'étape en cours : le point le plus grand, qui pulse pour inviter à le toucher
+  &.current .point-ring {
+    width: 64px;
+    height: 64px;
+    font-size: 1.25rem;
+    border: 2px solid $accent;
+    background: $lift-raised;
+    color: $accent;
+    box-shadow: $shadow-neu-sm, inset 0 1px 0 #FFFFFF;
+
+    &::after { opacity: 1; animation: pulse-ring 2.4s ease-out infinite; }
+  }
+
+  // Les étapes faites : remplies d'ambre, jamais retirées
+  &.done .point-ring {
+    background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #FFFFFF;
+    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.8);
+  }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.85; }
+  70%  { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1);   opacity: 0; }
+}
+
+// Attente et échec du découpage
+.spiral-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  .loading-spiral { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  // Mêmes couleurs que le canvas de la spirale
+  .loading-path-faint { fill: none; stroke: rgba($pomme-sombre, 0.12); stroke-width: 0.6; }
+
+  // Le trait se trace en 10 s, la durée moyenne du découpage, puis respire jusqu'à l'arrivée de la spirale
+  .loading-path {
+    fill: none;
+    stroke: rgba($pomme-sombre, 0.35);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw-spiral 10s cubic-bezier(0.35, 0, 0.25, 1) forwards, breathe 2.4s ease-in-out 10s infinite;
+  }
+
+  // Les points ont la taille et le style de ceux de la spirale : 32 px, l'étape 1 à 52 px
+  .loading-dot {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop-dot 0.5s ease-out forwards;
+
+    circle { fill: rgba(255, 255, 255, 0.85); stroke: $line; stroke-width: 1.5; }
+    text { font-family: $font; font-size: 13px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
+
+    &.is-first {
+      circle { fill: #FFFFFF; stroke: $accent; stroke-width: 2; }
+      text { font-size: 16px; fill: $accent; }
+    }
+  }
+
+  .loading-text {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: $ink;
+    text-align: center;
+    min-height: 1.6em;
+  }
+
+  .loading-sub { font-size: 0.875rem; color: $ink-soft; }
+}
+
+@keyframes draw-spiral { to { stroke-dashoffset: 0; } }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes pop-dot {
+  0%   { opacity: 0; transform: scale(0.2); }
+  70%  { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral-loading .loading-path { stroke-dashoffset: 0; animation: none; }
+  .spiral-loading .loading-dot { opacity: 1; animation: none; }
+}
+
+@keyframes spin-ring { to { transform: rotate(360deg); } }
+
+.spiral-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 0;
+  text-align: center;
+
+  .spiral-failed-text { font-size: 1.0625rem; line-height: 1.5; color: $ink; }
+}
+
+// Étape en cours, sous la spirale
+.current-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .current-title { font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: $ink; }
+  .current-info { font-size: 1rem; color: $ink-soft; }
+}
+
+.feedback { font-size: 1rem; color: $ink; }
+
+// Sous-étapes (US11)
+.split-box {
+  display: flex;
+  align-items: center;
+
+  .split-button { padding: 0; min-height: 44px; }
+  .split-link { width: 100%; }
+}
+
+// « Pas aujourd'hui » : créneaux
+.postpone-panel {
+  @include glass($radius-card);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .postpone-title { font-size: 1rem; font-weight: 600; color: $ink; }
+}
+
+// Intention « où et quand »
+.intention-form {
+  @include glass($radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .intention-title { font-size: 1.125rem; font-weight: 600; color: $ink; }
+  .intention-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .intention-field {
+    flex: 1 1 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $ink-soft;
+
+    input {
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1px solid $line;
+      border-radius: $radius-s;
+      background: rgba(255, 255, 255, 0.8);
+      font-family: $font;
+      font-size: 1rem;
+      font-weight: 400;
+      color: $ink;
+      width: 100%;
+    }
+  }
+
+  .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+}
+
+// Tutos et ressources (29 octobre) : une carte en creux, un lien par ligne avec son site et sa durée
+.step-ressources { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.step-ressources .btn-ressources { width: 100%; }
+.step-ressources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  list-style: none;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+}
+.step-ressource {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  a { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; color: $accent; }
+  &.is-recherche a { font-weight: 600; }
+  &.is-recherche a::before { content: "🔎 "; }
+}
+.step-ressource-meta { font-size: 0.875rem; color: $ink-soft; }
+.step-ressource-vide { font-size: 1rem; color: $ink-soft; }
+
+// La fiche de l'app (29 octobre) : en creux, lignes courtes, une par élément
+// Ce que vaut une étape, dans sa fenêtre (29 octobre)
+.step-points { font-weight: 700; color: $amber; white-space: nowrap; }
+
+.step-fiche { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.step-fiche .btn-fiche { width: 100%; }
+.step-fiche-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+}
+.step-fiche-kicker { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
+.step-fiche-text { font-size: 1.0625rem; line-height: 1.55; color: $ink; white-space: pre-wrap; margin: 0; }
+.step-fiche-line { display: block; a { font-weight: 700; color: $accent; } }
+
+// Répondre à une étape dans sa fenêtre (US24)
+.answer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+
+  .answer-kicker { font-size: 1rem; font-weight: 600; color: $accent; }
+
+  .intention-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: $ink;
+
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid $line;
+      border-radius: $radius-s;
+      background: rgba(255, 255, 255, 0.85);
+      font-family: $font;
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.4;
+      color: $ink;
+      resize: vertical;
+
+      &[readonly] { background: rgba(255, 255, 255, 0.5); }
+    }
+  }
+
+  .answer-help { font-size: 1.0625rem; color: $ink; line-height: 1.45; }
+  .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
+  // Le lien (29 octobre) : replié derrière une ligne, ouvert quand l'étape parle de lire ou de regarder
+  .answer-link {
+    summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 1rem;
+      font-weight: 700;
+      color: $accent;
+      &::-webkit-details-marker { display: none; }
+      &::before { content: "+ "; }
+    }
+    &[open] summary::before { content: "– "; }
+    .answer-link-hint { font-weight: 500; color: $ink-soft; }
+    .intention-field { margin-top: 8px; }
+    input[type="url"] { width: 100%; font-weight: 400; }
+  }
+
+  // Après coup : le lien, le mot de l'app et la piste restent lisibles
+  .answer-lien { font-size: 1rem; color: $ink-soft; a { color: $accent; font-weight: 600; } }
+  .answer-mot { font-size: 1.0625rem; line-height: 1.45; color: $accent; font-weight: 600; }
+  .answer-piste { font-size: 1rem; line-height: 1.45; color: $ink-soft; }
+}
+
+// Bulle d'aide (une seule fois)
+.help-bubble {
+  @include glass($radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .help-text { font-size: 1rem; font-weight: 600; color: $ink; }
+  .help-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+}
+
+.score { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.score-badges { font-size: 1rem; color: $ink-soft; }
+
+// L'objectif en titre de l'écran de la spirale (demande du 29 octobre)
+// L'en-tête de la spirale : logo discret, accroche, puis le défi en grand, centré, dégradé indigo
+.spiral-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+
+  .home-bar { align-self: stretch; display: flex; align-items: center; min-height: 44px; margin: 0 -10px 4px; }
+}
+
+.spiral-kicker {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $ink-soft;
+}
+
+.objective-heading {
+  font-family: $font-display;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  max-width: 20ch;
+  background: $titre-degrade;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+.spiral-done { font-size: 1rem; font-weight: 600; color: $amber; }
+
+// « Je commence » (29 octobre) : le minuteur, en creux, et les deux liens discrets
+.step-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+
+  .step-timer-time {
+    font-family: $font-display;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    background: $titre-degrade;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .step-timer-hint { font-size: 1rem; color: $ink-soft; text-align: center; }
+}
+
+.step-actions .btn-stop { align-self: center; }
+
+// La fête : la carte de clôture arrive en relief avec sa coche et les points gagnés
+.spiral-closing {
+  align-items: center;
+  text-align: center;
+
+  .spiral-closing-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
+    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.8);
+  }
+
+  .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
+  .spiral-closing-mot { font-size: 1.0625rem; line-height: 1.45; color: $accent; font-weight: 600; }
+  .spiral-closing-gain { font-family: $font-display; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: $amber; }
+  .spiral-closing-recompenses {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li { padding: 6px 12px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; color: $accent; background: $nacre-bg; box-shadow: $inset-neu-sm; }
+  }
+  .spiral-closing-prochain { font-size: 0.9375rem; color: $ink-soft; }
+  .spiral-closing-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
+  .spiral-closing-trophee { font-family: $font-display; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $amber; }
+  .spiral-closing-bilan { font-size: 1rem; line-height: 1.5; color: $ink; }
+  .spiral-closing-trophees { align-self: center; }
+
+  &.is-celebrating { animation: celebrate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  &.is-celebrating .spiral-closing-check { animation: celebrate-check 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.1s both; }
+
+  // Le défi terminé (29 octobre) : le trophée en grand, des confettis sur la carte
+  position: relative;
+  overflow: hidden;
+  &.is-trophee .spiral-closing-check { width: 72px; height: 72px; font-size: 2.25rem; background: linear-gradient(135deg, #FFD36E 0%, $amber 100%); }
+  .spiral-confetti { position: absolute; inset: 0; pointer-events: none; }
+  .spiral-confetti i {
+    position: absolute;
+    top: -12px;
+    left: calc(4% + var(--i) * 6.8%);
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    opacity: 0;
+    background: $amber;
+    &:nth-child(3n) { background: $accent; }
+    &:nth-child(3n + 1) { background: #FFD36E; width: 6px; height: 6px; border-radius: 50%; }
+  }
+  &.is-trophee.is-celebrating .spiral-confetti i {
+    animation: confetti 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+    animation-delay: calc(var(--i) * 0.07s);
+  }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(260px) rotate(calc(var(--i) * 90deg)); opacity: 0; }
+}
+
+@keyframes celebrate { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes celebrate-check { 0% { transform: scale(0.3) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check, .spiral-closing.is-trophee.is-celebrating .spiral-confetti i { animation: none; }
+}
+
+// « Un coup de pouce » (29 octobre) : les aides, une par ligne, chacune avec sa phrase
+.help-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+
+  form { width: 100%; }
+  .split-box { display: block; }
+  .postpone-panel { margin: 0 0 2px; }
+}
+
+.help-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  text-align: left;
+  text-decoration: none;
+  font-family: $font;
+  cursor: pointer;
+  background: $lift-raised;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+
+  &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
+  .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $accent; }
+  .help-option-text { font-size: 0.9375rem; color: $ink-soft; line-height: 1.35; }
+}

@@ -1,0 +1,49 @@
+<% content_for :title, "Réalisations · SnailR" %>
+
+<%# Réalisations (29 octobre) : le score, puis les défis terminés, chacun avec son trophée, son parcours et ce que chaque étape a rapporté %>
+<div class="screen realisations-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Réalisations</p>
+    </div>
+  </header>
+
+  <section class="card progress-card" aria-label="Votre progression">
+    <% if @score %>
+      <span class="progress-palier"><%= @score[:palier_label] %></span>
+      <span class="progress-total"><span class="progress-total-value"><%= @score[:total] %></span> point<%= "s" if @score[:total] > 1 %></span>
+      <% if (suite = @score[:prochain]) %>
+        <div class="gauge progress-gauge">
+          <div class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= suite[:progress] %>%"></span></div>
+        </div>
+        <span class="progress-next">Plus que <%= suite[:reste] %> points avant « <%= suite[:nom] %> »</span>
+      <% else %>
+        <span class="progress-next">Dernier palier atteint</span>
+      <% end %>
+    <% end %>
+    <span class="progress-counts"><%= @etapes_faites %> étape<%= "s" if @etapes_faites > 1 %> faite<%= "s" if @etapes_faites > 1 %> · <%= @termines.size %> défi<%= "s" if @termines.size > 1 %> terminé<%= "s" if @termines.size > 1 %><% if @score %> · <%= @score[:badges] %> badge<%= "s" if @score[:badges] > 1 %><% end %></span>
+    <% if @score %>
+      <p class="progress-note">Chaque étape vaut des points, plus elle est loin dans le défi, doublés sur le défi principal. Ils font monter vos paliers ; ils ne s'échangent pas : les cadeaux viennent des défis soutenus.</p>
+    <% end %>
+  </section>
+
+  <h2 class="screen-kicker">Défis terminés</h2>
+  <% if @termines.empty? %>
+    <section class="card trophee trophee--vide">
+      <div class="trophee-head">
+        <span class="trophee-emoji" aria-hidden="true">🏆</span>
+        <span class="trophee-text">
+          <span class="card-title">Votre premier trophée arrive avec votre premier défi terminé.</span>
+          <span class="card-text"><%= @en_cours.positive? ? "Vos défis en cours sont dans " : "Une étape à la fois, et la fête à la fin. " %><%= link_to("Mes défis", objectives_path) if @en_cours.positive? %></span>
+        </span>
+      </div>
+    </section>
+  <% else %>
+    <ul class="list trophees">
+      <% @termines.each do |objective| %>
+        <%= render "realisations/trophee", objective: objective, points: @score.present? %>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,0 +1,38 @@
+<%# Une étape faite (29 octobre) : quand, ses points et ce qu'elle a rapporté, son compte rendu, ses sous-étapes %>
+<li class="list-row is-done">
+  <span class="list-number" aria-hidden="true"><%= step.position %></span>
+  <span class="list-text">
+    <span class="list-title"><%= step.title %></span>
+    <span class="list-meta"><%= step.done_at ? "Faite le #{day_label(step.done_at)}" : "Faite" %></span>
+    <% if points && (step.xp_reward.to_i.positive? || step.recompenses.any?) %>
+      <span class="step-gains">
+        <% if step.xp_reward.to_i.positive? %><span class="step-gain">+<%= step.xp_reward %> points</span><% end %>
+        <% step.recompenses.each do |r| %>
+          <span class="step-recompense step-recompense--<%= r["type"] %>"><%= Scoring::RECOMPENSE_ICONES[r["type"]] %> <%= Scoring.recompense_label(r) %></span>
+        <% end %>
+      </span>
+    <% end %>
+    <% if (reponse = step.reponse_acceptee) %>
+      <%# Le compte rendu, son lien, le mot de l'app et la piste (29 octobre) : à relire %>
+      <ul class="list realisation-reponse" aria-label="<%= step.reponse? ? "Votre réponse" : "Ce que vous avez fait" %>">
+        <% step.champs_list.each_with_index do |label, i| %>
+          <% next if reponse.contenus[i].blank? %>
+          <li class="list-meta"><%= label.end_with?("?") ? label : "#{label} :" %> <%= reponse.contenus[i] %></li>
+        <% end %>
+        <% if reponse.lien.present? %>
+          <li class="list-meta">Lien : <%= link_to reponse.lien_label, reponse.lien, target: "_blank", rel: "noopener" %><%= " · #{reponse.lien_duree_label}" if reponse.lien_duree_label %></li>
+        <% end %>
+        <% if reponse.mot.present? %><li class="list-meta realisation-mot"><%= reponse.mot %></li><% end %>
+        <% if reponse.piste.present? %><li class="list-meta">Une piste : <%= reponse.piste %></li><% end %>
+      </ul>
+    <% end %>
+    <% subs = step.substeps.sorted.select(&:done) %>
+    <% if subs.any? %>
+      <ul class="list realisation-substeps">
+        <% subs.each do |sub| %>
+          <li class="list-meta">Sous-étape <%= sub.position %> · <%= sub.title %><%= " · le #{day_label(sub.done_at)}" if sub.done_at %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </span>
+</li>

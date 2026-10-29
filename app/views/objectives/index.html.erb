@@ -1,162 +1,80 @@
-<div class="snail-app-layout">
-  <div class="app-container">
+<% content_for :title, "Mes défis · SnailR" %>
 
-    <!-- Section Hero / Titre de bienvenue -->
-    <section class="hero-dashboard">
-      <h1 class="headline">Your Intentional Path.</h1>
-      <p class="subheadline">
-        Manage your life goals with focus. <br>
-        One deliberate step at a time.
-      </p>
-    </section>
-
-    <!-- Liste des Objectifs -->
-    <section class="objectives-section">
-      <div class="section-header">
-        <h3 class="section-label">Your Objectives</h3>
-      </div>
-
-      <div class="objectives-stack">
-        <% if @objectives.any? %>
-          <% @objectives.each do |objective| %>
-            <div class="objective-wrapper">
-              <%# Chaque carte est un lien vers la page Show de l'objectif %>
-              <%= link_to objective_path(objective), class: "objective-item" do %>
-                <div class="objective-content">
-                  <div class="objective-info">
-                    <span class="objective-name"><%= objective.title %></span>
-                    <%# Affiche "In progress" ou "Completed" proprement %>
-                    <span class="objective-status">
-                      <%= objective.status.humanize %>
-                    </span>
-                  </div>
-
-                  <div class="objective-meta">
-                    <div class="snail-progress-wrapper">
-                      <div class="snail-progress-bar <%= objective.progress >= 100 ? 'bar-complete' : 'bar-active' %>" style="width: <%= objective.progress %>%;"></div>
-                    </div>
-                    <span class="progress-number <%= objective.progress >= 100 ? 'bar-complete' : 'bar-active' %>">
-                      <%= objective.progress %>%
-                    </span>
-                  </div>
-                </div>
-                <div class="objective-arrow">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </div>
-              <% end %>
-              <%= button_to objective_path(objective), method: :delete,
-                    class: "objective-delete",
-                    form: { id: "delete-form-#{objective.id}" },
-                    data: { delete_trigger: "delete-form-#{objective.id}" } do %>
-                <i class="fa-solid fa-xmark"></i>
-              <% end %>
-
-              <% if (yt_links = @youtube_links[objective.id]).present? %>
-                <button class="objective-yt-btn"
-                        type="button"
-                        data-yt-target="yt-drop-<%= objective.id %>">
-                  <i class="fa-brands fa-youtube"></i>
-                </button>
-                <div class="objective-yt-dropdown" id="yt-drop-<%= objective.id %>">
-                  <div class="yt-dropdown-header">
-                    <i class="fa-brands fa-youtube"></i> Recommended videos
-                  </div>
-                  <% yt_links.each_with_index do |url, i| %>
-                    <%= link_to url, target: "_blank", rel: "noopener noreferrer", class: "yt-video-link" do %>
-                      <span class="yt-play-icon">▶</span>
-                      Video <%= i + 1 %>
-                    <% end %>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        <% else %>
-          <%# Message affiché si l'utilisateur n'a aucune donnée %>
-          <div class="empty-state">
-            <p>Ready to start your journey? <br> Create your first objective below.</p>
-          </div>
-        <% end %>
-      </div>
-    </section>
-
-    <!-- Footer Action / Bouton de création -->
-    <footer class="app-footer">
-      <%= link_to new_objective_path, class: "btn-pill btn-primary w-100" do %>
-        <span>Create a new objective</span>
-        <i class="fa-solid fa-plus ms-2"></i>
-      <% end %>
-    </footer>
-
-  </div>
-
-  <!-- Modale de confirmation suppression -->
-  <div class="snail-modal-overlay" id="snail-modal-overlay">
-    <div class="snail-modal">
-      <h4 class="snail-modal-title">Delete this objective?</h4>
-      <p class="snail-modal-body">This action is irreversible.</p>
-      <div class="snail-modal-actions">
-        <button class="btn-pill btn-secondary" id="modal-cancel-btn">Cancel</button>
-        <button class="btn-pill btn-danger" id="modal-confirm-btn">Delete</button>
-      </div>
+<div class="screen objectives-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Mes défis</p>
     </div>
-  </div>
+  </header>
+
+  <% if notice %>
+    <p class="notice account-notice" role="status"><%= notice %></p>
+  <% end %>
+
+  <%# Les défis en cours (29 octobre) ; les défis terminés sont dans Réalisations %>
+  <% if @objectives.empty? %>
+    <% if @termines_count.positive? %>
+      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
+    <% else %>
+      <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
+    <% end %>
+  <% else %>
+    <% if @objectives.size > 1 %>
+      <p class="objective-list-hint">Appui long sur une carte, ou glissez-la à la souris, pour la déplacer. Celle du haut est votre défi principal.</p>
+    <% end %>
+    <%# L'ordre se choisit par appui long et glisser (29 octobre) %>
+    <ul class="list objective-list" data-controller="sortable" data-sortable-url-value="<%= ordonner_objectives_path %>">
+      <% @objectives.each do |objective| %>
+        <% steps = objective.top_steps %>
+        <% done_count = steps.count(&:done) %>
+        <% last_done = steps.filter_map(&:done_at).max %>
+        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>">
+          <%= link_to objective_path(objective), class: "objective-link" do %>
+            <% if objective.principal? %><span class="objective-badge">Défi principal</span><% end %>
+            <span class="objective-title"><%= objective.title %></span>
+            <% if steps.any? %>
+              <span class="objective-progress"><%= done_count %> sur <%= steps.size %> étapes faites</span>
+              <span class="objective-track" aria-hidden="true"><span class="objective-fill" style="width: <%= (done_count * 100.0 / steps.size).round %>%"></span></span>
+              <span class="objective-status">
+                <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %>
+              </span>
+              <%# Les points du défi (29 octobre) : gagnés, et encore à prendre %>
+              <% if current_user.variant_b? %>
+                <% gagnes = steps.select(&:done).sum { |s| s.xp_reward.to_i } %>
+                <% a_prendre = steps.reject(&:done).sum { |s| Scoring.points_for(s, principal: objective.principal?) } %>
+                <span class="objective-points"><strong><%= gagnes %> points</strong> gagnés · encore <%= a_prendre %> à prendre</span>
+              <% end %>
+            <% else %>
+              <span class="objective-status"><%= objective.status_label %></span>
+            <% end %>
+          <% end %>
+          <div class="objective-buttons">
+            <%# Partager comme sur tous les sites : la feuille de partage du téléphone, ou le lien copié.
+                Le lien ouvre l'accueil avec le défi déjà écrit, pour que l'autre personne se lance à son tour. %>
+            <button type="button" class="btn-small btn-icon"
+                    data-controller="share"
+                    data-share-title-value="<%= objective.title %>"
+                    data-share-url-value="<%= accueil_url(objectif: objective.title) %>"
+                    data-share-objective-id-value="<%= objective.id %>"
+                    data-action="share#share"
+                    aria-label="Partager « <%= objective.title.truncate(40) %> »" title="Partager">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12M7 8l5-5 5 5"/>
+                <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+              </svg>
+              <span class="share-feedback" data-share-target="feedback" role="status" aria-live="polite"></span>
+            </button>
+            <%# « Proposer dans Explorer » retiré le 29 octobre : le partage passe par l'icône, Explorer vit du catalogue et des votes %>
+            <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
+                          form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
+                          aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
+  <%= render "propositions/soumettre" %>
 </div>
-
-<script>
-  (function () {
-    let pendingFormId = null;
-    const overlay = document.getElementById("snail-modal-overlay");
-
-    document.querySelectorAll("[data-delete-trigger]").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        pendingFormId = btn.dataset.deleteTrigger;
-        overlay.classList.add("is-open");
-      });
-    });
-
-    document.getElementById("modal-cancel-btn").addEventListener("click", function () {
-      overlay.classList.remove("is-open");
-      pendingFormId = null;
-    });
-
-    document.getElementById("modal-confirm-btn").addEventListener("click", function () {
-      if (pendingFormId) {
-        document.getElementById(pendingFormId).requestSubmit();
-      }
-      overlay.classList.remove("is-open");
-    });
-
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay) {
-        overlay.classList.remove("is-open");
-        pendingFormId = null;
-      }
-    });
-  })();
-
-  // YouTube dropdowns
-  (function () {
-    document.querySelectorAll("[data-yt-target]").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dropId = btn.dataset.ytTarget;
-        const drop = document.getElementById(dropId);
-
-        document.querySelectorAll(".objective-yt-dropdown.is-open").forEach(function (d) {
-          if (d.id !== dropId) d.classList.remove("is-open");
-        });
-
-        drop.classList.toggle("is-open");
-      });
-    });
-
-    document.addEventListener("click", function () {
-      document.querySelectorAll(".objective-yt-dropdown.is-open").forEach(function (d) {
-        d.classList.remove("is-open");
-      });
-    });
-  })();
-</script>

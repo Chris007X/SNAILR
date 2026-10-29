@@ -1,0 +1,51 @@
+<% content_for :title, "Bienvenue · SnailR" %>
+
+<%# L'entrée (29 octobre) : 1. la promesse, 2. l'âge. Pas de barre d'onglets ici, on n'est pas encore dans l'app. %>
+<div class="screen welcome">
+  <% if @etape == 1 %>
+    <p class="welcome-logo" aria-hidden="true"><%= logo_spirale %></p>
+    <h1 class="home-title welcome-title">
+      <span class="home-title-light">Un grand défi ?</span>
+      <span class="home-title-strong">On commence petit.</span>
+    </h1>
+
+    <%# La spirale, immobile, avec ses cinq étapes : ce que la personne verra dans une minute %>
+    <div class="welcome-spiral" aria-hidden="true">
+      <svg viewBox="0 0 <%= ApplicationHelper::SPIRAL_BOX %> <%= ApplicationHelper::SPIRAL_BOX %>" preserveAspectRatio="xMidYMid meet">
+        <path class="welcome-path" d="<%= @spirale[:path] %>" />
+        <% @spirale[:dots].each do |dot| %>
+          <g class="welcome-dot<%= " is-first" if dot[:position] == 1 %>">
+            <circle cx="<%= dot[:x] %>" cy="<%= dot[:y] %>" r="<%= dot[:position] == 1 ? 22 : 14 %>" />
+            <text x="<%= dot[:x] %>" y="<%= dot[:y] %>" dy="0.35em"><%= dot[:position] %></text>
+          </g>
+        <% end %>
+      </svg>
+    </div>
+
+    <p class="welcome-text">Dites-le en une phrase. Je le coupe en cinq étapes. La première prend moins de trente minutes.</p>
+    <%# La promesse en trois lignes (29 octobre) : je coupe, j'aide, pas de compte ni de reproche %>
+    <ul class="welcome-points">
+      <li>Une seule étape à la fois</li>
+      <li>Un coup de pouce quand ça coince</li>
+      <li>Pas de compte, jamais de reproche</li>
+    </ul>
+
+    <%= link_to "Continuer", bienvenue_path(etape: 2), class: "btn-primary" %>
+    <p class="welcome-step">1 sur 2</p>
+  <% else %>
+    <p class="welcome-logo" aria-hidden="true"><%= logo_spirale %></p>
+    <h1 class="home-title welcome-title">
+      <span class="home-title-light">Une question,</span>
+      <span class="home-title-strong">une seule.</span>
+    </h1>
+
+    <p class="welcome-text">Avez-vous 18 ans ou plus ?</p>
+    <p class="card-text welcome-why">Les défis soutenus par une marque, et leurs cadeaux, sont réservés aux personnes majeures. Vous pourrez changer cette réponse dans Compte.</p>
+
+    <div class="welcome-answers">
+      <%= button_to "Oui, 18 ans ou plus", bienvenue_path, method: :post, params: { majeur: "1" }, class: "btn-primary", form: { data: { turbo: false } } %>
+      <%= button_to "Pas encore", bienvenue_path, method: :post, params: { majeur: "0" }, class: "btn-secondary", form: { data: { turbo: false } } %>
+    </div>
+    <p class="welcome-step">2 sur 2</p>
+  <% end %>
+</div>

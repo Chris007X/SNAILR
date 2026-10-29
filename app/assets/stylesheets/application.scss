@@ -1,14 +1,11 @@
-// Graphical variables
-@import "config/fonts";
-@import "config/colors";
+// Design system « Nacre » (maquette Figma, planche A)
+@import "nacre/tokens";
+
+// Bootstrap : seules les fenêtres (modal) sont encore utilisées, habillées en verre
 @import "config/bootstrap_variables";
-
-// External libraries
 @import "bootstrap";
-@import "font-awesome";
 
-// Your CSS partials
-@import "components/index";
-@import "pages/index";
-@import "pages/objectives_index";
-@import "pages/settings";
+@import "nacre/base";
+@import "nacre/components";
+@import "nacre/spiral";
+@import "pages/devise";

@@ -1,0 +1,42 @@
+<% content_for :title, "Défis soutenus · SnailR" %>
+
+<%# L'onglet Partenaires (29 octobre, modèle défis soutenus) : les marques, les défis qu'elles soutiennent, leur cadeau %>
+<div class="screen partner-page">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <p class="screen-kicker">Défis soutenus</p>
+    </div>
+  </header>
+
+  <% if current_user.mineur? %>
+    <section class="card">
+      <p class="card-title">Réservé aux personnes majeures</p>
+      <p class="card-text">Les défis soutenus par une marque, et leurs cadeaux, ne sont jamais montrés à une personne mineure. Si vous avez 18 ans ou plus, cochez-le dans <%= link_to "Compte", compte_path %>.</p>
+    </section>
+  <% else %>
+    <p class="card-text partner-intro">Quelques défis ont une marque qui y croit. Terminez-en un, le cadeau est pour vous.</p>
+
+    <ul class="list partner-list">
+      <% @marques.each do |m| %>
+        <li class="card partner-item">
+          <%= link_to partenaire_path(m), class: "partner-item-head" do %>
+            <%= render "partenaires/logo", marque: m, size: "small" %>
+            <span class="partner-item-text">
+              <span class="card-title"><%= m.nom %></span>
+              <span class="list-meta"><%= m.categorie_nom %> · <%= m.secteur %></span>
+            </span>
+            <span class="partner-bubble partner-bubble--<%= m.offre %>"><%= m.cadeau? ? "🎁" : m.valeur %></span>
+          <% end %>
+          <span class="card-text"><%= m.intitule %></span>
+          <% if @debloquees.include?(m.slug) %>
+            <span class="partner-item-points is-ok">Cadeau débloqué · <%= link_to "voir mon code", partenaire_path(m) %></span>
+          <% end %>
+          <%= render "partenaires/defis", marque: m, etats: @etats[m.slug] %>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="note">Marques exemple, fictives, en attendant les partenaires signés.</p>
+  <% end %>
+</div>
