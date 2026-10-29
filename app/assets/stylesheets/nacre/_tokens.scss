@@ -13,9 +13,16 @@ $glass-border: rgba(255, 255, 255, 0.85);
 $glass-blur: 12px;
 
 $shadow-glass: 0 3px 8px rgba(58, 52, 128, 0.10), 0 14px 36px rgba(58, 52, 128, 0.16);
-$shadow-primary: 0 3px 6px rgba(0, 0, 0, 0.18), 0 12px 24px rgba(58, 52, 128, 0.35);
+$shadow-primary: 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 0 #262155, 0 6px 10px rgba(0, 0, 0, 0.22), 0 16px 30px rgba(58, 52, 128, 0.38);
 $shadow-popup: 0 6px 12px rgba(58, 52, 128, 0.12), 0 28px 56px rgba(58, 52, 128, 0.22);
-$shadow-chip: 0 8px 16px rgba(58, 52, 128, 0.30);
+$shadow-chip: 0 3px 0 #262155, 0 6px 10px rgba(0, 0, 0, 0.18), 0 10px 20px rgba(58, 52, 128, 0.30);
+
+// Relief (demande du 29 octobre) : un reflet sous le bord haut, une ombre sous le bord bas, un socle sous le bouton
+$lift-primary: linear-gradient(180deg, #5A52A8 0%, $indigo 55%, #2E2968 100%);
+$inset-primary: inset 0 2px 0 rgba(255, 255, 255, 0.40), inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+$shadow-raised: 0 3px 0 rgba(138, 132, 163, 0.55), 0 5px 10px rgba(58, 52, 128, 0.14), 0 16px 32px rgba(58, 52, 128, 0.18);
+$inset-raised: inset 0 2px 0 rgba(255, 255, 255, 1), inset 0 -3px 0 rgba(58, 52, 128, 0.10);
+$lift-raised: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.62) 100%);
 
 $radius-s: 12px;
 $radius-m: 20px;

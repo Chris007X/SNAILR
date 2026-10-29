@@ -16,7 +16,8 @@
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
 
-  &:active { transform: scale(0.98); }
+  // Enfoncé : le bouton descend sur son socle et l'ombre se raccourcit
+  &:active { transform: translateY(3px); }
   &:disabled { opacity: 0.6; cursor: wait; transform: none; }
 }
 
@@ -24,11 +25,13 @@
   @extend %button-base;
   width: 100%;
   border: none;
-  background: $indigo;
+  background: $lift-primary;
   color: #FFFFFF;
-  box-shadow: $shadow-primary, inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  box-shadow: $shadow-primary, $inset-primary;
 
-  &:hover { background: lighten($indigo, 6%); color: #FFFFFF; }
+  &:hover { filter: brightness(1.08); color: #FFFFFF; }
+  &:active { box-shadow: 0 1px 0 #262155, 0 2px 4px rgba(0, 0, 0, 0.2), $inset-primary; }
 }
 
 .btn-secondary {
@@ -36,8 +39,11 @@
   @include glass($radius-l);
   padding: 0 24px;
   color: $ink;
+  background: $lift-raised;
+  box-shadow: $shadow-raised, $inset-raised;
 
-  &:hover { background: rgba(255, 255, 255, 0.78); color: $ink; }
+  &:hover { background: rgba(255, 255, 255, 0.9); color: $ink; }
+  &:active { box-shadow: 0 1px 0 rgba(138, 132, 163, 0.55), 0 2px 4px rgba(58, 52, 128, 0.12), $inset-raised; }
 }
 
 .btn-text {
@@ -71,15 +77,20 @@
   color: $ink;
   cursor: pointer;
   @include glass(24px);
+  background: $lift-raised;
+  box-shadow: $shadow-raised, $inset-raised;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 
-  &:hover { background: rgba(255, 255, 255, 0.78); }
+  &:hover { background: rgba(255, 255, 255, 0.9); }
+  &:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(138, 132, 163, 0.55), $inset-raised; }
 
   &.is-selected,
   &--primary {
-    background: $indigo;
+    background: $lift-primary;
     border-color: $indigo;
     color: #FFFFFF;
-    box-shadow: $shadow-chip, inset 0 2px 0 rgba(255, 255, 255, 0.30);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    box-shadow: $shadow-chip, $inset-primary;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -109,10 +120,11 @@
   }
 
   &:has(input:checked) {
-    background: $indigo;
+    background: $lift-primary;
     border-color: $indigo;
     color: #FFFFFF;
-    box-shadow: $shadow-chip, inset 0 2px 0 rgba(255, 255, 255, 0.30);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    box-shadow: $shadow-chip, $inset-primary;
   }
 
   &:has(input:focus-visible) {
