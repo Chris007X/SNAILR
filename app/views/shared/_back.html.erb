@@ -1,5 +1,6 @@
-<%# Bouton Retour (29 octobre) : sur les pages qui n'ont pas d'onglet, en haut à droite, en relief %>
-<%= link_to path, class: "btn-back", aria: { label: label } do %>
+<%# Bouton Retour (29 octobre) : sur les pages qui n'ont pas d'onglet, en haut à droite, en relief.
+    Il revient à la page précédente ; le lien est le repli quand on arrive directement sur la page. %>
+<%= link_to path, class: "btn-back", aria: { label: label }, data: { controller: "back", action: "back#go" } do %>
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
   <span><%= label %></span>
 <% end %>
