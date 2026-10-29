@@ -1,6 +1,6 @@
 <% content_for :title, "Réalisations · SnailR" %>
 
-<%# Réalisations et points réunis (29 octobre) : ce qui est fait, ce que ça a rapporté, et le barème %>
+<%# Réalisations (29 octobre) : le score, puis les défis terminés, chacun avec son trophée, son parcours et ce que chaque étape a rapporté %>
 <div class="screen realisations-page">
   <header class="screen-header">
     <div>
@@ -9,68 +9,41 @@
     </div>
   </header>
 
-  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Trophées », un par défi terminé, avec son parcours %>
-  <nav class="segmented" aria-label="Volet">
-    <%= link_to "Moi", realisations_path, class: "segmented-item#{" is-active" unless @trophees}", aria: { current: (@trophees ? nil : "page") } %>
-    <%= link_to "Trophées", realisations_path(vue: "trophees"), class: "segmented-item#{" is-active" if @trophees}", aria: { current: (@trophees ? "page" : nil) } %>
-  </nav>
+  <section class="card progress-card" aria-label="Votre progression">
+    <% if @score %>
+      <span class="progress-palier"><%= @score[:palier_label] %></span>
+      <span class="progress-total"><span class="progress-total-value"><%= @score[:total] %></span> point<%= "s" if @score[:total] > 1 %></span>
+      <% if (suite = @score[:prochain]) %>
+        <div class="gauge progress-gauge">
+          <div class="gauge-track" aria-hidden="true"><span class="gauge-fill" style="width: <%= suite[:progress] %>%"></span></div>
+        </div>
+        <span class="progress-next">Plus que <%= suite[:reste] %> points avant « <%= suite[:nom] %> »</span>
+      <% else %>
+        <span class="progress-next">Dernier palier atteint</span>
+      <% end %>
+    <% end %>
+    <span class="progress-counts"><%= @etapes_faites %> étape<%= "s" if @etapes_faites > 1 %> faite<%= "s" if @etapes_faites > 1 %> · <%= @termines.size %> défi<%= "s" if @termines.size > 1 %> terminé<%= "s" if @termines.size > 1 %><% if @score %> · <%= @score[:badges] %> badge<%= "s" if @score[:badges] > 1 %><% end %></span>
+    <% if @score %>
+      <p class="progress-note">Chaque étape vaut des points, plus elle est loin dans le défi, doublés sur le défi principal. Ils font monter vos paliers ; ils ne s'échangent pas : les cadeaux viennent des défis soutenus.</p>
+    <% end %>
+  </section>
 
-  <% if @trophees %>
-    <p class="card-text">Un trophée par défi terminé, avec votre parcours : ce que vous avez fait, dans vos mots.</p>
-    <% if @termines.empty? %>
-      <section class="card trophee trophee--vide">
+  <h2 class="screen-kicker">Défis terminés</h2>
+  <% if @termines.empty? %>
+    <section class="card trophee trophee--vide">
+      <div class="trophee-head">
         <span class="trophee-emoji" aria-hidden="true">🏆</span>
         <span class="trophee-text">
           <span class="card-title">Votre premier trophée arrive avec votre premier défi terminé.</span>
-          <span class="card-text">Une étape à la fois, et la fête à la fin.</span>
+          <span class="card-text"><%= @en_cours.positive? ? "Vos défis en cours sont dans " : "Une étape à la fois, et la fête à la fin. " %><%= link_to("Mes défis", objectives_path) if @en_cours.positive? %></span>
         </span>
-      </section>
-    <% else %>
-      <ul class="list trophees">
-        <% @termines.sort_by { |o| -(o.termine_at || o.updated_at).to_i }.each do |o| %>
-          <li class="card trophee">
-            <span class="trophee-emoji" aria-hidden="true"><%= o.trophee_emoji %></span>
-            <span class="trophee-text">
-              <span class="trophee-nom"><%= o.trophee.presence || Objective::TROPHEE_DEFAUT.last %></span>
-              <span class="card-title"><%= o.title %></span>
-              <span class="list-meta"><%= o.termine_at ? "Terminé le #{day_label(o.termine_at)}" : "Terminé" %><%= " · #{o.top_steps.count} étapes" if o.top_steps.count > 1 %><%= " · chaque étape racontée" if o.top_steps.any? && o.prouve? %></span>
-              <% if o.bilan.present? %><span class="trophee-bilan"><%= o.bilan %></span><% end %>
-              <% if !current_user.mineur? && (marque = MarquePartenaire.pour_defi(o.title)) %>
-                <% if o.prouve? %>
-                  <%= link_to "Cadeau #{marque.nom} : voir mon code", partenaire_path(marque), class: "trophee-cadeau" %>
-                <% else %>
-                  <% n = o.etapes_a_raconter.size %>
-                  <%= link_to "Cadeau #{marque.nom} : #{n} étape#{"s" if n > 1} à raconter", objective_path(o), class: "trophee-cadeau" %>
-                <% end %>
-              <% end %>
-            </span>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
+      </div>
+    </section>
   <% else %>
-  <%# Pas de monnaie : le palier nommé, les étapes faites, les défis terminés (29 octobre) %>
-  <section class="card progress-card" aria-label="Votre progression">
-    <% if @palier_label %><span class="progress-palier"><%= @palier_label %></span><% end %>
-    <span class="progress-counts"><%= @etapes_faites %> étape<%= "s" if @etapes_faites > 1 %> faite<%= "s" if @etapes_faites > 1 %> · <%= @termines.size %> défi<%= "s" if @termines.size > 1 %> terminé<%= "s" if @termines.size > 1 %></span>
-  </section>
-
-  <p class="card-text">Ce que vous avez déjà fait. La spirale regarde devant, cette page regarde derrière.</p>
-
-  <% if @en_cours.empty? && @termines.empty? %>
-    <p class="note">Aucune étape faite pour l'instant.</p>
-  <% end %>
-
-  <% @en_cours.each do |objective| %>
-    <%= render "realisation", objective: objective %>
-  <% end %>
-
-  <% if @termines.any? %>
-    <h2 class="screen-kicker" style="margin-top: 8px">Défis terminés</h2>
-    <% @termines.each do |objective| %>
-      <%= render "realisation", objective: objective %>
-    <% end %>
-  <% end %>
-
+    <ul class="list trophees">
+      <% @termines.each do |objective| %>
+        <%= render "realisations/trophee", objective: objective, points: @score.present? %>
+      <% end %>
+    </ul>
   <% end %>
 </div>

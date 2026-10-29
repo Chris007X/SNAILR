@@ -70,7 +70,7 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     assert_nil MarquePartenaire.pour_defi("Apprendre le piano à mon chat")
   end
 
-  test "Réalisations n'affiche plus de monnaie : le palier nommé, les étapes faites, les défis terminés" do
+  test "Réalisations : les points et le palier pour une personne majeure, jamais pour une personne mineure (29 octobre)" do
     objective = @user.objectives.create!(title: "Courir", status: :in_progress, categorie: "bouger")
     (1..5).each { |i| objective.steps.create!(position: i, title: "Étape #{i}") }
     objective.steps.find_by(position: 1).update!(done: true, xp_reward: 20)
@@ -90,7 +90,9 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     @user.update!(majeur: true)
     get realisations_path
     assert_select ".progress-palier", "Palier 1 : premier pas"
-    assert_select "body", { text: /points/, count: 0 }, "le mot points n'apparaît nulle part"
+    assert_select ".progress-total-value", "20"
+    assert_select ".progress-next", "Plus que 40 points avant « en route »"
+    assert_select ".progress-note", /ils ne s'échangent pas/
   end
 
   test "l'onglet Partenaires liste les marques et leurs défis soutenus, jamais pour une personne mineure" do

@@ -176,7 +176,13 @@ class StepsController < ApplicationController
     # Le défi vient d'être terminé (29 octobre) : son trophée et son parcours, puis le cadeau s'il est prouvé
     if objective.completed?
       objective.terminer!
-      debloquer_cadeau!(objective)
+      marque = debloquer_cadeau!(objective)
+      # La dernière étape a rapporté le trophée, et le cadeau s'il vient de tomber (29 octobre)
+      if score && !step.sub?
+        extra = [{ "type" => "trophee", "nom" => objective.trophee }]
+        extra << { "type" => "cadeau", "nom" => marque.nom } if marque
+        step.update!(recompenses: step.recompenses + extra)
+      end
     end
     next_step ||= step.siblings.where(done: false).order(:position).first
 
@@ -220,6 +226,7 @@ class StepsController < ApplicationController
     return if Event.where(user: current_user, name: "cadeau_debloque").where("properties->>'objectif_id' = ?", objective.id.to_s).exists?
 
     Event.track(current_user, "cadeau_debloque", objectif_id: objective.id, marque: marque.slug)
+    marque
   end
 
   def shrink_error(message)

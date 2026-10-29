@@ -175,6 +175,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get objectives_path
     assert_select "a.btn-primary", 0
+    assert_select ".objective-card", 5, "le défi terminé est dans Réalisations"
     assert_select ".note", /changez de défi principal/
   end
 

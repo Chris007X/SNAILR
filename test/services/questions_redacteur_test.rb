@@ -43,4 +43,18 @@ class QuestionsRedacteurTest < ActiveSupport::TestCase
       assert_equal Step::QUESTIONS["lecture"], objective.steps.find_by(position: 2).champs_list
     end
   end
+
+  test "le catalogue donne un chat neuf à chaque défi : jamais les questions d'un défi dans un autre" do
+    entrees = {
+      "apprendre le piano" => { "titre" => "Apprendre le piano", "categorie" => "apprendre", "etapes" => [ETAPES[0]] .map(&:dup) },
+      "courir" => { "titre" => "Courir", "categorie" => "bouger", "etapes" => [{ "numero" => 1, "type" => "action", "intitule" => "Marcher dix minutes" }] }
+    }
+    chats = []
+    factory = -> { FakeChat.new({ "1" => ["Question un du défi ?", "Question deux du défi ?", "Question trois du défi ?"] }.to_json).tap { |c| chats << c } }
+    CatalogueDecoupe.avec(entrees) do
+      CatalogueDecoupe.stub_save { CatalogueDecoupe.questionner!(concurrency: 2, force: true, chat_factory: factory) }
+    end
+    assert_equal 2, chats.size
+    assert chats.all? { |c| c.asked.size == 1 }, "un seul message par chat"
+  end
 end

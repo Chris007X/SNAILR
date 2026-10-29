@@ -12,8 +12,13 @@
     <p class="notice account-notice" role="status"><%= notice %></p>
   <% end %>
 
+  <%# Les défis en cours (29 octobre) ; les défis terminés sont dans Réalisations %>
   <% if @objectives.empty? %>
-    <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
+    <% if @termines_count.positive? %>
+      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
+    <% else %>
+      <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
+    <% end %>
   <% else %>
     <ul class="list objective-list">
       <% @objectives.each do |objective| %>
@@ -29,6 +34,12 @@
               <span class="objective-status">
                 <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %><%= " · principal" if objective.principal? %>
               </span>
+              <%# Les points du défi (29 octobre) : gagnés, et encore à prendre %>
+              <% if current_user.variant_b? %>
+                <% gagnes = steps.select(&:done).sum { |s| s.xp_reward.to_i } %>
+                <% a_prendre = steps.reject(&:done).sum { |s| Scoring.points_for(s, principal: objective.principal?) } %>
+                <span class="objective-points"><strong><%= gagnes %> points</strong> gagnés · encore <%= a_prendre %> à prendre</span>
+              <% end %>
             <% else %>
               <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
             <% end %>

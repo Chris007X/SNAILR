@@ -1,0 +1,36 @@
+<%# Un défi terminé (29 octobre) : son trophée, ses points, son parcours, son cadeau, et le détail de chaque étape %>
+<% steps = objective.top_steps.sort_by(&:position) %>
+<% total = steps.sum { |s| s.xp_reward.to_i } %>
+<li class="card trophee" id="trophee-<%= objective.id %>">
+  <div class="trophee-head">
+    <span class="trophee-emoji" aria-hidden="true"><%= objective.trophee_emoji %></span>
+    <span class="trophee-text">
+      <span class="trophee-nom"><%= objective.trophee.presence || Objective::TROPHEE_DEFAUT.last %></span>
+      <span class="card-title"><%= objective.title %></span>
+      <span class="list-meta"><%= objective.termine_at ? "Terminé le #{day_label(objective.termine_at)}" : "Terminé" %> · <%= steps.size %> étape<%= "s" if steps.size > 1 %><%= " · chaque étape racontée" if steps.any? && objective.prouve? %></span>
+    </span>
+    <% if points && total.positive? %>
+      <span class="trophee-points"><strong><%= total %></strong> points</span>
+    <% end %>
+  </div>
+
+  <% if objective.bilan.present? %><p class="trophee-bilan"><%= objective.bilan %></p><% end %>
+
+  <% if !current_user.mineur? && (marque = MarquePartenaire.pour_defi(objective.title)) %>
+    <% if objective.prouve? %>
+      <%= link_to "🎁 Cadeau #{marque.nom} : voir mon code", partenaire_path(marque), class: "trophee-cadeau" %>
+    <% else %>
+      <% n = objective.etapes_a_raconter.size %>
+      <%= link_to "🎁 Cadeau #{marque.nom} : #{n} étape#{"s" if n > 1} à raconter", objective_path(objective), class: "trophee-cadeau" %>
+    <% end %>
+  <% end %>
+
+  <details class="trophee-etapes">
+    <summary>Le détail des <%= steps.size %> étapes<%= " et ce qu'elles ont rapporté" if points %></summary>
+    <ol class="list realisation-steps">
+      <% steps.each do |step| %>
+        <%= render "realisations/etape", step: step, points: points %>
+      <% end %>
+    </ol>
+  </details>
+</li>

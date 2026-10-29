@@ -12,8 +12,7 @@ class DemoPreparer
     user.objectives.destroy_all
     user.update!(total_xp: 0)
 
-    piano = poser(user, "Apprendre le piano", "apprendre", faites: 1)
-    piano.make_principal!
+    poser(user, "Apprendre le piano", "apprendre", faites: 1, principal: true)
     poser(user, "Courir 5 kilomètres sans m'arrêter", "bouger", faites: 4)
 
     lien = Rails.application.routes.url_helpers.relance_link_url(
@@ -24,18 +23,20 @@ class DemoPreparer
   end
 
   # Un défi avec ses cinq étapes du catalogue pré-découpé, les premières faites, les points gagnés comptés
-  def self.poser(user, titre, categorie, faites:)
+  def self.poser(user, titre, categorie, faites:, principal: false)
     etapes = CatalogueDecoupe.pour(titre) || (1..5).map { |i| { position: i, title: "Étape #{i} de #{titre}", kind: "action", duration_min: 15 } }
     objective = user.objectives.create!(title: titre, categorie: categorie, status: :in_progress)
+    # Principal avant les étapes : ses points sont doublés dès la première, comme en vrai
+    objective.make_principal! if principal
     etapes.each_with_index do |attrs, i|
       step = objective.steps.create!(attrs.merge(done: false))
       next unless i < faites
 
-      points = Scoring.points_for(step)
-      step.update!(done: true, done_at: (faites - i).days.ago, xp_reward: points)
+      step.update!(done: true, done_at: (faites - i).days.ago)
       # Chaque étape faite a son compte rendu accepté (29 octobre) : c'est ce qui prouve le défi et débloque le cadeau
       step.reponses.create!(contenus: ["Fait en #{step.duration_min.to_i.positive? ? step.duration_min : 15} minutes, sans difficulté particulière."], verdict: "acceptee")
-      user.update!(total_xp: user.total_xp + points)
+      # Les points et ce que l'étape a rapporté, comme en vrai, sans événement de mesure
+      Scoring.award!(user, step, track: false)
     end
     objective.refresh_progress!
     objective

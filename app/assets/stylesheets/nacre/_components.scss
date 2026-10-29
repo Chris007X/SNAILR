@@ -1005,7 +1005,18 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 
 // Les trophées (29 octobre) : un par défi terminé, l'emblème en creux, le parcours dessous
 .trophees { gap: 12px; }
-.trophee { flex-direction: row; align-items: flex-start; gap: 14px; }
+.trophee { gap: 10px; }
+.trophee-head { display: flex; align-items: flex-start; gap: 14px; }
+.trophee-points { margin-left: auto; flex-shrink: 0; font-size: 0.875rem; color: $ink-soft; text-align: right; strong { display: block; font-family: $font-display; font-size: 1.375rem; color: $amber; } }
+.trophee-etapes {
+  summary { cursor: pointer; font-size: 1rem; font-weight: 700; color: $indigo; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: "+ "; } }
+  &[open] summary::before { content: "– "; }
+  .realisation-steps { margin-top: 12px; }
+}
+.step-gains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.step-gain { font-weight: 700; color: $amber; font-size: 0.9375rem; }
+.step-recompense { padding: 3px 10px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: $indigo; background: $nacre-bg; box-shadow: $inset-neu-sm; }
+.objective-card .objective-points { font-size: 0.9375rem; color: $ink-soft; strong { color: $amber; } }
 .trophee-emoji {
   display: inline-flex;
   align-items: center;
@@ -1350,6 +1361,11 @@ details.explorer-block {
 .progress-card { align-items: center; text-align: center; gap: 4px; }
 .progress-palier { font-family: $font-display; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .progress-counts { font-size: 0.9375rem; color: $ink-soft; }
+.progress-total { font-size: 1rem; color: $ink-soft; }
+.progress-total-value { font-family: $font-display; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; color: $amber; }
+.progress-gauge { width: 100%; margin-top: 4px; }
+.progress-next { font-size: 0.9375rem; font-weight: 600; color: $indigo; }
+.progress-note { font-size: 0.875rem; line-height: 1.45; color: $ink-soft; margin: 6px 0 0; }
 
 .defis-soutenus { gap: 8px; margin-top: 6px; }
 .defi-soutenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(138, 132, 163, 0.18); }
@@ -1388,3 +1404,67 @@ details.explorer-block {
 }
 .spiral-closing-link { font-weight: 700; color: $indigo; }
 .answer-form--note .intention-field > span { color: $ink; }
+
+// Compte (29 octobre) : des sections titrées ; une ligne par réglage, le titre et sa phrase à gauche, l'interrupteur à droite
+.account-section { display: flex; flex-direction: column; gap: 10px; }
+.settings-card { gap: 0; padding: 6px 20px 20px; }
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(138, 132, 163, 0.2);
+  cursor: pointer;
+
+  .setting-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .setting-title { font-size: 1.0625rem; font-weight: 600; color: $ink; }
+  .setting-hint { font-size: 0.9375rem; line-height: 1.4; color: $ink-soft; }
+}
+.settings-save { margin-top: 18px; }
+
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(58, 52, 128, 0.28);
+    transition: transform 0.2s ease;
+  }
+
+  &:checked { background: $indigo; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+  &:checked::after { transform: translateX(20px); }
+  &:focus-visible { outline: 2px solid $indigo; outline-offset: 3px; }
+}
+
+.privacy-card { flex-direction: row; align-items: flex-start; gap: 14px; }
+.privacy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: $indigo;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+}

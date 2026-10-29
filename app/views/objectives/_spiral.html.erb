@@ -189,12 +189,16 @@
       <span class="spiral-closing-check" data-spiral-target="closingCheck" aria-hidden="true">✓</span>
       <p class="card-title" data-spiral-target="closingTitle">Étape faite.</p>
       <p class="spiral-closing-trophee" data-spiral-target="closingTrophee" hidden></p>
+      <%# Les points de l'étape et ce qu'elle a rapporté (29 octobre) %>
+      <p class="spiral-closing-gain" data-spiral-target="closingGain" hidden></p>
+      <ul class="spiral-closing-recompenses" data-spiral-target="closingRecompenses" hidden></ul>
+      <p class="spiral-closing-prochain" data-spiral-target="closingProchain" hidden></p>
       <p class="spiral-closing-mot" data-spiral-target="closingMot" hidden></p>
       <p class="spiral-closing-bilan" data-spiral-target="closingBilan" hidden></p>
       <p class="spiral-closing-points" data-spiral-target="closingPoints" hidden></p>
       <p class="spiral-closing-piste" data-spiral-target="closingPiste" hidden></p>
       <p class="card-text" data-spiral-target="closingText">Rien d'autre à faire aujourd'hui.</p>
-      <%= link_to "Voir mes trophées", realisations_path(vue: "trophees"), class: "btn-secondary spiral-closing-trophees", hidden: true, data: { spiral_target: "closingLink" } %>
+      <%= link_to "Voir mes trophées", realisations_path, class: "btn-secondary spiral-closing-trophees", hidden: true, data: { spiral_target: "closingLink" } %>
     </div>
 
     <%# Le palier et les badges ne s'affichent plus sur la spirale (29 octobre) : le palier est celui de la personne, pas du défi,
@@ -306,6 +310,14 @@
               <p class="modal-text fib-status">
                 <span data-spiral-target="status" data-step-id="<%= step.id %>"><%= step.done ? "Terminée" : (step == current ? "En cours" : "À venir") %></span>
                 <% if step_meta(step).present? %> · <span class="fib-ratio"><strong><%= step_meta(step) %></strong></span><% end %>
+                <%# Ce que vaut l'étape (29 octobre), ou ce qu'elle a rapporté ; version B seulement %>
+                <% if objective.user.variant_b? && !parent %>
+                  <% if step.done %>
+                    <% if step.xp_reward.to_i.positive? %> · <span class="step-points">+<%= step.xp_reward %> points</span><% end %>
+                  <% else %>
+                    · <span class="step-points">vaut <%= Scoring.points_for(step, principal: objective.principal?) %> points</span>
+                  <% end %>
+                <% end %>
               </p>
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>

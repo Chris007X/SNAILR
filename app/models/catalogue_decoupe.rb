@@ -77,8 +77,10 @@ module CatalogueDecoupe
 
   # Ajoute les trois questions de « C'est fait » aux étapes du catalogue qui n'en ont pas (29 octobre), un appel par défi,
   # sans refaire le découpage. Appelle le bloc avec (titre, ok?) pour chaque défi traité.
-  def self.questionner!(concurrency: 3, chat: ObjectiveSplitter.chat_rapide)
-    reload!
+  # Un chat neuf par défi : un chat partagé garde l'historique, et les questions d'un défi passaient dans un autre.
+  # force: true refait les questions de tous les défis.
+  def self.questionner!(concurrency: 3, force: false, chat_factory: -> { ObjectiveSplitter.chat_rapide })
+    entries.each_value { |e| e["etapes"].each { |et| et.delete("questions") } } if force
     todo = entries.select { |_, e| e["etapes"].any? { |et| et["type"] != "reponse" && Array(et["questions"]).empty? } }
     queue = Queue.new
     todo.each { |key, e| queue << [key, e] }
@@ -87,7 +89,7 @@ module CatalogueDecoupe
     workers = Array.new([concurrency, 1].max) do
       Thread.new do
         while ((key, entry) = (queue.pop(true) rescue nil))
-          questions = QuestionsRedacteur.new(entry["titre"], entry["etapes"], chat: chat).call
+          questions = QuestionsRedacteur.new(entry["titre"], entry["etapes"], chat: chat_factory.call).call
           lock.synchronize do
             if questions
               entry["etapes"].each { |et| et["questions"] = questions[et["numero"]] if et["type"] != "reponse" && questions[et["numero"]] }
@@ -102,7 +104,17 @@ module CatalogueDecoupe
     count
   end
 
+  # Pour les tests : rien n'est écrit sur le disque le temps du bloc
+  def self.stub_save
+    @sans_ecriture = true
+    yield
+  ensure
+    @sans_ecriture = false
+  end
+
   def self.save!
+    return if @sans_ecriture
+
     ordered = entries.sort_by { |_, e| [ObjectifRecommande.categories.index { |c| c.slug == e["categorie"] } || 99, e["titre"]] }.to_h
     File.write(PATH, { "defis" => ordered }.to_yaml(line_width: -1))
   end

@@ -296,6 +296,9 @@
 }
 
 // La fiche de l'app (29 octobre) : en creux, lignes courtes, une par élément
+// Ce que vaut une étape, dans sa fenêtre (29 octobre)
+.step-points { font-weight: 700; color: $amber; white-space: nowrap; }
+
 .step-fiche { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .step-fiche .btn-fiche { width: 100%; }
 .step-fiche-card {
@@ -472,6 +475,18 @@
 
   .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
   .spiral-closing-mot { font-size: 1.0625rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .spiral-closing-gain { font-family: $font-display; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: $amber; }
+  .spiral-closing-recompenses {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li { padding: 6px 12px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; color: $indigo; background: $nacre-bg; box-shadow: $inset-neu-sm; }
+  }
+  .spiral-closing-prochain { font-size: 0.9375rem; color: $ink-soft; }
   .spiral-closing-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
   .spiral-closing-trophee { font-family: $font-display; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $amber; }
   .spiral-closing-bilan { font-size: 1rem; line-height: 1.5; color: $ink; }

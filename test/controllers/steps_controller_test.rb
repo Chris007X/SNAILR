@@ -113,8 +113,14 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["Première étape faite"], score["badges"]
     assert_equal 20, User.last.total_xp
 
+    assert_equal ["🏅 Badge : première étape faite", "⛰️ Palier 1 atteint : premier pas"], score["recompenses"]
+    assert_equal "en route", score["prochain"]["nom"]
+
     get objective_path(@objective)
     assert_select ".score", 0, "le palier de la personne ne s'affiche plus sur la spirale d'un défi (29 octobre)"
+    assert_select "#stepModal-#{@steps[0].id} .step-points", "+20 points"
+    assert_select "#stepModal-#{@steps[1].id} .step-points", "vaut 40 points", "doublés sur le défi principal"
+    assert_select ".spiral-closing-gain[hidden]", 1
     assert_select "#score-points", 0, "les points restent une mesure interne, jamais affichés (29 octobre)"
     get realisations_path
     assert_select ".progress-palier", "Palier 1 : premier pas"

@@ -20,7 +20,11 @@ class ScoringTest < ActiveSupport::TestCase
     assert_equal "Au départ", Scoring.tier_label(0)
     assert_equal "Palier 1 : premier pas", Scoring.tier_label(10)
     assert_equal "Palier 2 : en route", Scoring.tier_label(60)
-    assert_equal "Palier 5 : arrivé", Scoring.tier_label(300)
+    assert_equal "Palier 4 : lancé", Scoring.tier_label(300)
+    assert_equal "Palier 9 : tour complet", Scoring.tier_label(9999)
+    assert_equal({ nom: "ça tient", reste: 90, progress: 0 }, Scoring.prochain(60))
+    assert_equal 50, Scoring.prochain(105)[:progress]
+    assert_nil Scoring.prochain(2500), "dernier palier"
     assert_equal "1 point", Scoring.points_label(1)
     assert_equal "60 points", Scoring.points_label(60)
   end
@@ -47,5 +51,30 @@ class ScoringTest < ActiveSupport::TestCase
     event = Event.find_by(name: "points_gagnes")
     assert_equal 20, event.properties["points"]
     assert_equal true, event.properties["objectif_principal"]
+  end
+
+  test "chaque étape garde ce qu'elle a rapporté : un badge à la 1re, 3e et 5e étape, un palier franchi (29 octobre)" do
+    @steps[0].complete!
+    result = Scoring.award!(@user, @steps[0].reload)
+    assert_equal [{ "type" => "badge", "nom" => "Première étape faite" }, { "type" => "palier", "numero" => 1, "nom" => "premier pas" }], @steps[0].reload.recompenses
+    assert_equal ["🏅 Badge : première étape faite", "⛰️ Palier 1 atteint : premier pas"], result[:recompenses]
+    assert_equal({ nom: "en route", reste: 50, progress: 0 }, result[:prochain])
+
+    @steps[1].complete!
+    Scoring.award!(@user, @steps[1].reload)
+    assert_equal [], @steps[1].reload.recompenses, "20 points de plus : 30, pas de nouveau palier, pas de badge à la 2e étape"
+
+    @steps[2].complete!
+    Scoring.award!(@user, @steps[2].reload, track: false)
+    assert_equal ["Trois étapes faites", "en route"], @steps[2].reload.recompenses.map { |r| r["nom"] }
+    assert_equal 60, @user.reload.total_xp
+    assert_equal 2, Event.where(name: "points_gagnes").count, "sans mesure quand on le demande (compte de démo)"
+
+    tableau = Scoring.tableau(@user)
+    assert_equal 60, tableau[:total]
+    assert_equal 2, tableau[:badges]
+    assert_equal "Palier 2 : en route", tableau[:palier_label]
+    assert_equal "Badge : trois étapes faites", Scoring.recompense_label("type" => "badge", "nom" => "Trois étapes faites")
+    assert_equal "Cadeau Foulée débloqué", Scoring.recompense_label("type" => "cadeau", "nom" => "Foulée")
   end
 end

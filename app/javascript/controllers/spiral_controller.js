@@ -17,6 +17,7 @@ export default class extends Controller {
     "hint", "hintPosition", "actionsHolder",
     "timer", "timerTime", "timerHint", "startButton", "doneButton", "stopButton", "closingPoints",
     "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
+    "closingGain", "closingRecompenses", "closingProchain",
     "helpButton", "helpPanel", "fiche"
   ]
   static values = { currentId: Number }
@@ -406,6 +407,10 @@ export default class extends Controller {
       form.querySelectorAll("textarea, input").forEach(t => { t.readOnly = true })
       form.querySelector(".intention-actions")?.remove()
       if (data.apres_coup) { this.afterLateProof(help, data); return }
+      // Comme « Passer à la suite » : le minuteur s'arrête, et rien d'autre n'est demandé dans la foulée
+      this.setTimerStart(stepId, null)
+      this.clearTick()
+      try { localStorage.setItem(this.constructor.LAST_DONE_KEY, String(Date.now())) } catch (_) {}
       form.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
       await this.afterCompletion(data, stepId)
       return
@@ -463,7 +468,19 @@ export default class extends Controller {
     if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = completed ? "Défi terminé." : (doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite.")
     if (this.hasClosingCheckTarget) this.closingCheckTarget.textContent = completed ? (data.trophee_emoji || "🏆") : "✓"
     this.setClosingLine("closingTrophee", completed ? (data.trophee || "Trophée Défi") : "")
-    this.setClosingLine("closingMot", data.mot || "")
+    // Les points de l'étape, ce qu'elle a rapporté (un badge, un palier franchi) et le palier suivant (29 octobre)
+    const score = data.score
+    this.setClosingLine("closingGain", score ? `+${score.gagnes} points` : "")
+    if (this.hasClosingRecompensesTarget) {
+      const items = (score && score.recompenses) || []
+      this.closingRecompensesTarget.innerHTML = items.map(r => `<li>${this.escape(r)}</li>`).join("")
+      this.closingRecompensesTarget.hidden = items.length === 0
+    }
+    this.setClosingLine("closingProchain", score
+      ? `Total : ${score.total} points${score.prochain ? ` · plus que ${score.prochain.reste} avant « ${score.prochain.nom} »` : ""}`
+      : "")
+    // À la fin du défi, le parcours reprend déjà le mot de la dernière étape
+    this.setClosingLine("closingMot", completed ? "" : (data.mot || ""))
     this.setClosingLine("closingBilan", completed ? (data.bilan || "") : "")
     this.setClosingLine("closingPiste", data.piste ? `Une piste : ${data.piste}` : "")
     this.setClosingLine("closingText", (completed || data.mot) ? "" : "Rien d'autre à faire aujourd'hui.")
@@ -488,6 +505,8 @@ export default class extends Controller {
     this.closingTarget.classList.remove("is-celebrating")
     void this.closingTarget.offsetWidth
     this.closingTarget.classList.add("is-celebrating")
+    // La carte arrive sous la spirale : on l'amène en vue, son haut en haut de l'écran (29 octobre)
+    this.closingTarget.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
     await this.wait(reduced ? 0 : (completed ? 3200 : 1800))
 
     // 4. Puis « Où et quand » (US21). La bulle « Voir tout le chemin » vient après, l'e-mail à la visite suivante.

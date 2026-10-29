@@ -9,9 +9,9 @@ namespace :catalogue do
     puts "#{total} défis découpés dans #{CatalogueDecoupe::PATH}"
   end
 
-  desc "Écrit les trois questions de « C'est fait » pour les étapes du catalogue qui n'en ont pas (CONCURRENCY=3)"
+  desc "Écrit les trois questions de « C'est fait » pour les étapes du catalogue qui n'en ont pas (CONCURRENCY=3, FORCE=1 pour tout refaire)"
   task questionner: :environment do
-    CatalogueDecoupe.questionner!(concurrency: ENV.fetch("CONCURRENCY", "3").to_i) do |titre, ok|
+    CatalogueDecoupe.questionner!(concurrency: ENV.fetch("CONCURRENCY", "3").to_i, force: ENV["FORCE"] == "1") do |titre, ok|
       puts "#{ok ? "ok " : "KO "} #{titre}"
     end
     sans = CatalogueDecoupe.entries.sum { |_, e| e["etapes"].count { |et| et["type"] != "reponse" && Array(et["questions"]).empty? } }

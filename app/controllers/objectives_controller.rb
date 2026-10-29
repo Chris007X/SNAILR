@@ -66,7 +66,9 @@ class ObjectivesController < ApplicationController
 
   # « Mes défis » (US13) : le principal en premier, puis du plus récent au plus ancien.
   def index
-    @objectives = current_user.objectives.order(principal: :desc, created_at: :desc).includes(:top_steps)
+    # Les défis en cours seulement (29 octobre) : les terminés vivent dans Réalisations
+    @objectives = current_user.objectives.where.not(status: :completed).order(principal: :desc, created_at: :desc).includes(:top_steps)
+    @termines_count = current_user.objectives.completed.count
     @open_count = current_user.objectives.open.count
     # Proposer un défi (29 octobre, simplifié) vit ici, replié ; les votes se font dans Explorer
     @categories = ObjectifRecommande.categories

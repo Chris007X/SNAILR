@@ -95,10 +95,10 @@ class AnswersTest < ActionDispatch::IntegrationTest
       assert reponse.relue
     end
 
-    get realisations_path
-    assert_select ".realisation-reponse[aria-label=?] li", "Ce que vous avez fait", text: /J'ai montré ma compétence à un collègue/
-    assert_select ".realisation-reponse .realisation-mot", /premier public/
-    assert_select ".realisation-reponse li", /Une piste : Et si vous notiez/
+    get objective_path(@objective)
+    assert_select "#stepModal-#{third.id} .answer-form[data-done] textarea[readonly]", text: "J'ai montré ma compétence à un collègue"
+    assert_select "#stepModal-#{third.id} .answer-mot", /premier public/
+    assert_select "#stepModal-#{third.id} .answer-piste", /Une piste : Et si vous notiez/
 
     # Une étape qui parle de lire ou de filmer ouvre le lien d'elle-même ; une étape à venir garde son champ caché
     autre = User.last.objectives.create!(title: "Parler en public", status: :in_progress)
@@ -154,9 +154,9 @@ class AnswersTest < ActionDispatch::IntegrationTest
     assert_equal "2 min 07", reponse.lien_duree_label
     assert Event.find_by(name: "reponse_envoyee").properties["lien"]
 
-    get realisations_path
-    assert_select ".realisation-reponse a[href=?]", "https://vimeo.com/12345", text: "Ma démo"
-    assert_select ".realisation-reponse li", /Ma démo · 2 min 07/
+    get objective_path(@objective)
+    assert_select "#stepModal-#{@step.id} .answer-lien a[href=?]", "https://vimeo.com/12345", text: "Ma démo"
+    assert_select "#stepModal-#{@step.id} .answer-lien", /Ma démo · 2 min 07/
 
     # Une adresse qui n'en est pas une est refusée avant tout appel
     third = @objective.steps.find_by(position: 3)
@@ -224,8 +224,9 @@ class AnswersTest < ActionDispatch::IntegrationTest
                    Event.where(name: %w[reponse_envoyee reponse_aidee reponse_acceptee etape_validee]).order(:created_at, :id).pluck(:name)
     end
 
-    get realisations_path
-    assert_select ".realisation-reponse li", "Compétence 3 : expliquer simplement"
+    get objective_path(@objective)
+    assert_select "#stepModal-#{@step.id} .answer-form[data-done] textarea[readonly]", 3
+    assert_select "#stepModal-#{@step.id} .answer-form textarea", text: "expliquer simplement"
   end
 
   test "au-delà de trois envois, plus d'appel au LLM, seulement passer à la suite ; et pas de réponse sur une autre étape" do

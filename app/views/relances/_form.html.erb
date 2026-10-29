@@ -1,6 +1,6 @@
 <%# Relance (US07), dans Compte depuis le 29 octobre : e-mail, jour et heure, une relance par semaine au plus %>
 <% email_error = current_user.errors[:email].first %>
-<section id="relance" class="account-relance" aria-labelledby="relance-title">
+<section id="relance" class="account-section account-relance" aria-labelledby="relance-title">
   <h2 class="screen-kicker" id="relance-title">Relance</h2>
   <%= form_with model: current_user, url: relance_path, method: :patch, class: "card", data: { turbo: false } do |f| %>
     <p class="card-title">Quand voulez-vous être relancé ?</p>
@@ -36,14 +36,6 @@
   <% if current_user.relance_ready? %>
     <p class="card-text">Relance active : <%= relance_slot_label(current_user) %>, à <%= current_user.email %>.</p>
     <%= button_to "Ne plus me relancer", relance_path, method: :delete, class: "btn-text", form: { data: { turbo: false } } %>
-  <% end %>
-
-  <%# Lien magique (US09) : retrouver un chemin commencé sur un autre appareil %>
-  <%= form_with url: request_magic_link_path, method: :post, class: "card", data: { turbo: false } do |f| %>
-    <p class="card-title">Vous avez déjà un chemin sur un autre appareil ?</p>
-    <p class="card-text">Indiquez l'e-mail que vous aviez laissé, vous recevrez un lien pour le rouvrir ici.</p>
-    <label class="intention-field"><span>Votre e-mail</span><%= f.email_field :email, autocomplete: "email", inputmode: "email", required: true %></label>
-    <%= f.button "Recevoir mon lien", type: :submit, class: "btn-secondary" %>
   <% end %>
 
 </section>
