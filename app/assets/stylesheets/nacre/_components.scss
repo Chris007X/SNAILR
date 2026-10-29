@@ -1187,3 +1187,6 @@ details.explorer-block {
 // La bulle « Voir tout le chemin » : le × en haut à droite
 .help-bubble { padding-right: 56px; }
 .help-bubble .bubble-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; }
+
+// Phrase d'accroche des pages partenaires (29 octobre)
+.partner-intro { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.45; }
