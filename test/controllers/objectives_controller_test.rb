@@ -82,12 +82,14 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get objectives_path
     assert_response :success
-    assert_select ".screen-kicker", "Mes objectifs"
+    assert_select ".screen-kicker", "Mes défis"
     assert_select ".objective-card", 2
     assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
     assert_select ".objective-card:first-child form button", { text: "Rendre principal", count: 0 }
     assert_select ".objective-card:last-child form button", "Rendre principal"
-    assert_select "a.btn-primary", "Nouvel objectif"
+    assert_select "a.btn-primary", { text: "Nouvel objectif", count: 0 }, "le + de la barre suffit"
+    assert_select "a", { text: "Retour à la spirale", count: 0 }, "un défi ouvre sa spirale"
+    assert_select "#soumettre", 1, "soumettre un défi vit ici"
 
     patch make_principal_objective_path(newer)
     assert_redirected_to objectives_path
@@ -133,7 +135,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get objectives_path
     assert_select "a.btn-primary", 0
-    assert_select ".note", /changez d'objectif principal/
+    assert_select ".note", /changez de défi principal/
   end
 
   test "le mot SnailR mène à l'accueil depuis tout écran, et l'accueil réunit saisie et Mes objectifs (US26)" do

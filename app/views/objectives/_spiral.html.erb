@@ -140,11 +140,12 @@
     <% if objective.user.variant_b? %>
       <% score = Scoring.summary(objective.user, done_count) %>
       <div class="score" data-spiral-target="score" data-tier="<%= score[:palier] %>">
-        <button type="button" class="tier score-tier" data-action="spiral#toggleScore" aria-expanded="false" aria-controls="score-points">
+        <%# Le palier mène à Réalisations : total, paliers, barème (29 octobre) %>
+        <%= link_to realisations_path, class: "tier score-tier", title: "Voir mes points et le barème" do %>
           <span class="tier-dot" aria-hidden="true"></span>
           <span class="tier-name" data-spiral-target="scoreTier"><%= score[:palier_label] %></span>
           <span class="tier-points score-points" id="score-points" data-spiral-target="scorePoints"><%= score[:points_label] %></span>
-        </button>
+        <% end %>
         <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>><%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %></p>
       </div>
 

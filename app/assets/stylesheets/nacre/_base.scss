@@ -180,6 +180,9 @@ a { color: $ink; }
     svg { flex-shrink: 0; }
   }
 
+  // Un onglet sans libellé reste un rond compact, même actif
+  &.is-icon-only.is-active { flex: 0 0 auto; padding: 0; width: 48px; border-radius: 50%; }
+
   &:hover:not(.is-active) { color: $indigo; }
   &:active:not(.is-active) { box-shadow: $inset-neu-sm; }
 

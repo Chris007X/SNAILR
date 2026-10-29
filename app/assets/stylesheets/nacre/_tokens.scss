@@ -6,7 +6,9 @@ $surface: #F2F4F9;         // surface des éléments en relief, à peine plus cl
 $ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
 $ink-soft: #4B4763;        // texte secondaire, 8,0:1
 $indigo: #3A3480;          // bouton principal, anneau de focus, 10,6:1 en blanc dessus
-$amber: #B5501B;           // jauge, progression, 4,6:1
+$amber: #F0268A;           // jauge, progression, points faits : rose vif (29 octobre), 3,9:1 en blanc dessus, réservé aux grands aplats
+$amber-light: #FF6FB7;     // haut des dégradés roses
+$amber-deep: #B8125F;      // bas des dégradés et ombres
 $line: #8A84A3;            // bords, jauge, 3,2:1
 
 $glass-bg: rgba(255, 255, 255, 0.62);

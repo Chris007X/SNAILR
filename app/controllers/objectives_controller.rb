@@ -58,6 +58,11 @@ class ObjectivesController < ApplicationController
   def index
     @objectives = current_user.objectives.order(principal: :desc, created_at: :desc).includes(:top_steps)
     @open_count = current_user.objectives.open.count
+    # Soumettre un défi et voter (29 octobre) vivent ici
+    @categories = ObjectifRecommande.categories
+    @propositions = Proposition.en_vote.includes(:user).limit(20)
+    @votees = current_user.persisted? ? PropositionVote.where(user: current_user).pluck(:proposition_id).to_set : Set.new
+    @proposition = Proposition.new(kind: "defi")
   end
 
   def show

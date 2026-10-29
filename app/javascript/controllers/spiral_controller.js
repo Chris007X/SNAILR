@@ -377,12 +377,6 @@ export default class extends Controller {
     }
   }
 
-  toggleScore(event) {
-    const shown = this.scorePointsTarget.hidden
-    this.scorePointsTarget.hidden = !shown
-    event.currentTarget.setAttribute("aria-expanded", String(shown))
-  }
-
   // --- « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge
 
   async shrink(event) {

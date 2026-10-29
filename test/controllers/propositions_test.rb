@@ -27,9 +27,9 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_select "#explorer-list-bouger .explorer-item", 12
   end
 
-  test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer" do
+  test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer ; tout se fait depuis Mes défis" do
     post propositions_path, params: { proposition: { title: "Apprendre à jongler", categorie: "bouger", kind: "defi" } }
-    assert_redirected_to explorer_path(anchor: "soumettre")
+    assert_redirected_to objectives_path(anchor: "soumettre")
     assert_equal 0, Proposition.count, "une personne mineure ne soumet pas"
 
     @user.update!(majeur: true)
@@ -38,7 +38,7 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_equal 1, proposition.votes_count, "qui propose vote"
     assert_equal "en_vote", proposition.status
 
-    get explorer_path
+    get objectives_path
     assert_select "#proposition-#{proposition.id} .list-title", "Apprendre à jongler"
     assert_select "#proposition-#{proposition.id} .list-meta", /Défi · Bouger · encore 9 votes/
     assert_select "#proposition-#{proposition.id} .vote-button.is-voted .vote-count", "1"
@@ -52,9 +52,11 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     proposition.update!(votes_count: proposition.votes.count)
     post vote_proposition_path(proposition)
     assert proposition.reload.acceptee?
-    get explorer_path
-    assert_select "#explorer-list-bouger .explorer-item", { text: "Apprendre à jongler", count: 1 }
+    get objectives_path
     assert_select "#proposition-#{proposition.id}", 0, "plus dans la liste des votes"
+    get explorer_path
+    assert_select "#soumettre", 0, "soumettre vit dans Mes défis"
+    assert_select "#explorer-list-bouger .explorer-item", { text: "Apprendre à jongler", count: 1 }
     assert_select "form[action=?] input[name=source][value=communaute]", objectives_path
 
     assert_equal "proposition_soumise", Event.where(name: "proposition_soumise").last.name

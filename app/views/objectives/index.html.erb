@@ -1,10 +1,10 @@
-<% content_for :title, "Mes objectifs · SnailR" %>
+<% content_for :title, "Mes défis · SnailR" %>
 
 <div class="screen objectives-page">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Mes objectifs</p>
+      <p class="screen-kicker">Mes défis</p>
     </div>
   </header>
 
@@ -13,7 +13,7 @@
   <% end %>
 
   <% if @objectives.empty? %>
-    <p class="note">Aucun objectif pour l'instant.</p>
+    <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
   <% else %>
     <ul class="list objective-list">
       <% @objectives.each do |objective| %>
@@ -67,11 +67,10 @@
     </ul>
   <% end %>
 
+  <%# Pas de « Nouvel objectif » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
   <% if @open_count >= Objective::MAX_OPEN %>
-    <p class="note">Vous avez <%= Objective::MAX_OPEN %> objectifs ouverts. Terminez-en un ou changez d'objectif principal.</p>
-  <% else %>
-    <%= link_to "Nouvel objectif", accueil_path, class: "btn-primary" %>
+    <p class="note">Vous avez <%= Objective::MAX_OPEN %> défis ouverts. Terminez-en un ou changez de défi principal.</p>
   <% end %>
 
-  <%= link_to "Retour à la spirale", root_path, class: "btn-secondary" %>
+  <%= render "propositions/soumettre" %>
 </div>
