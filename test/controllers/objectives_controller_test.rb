@@ -42,7 +42,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
     get root_path
     assert_response :success
-    assert_select ".screen-title", "Quel défi aujourd'hui\u00a0?"
+    assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
 
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     objective.make_principal!
@@ -149,7 +149,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get accueil_path
     assert_response :success
-    assert_select ".screen-title", "Quel défi aujourd'hui\u00a0?"
+    assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
     assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes objectifs", count: 0 }, "Mes objectifs passe par le menu"
     assert_select ".menu-item[href=?]", accueil_path, text: "Nouvel objectif"
 

@@ -5,6 +5,12 @@
 
 <%# Accueil en deux blocs (29 octobre) : 1. la question et le champ avec son bouton, 2. des idées si on n'en a pas %>
 <div class="screen home">
+  <%# Barre fine : l'icône 🌀 à gauche, le menu à droite, rien d'autre %>
+  <header class="home-bar">
+    <%= render "shared/brand" %>
+    <% if has_objectives %><%= render "shared/menu" %><% end %>
+  </header>
+
   <% if @principal_completed %>
     <p class="notice" role="status">Objectif terminé. Un autre ?</p>
   <% end %>
@@ -18,12 +24,11 @@
 
     <%# 1. La question, le champ (écrire, chercher, dicter) et le bouton, d'un seul tenant %>
     <section class="home-hero" aria-labelledby="home-title">
-      <%# Pas de ligne d'en-tête à part : l'icône 🌀 à gauche du titre, le menu à droite, sur la même ligne %>
-      <div class="home-title-row">
-        <%= render "shared/brand" %>
-        <h1 class="screen-title" id="home-title">Quel défi aujourd'hui&nbsp;?</h1>
-        <% if has_objectives %><%= render "shared/menu" %><% else %><span class="home-title-spacer" aria-hidden="true"></span><% end %>
-      </div>
+      <%# Le titre est le cœur de l'écran : « Quel défi » en maigre, « aujourd'hui ? » en gras dégradé %>
+      <h1 class="home-title" id="home-title">
+        <span class="home-title-light">Quel défi</span>
+        <span class="home-title-strong">aujourd'hui&nbsp;?</span>
+      </h1>
 
       <div class="home-field">
         <label for="objective-search" class="visually-hidden">Mon objectif, en une phrase</label>

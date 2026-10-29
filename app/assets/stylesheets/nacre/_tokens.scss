@@ -1,5 +1,5 @@
 // Design system « Nacre » (planche A de la maquette Figma, 28 octobre 2026)
-// Blanc cassé nacré, verre clair, lumière douce. Police Roboto.
+// Blanc cassé nacré, verre clair, lumière douce. Polices Sora et Manrope.
 
 $nacre-bg: #F7F4EF;        // fond de page, base de calcul des contrastes
 $ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
@@ -31,7 +31,8 @@ $radius-card: 24px;
 $radius-popup: 32px;
 
 $touch: 56px;              // cibles tactiles
-$font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; // Roboto via Google Fonts (29 octobre), repli système
+$font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;          // texte (29 octobre)
+$font-display: "Sora", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;             // titres : géométrique, tech, délicat en maigre
 
 // Verre : fond 62 % blanc, flou, bord 1 px, reflet en haut
 @mixin glass($radius: $radius-card) {
