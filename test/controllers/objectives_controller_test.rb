@@ -10,7 +10,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
-    assert_select "button[type=submit]", "Découper"
+    assert_select "button[type=submit]", "Je me lance"
     assert User.last.anonymous?
     assert cookies[:snailr_uid].present?
   end
