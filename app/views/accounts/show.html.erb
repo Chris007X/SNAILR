@@ -33,7 +33,7 @@
     <% unless current_user.mineur? %>
       <label class="choice">
         <%= f.check_box :offres_ok %>
-        <span>Recevoir des offres de partenaires liées à mes objectifs, débloquées par mes étapes faites</span>
+        <span>Recevoir des offres de partenaires liées à mes défis, débloquées par mes étapes faites</span>
       </label>
       <p class="card-text">Les offres n'apparaissent qu'en version B, et ne sont jamais inventées. Les marques exemple sont dans l'onglet Partenaires.</p>
     <% end %>
@@ -44,7 +44,7 @@
 
   <p class="card-text account-current">Version servie aujourd'hui : <strong><%= current_user.variant %></strong></p>
 
-  <p class="card-text">Vos objectifs et vos réponses aux étapes sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, sans aucun identifiant.</p>
+  <p class="card-text">Vos défis et vos réponses aux étapes sont envoyés au fournisseur du modèle de langage pour être découpés ou relus, sans aucun identifiant.</p>
 
   <%= render "relances/form" %>
 

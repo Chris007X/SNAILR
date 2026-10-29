@@ -36,7 +36,7 @@ class EventsTest < ActionDispatch::IntegrationTest
     assert_equal 0, Event.where(name: "etape_validee").count
   end
 
-  test "créer un objectif et valider une étape sont enregistrés" do
+  test "créer un défi et valider une étape sont enregistrés" do
     get root_path
     post objectives_path, params: { objective: { title: "Apprendre le piano" } }
     objective = Objective.last

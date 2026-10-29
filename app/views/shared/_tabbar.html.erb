@@ -1,11 +1,11 @@
-<%# Barre d'onglets en pied (29 octobre), pensée mobile : Mes défis (icône seule), Réalisations, Nouvel objectif au centre, Partenaires, Compte %>
+<%# Barre d'onglets en pied (29 octobre), pensée mobile : Mes défis (icône seule), Réalisations, Nouveau défi au centre, Partenaires, Compte %>
 <%
   tabs = [
     { label: "Mes défis", path: objectives_path, active: controller_name == "objectives" && action_name == "index", no_label: true,
       icon: '<path d="M4 6h16M4 12h16M4 18h10"/>' },
     { label: "Réalisations", path: realisations_path, active: controller_name == "realisations",
       icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a3 3 0 003 3M17 6h3a3 3 0 01-3 3"/>' },
-    { label: "Nouvel objectif", path: accueil_path, active: controller_name == "objectives" && action_name == "new", center: true,
+    { label: "Nouveau défi", path: accueil_path, active: controller_name == "objectives" && action_name == "new", center: true,
       icon: '<path d="M12 5v14M5 12h14"/>' },
     { label: "Partenaires", path: partenaires_path, active: controller_name == "partenaires",
       icon: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14M12 7a3 3 0 00-3-3 3 3 0 00-3 3h6zM12 7a3 3 0 013-3 3 3 0 013 3h-6z"/>' },

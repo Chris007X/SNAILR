@@ -1,4 +1,4 @@
-<%# Un objectif sur la page Réalisations (US25) : intitulé, « 2 sur 5 », étapes faites avec leur date. Les étapes à faire ne sont pas détaillées. %>
+<%# Un défi sur la page Réalisations (US25) : intitulé, « 2 sur 5 », étapes faites avec leur date. Les étapes à faire ne sont pas détaillées. %>
 <% steps = objective.top_steps.sorted %>
 <% done = steps.select(&:done) %>
 <% gagnes = done.sum { |st| st.xp_reward.to_i } %>

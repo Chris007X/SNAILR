@@ -1,4 +1,4 @@
-<% content_for :title, "Mon objectif · SnailR" %>
+<% content_for :title, "Mon défi · SnailR" %>
 <% title_error = @objective.errors[:title].first %>
 <% base_error = @objective.errors[:base].first %>
 <% has_objectives = current_user.objectives.exists? %>
@@ -11,10 +11,10 @@
   </header>
 
   <% if @principal_completed %>
-    <p class="notice" role="status">Objectif terminé. Un autre ?</p>
+    <p class="notice" role="status">Défi terminé. Un autre ?</p>
   <% end %>
   <% if base_error %>
-    <p class="field-error" role="alert"><%= base_error %>. <%= link_to "Voir mes objectifs", objectives_path %></p>
+    <p class="field-error" role="alert"><%= base_error %>. <%= link_to "Voir mes défis", objectives_path %></p>
   <% end %>
 
   <%= form_with model: @objective, url: objectives_path, class: "home-form",
@@ -30,7 +30,7 @@
       </h1>
 
       <div class="home-field">
-        <label for="objective-search" class="visually-hidden">Mon objectif, en une phrase</label>
+        <label for="objective-search" class="visually-hidden">Mon défi, en une phrase</label>
         <div class="search-box">
           <input id="objective-search" type="search" name="objective[title]" class="search-input"
                  value="<%= @objective.title %>"
@@ -42,12 +42,12 @@
                  data-action="input->search#query focus->search#query keydown->search#keydown input->objective-form#count">
           <button type="button" class="mic-button" hidden
                   data-objective-form-target="voice" data-action="objective-form#dictate"
-                  aria-label="Dicter mon objectif" aria-pressed="false" title="Dicter mon objectif">
+                  aria-label="Dicter mon défi" aria-pressed="false" title="Dicter mon défi">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="2" width="6" height="12" rx="3"/>
               <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>
             </svg>
-            <span class="visually-hidden" data-objective-form-target="voiceLabel">Dicter mon objectif</span>
+            <span class="visually-hidden" data-objective-form-target="voiceLabel">Dicter mon défi</span>
           </button>
           <%# Le × dans le champ ferme la liste et oublie la catégorie choisie %>
           <%= render "shared/close", extra_class: "search-clear", label: "Fermer les suggestions",

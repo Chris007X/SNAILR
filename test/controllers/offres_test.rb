@@ -11,7 +11,7 @@ class OffresTest < ActionDispatch::IntegrationTest
     @objective.steps.create!(position: 1, title: "Marcher dix minutes")
 
     Offre.create!(partenaire: "Club du coin", intitule: "Une séance d'essai", categorie: "bouger", seuil_points: 20, texte: "Offerte sur présentation de ce message.")
-    Offre.create!(partenaire: "Librairie", intitule: "Un marque-page", categorie: nil, seuil_points: 0, texte: "Pour tout objectif.")
+    Offre.create!(partenaire: "Librairie", intitule: "Un marque-page", categorie: nil, seuil_points: 0, texte: "Pour tout défi.")
     Offre.create!(partenaire: "Conservatoire", intitule: "Un cours de piano", categorie: "apprendre", seuil_points: 0, texte: "Autre catégorie.")
     Offre.create!(partenaire: "Expirée", intitule: "Trop tard", categorie: nil, seuil_points: 0, texte: "Finie.", fin: 1.day.ago.to_date)
   end

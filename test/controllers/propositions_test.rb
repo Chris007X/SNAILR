@@ -7,7 +7,7 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     @user = User.last
   end
 
-  test "Explorer montre les défis à la une avec leurs points, ce qui rapporte le plus, et douze objectifs par catégorie" do
+  test "Explorer montre les défis à la une avec leurs points, ce qui rapporte le plus, et douze défis par catégorie" do
     other = User.create!(anonymous_token: SecureRandom.uuid)
     2.times { other.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress, categorie: "bouger") }
     other.objectives.create!(title: "Apprendre le piano", status: :completed, categorie: "apprendre")

@@ -9,7 +9,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
+    assert_select "label[for=objective-search]", "Mon défi, en une phrase"
     assert_select "button[type=submit]", "Je me lance"
     assert User.last.anonymous?
     assert cookies[:snailr_uid].present?
@@ -22,24 +22,24 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "un objectif vide affiche une erreur à côté du champ" do
+  test "un défi vide affiche une erreur à côté du champ" do
     assert_no_difference("Objective.count") do
       post objectives_path, params: { objective: { title: "   " } }
     end
 
     assert_response :unprocessable_entity
-    assert_select "#objective-title-error", text: "Écrivez votre objectif en une phrase"
+    assert_select "#objective-title-error", text: "Écrivez votre défi en une phrase"
     assert_select "input#objective-search[aria-invalid=true]"
   end
 
-  test "un objectif de plus de 200 caractères est refusé" do
+  test "un défi de plus de 200 caractères est refusé" do
     post objectives_path, params: { objective: { title: "a" * 201 } }
 
     assert_response :unprocessable_entity
     assert_select "#objective-title-error", text: "200 caractères au plus"
   end
 
-  test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
+  test "au retour, la racine ouvre la spirale du défi principal en cours" do
     get root_path
     assert_response :success
     assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
@@ -51,17 +51,17 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to objective_path(objective)
   end
 
-  test "quand le principal est terminé, la racine propose un autre objectif" do
+  test "quand le principal est terminé, la racine propose un autre défi" do
     get root_path
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :completed)
     objective.make_principal!
 
     get root_path
     assert_response :success
-    assert_select ".notice", "Objectif terminé. Un autre ?"
+    assert_select ".notice", "Défi terminé. Un autre ?"
   end
 
-  test "un nouvel objectif devient le principal à la place de l'ancien" do
+  test "un nouveau défi devient le principal à la place de l'ancien" do
     get root_path
     first = User.last.objectives.create!(title: "Courir", status: :in_progress)
     first.make_principal!
@@ -73,7 +73,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, User.last.objectives.principal.count
   end
 
-  test "« Mes objectifs » liste les objectifs, le principal en premier, et change de principal en un clic (US13)" do
+  test "« Mes défis » liste les défis, le principal en premier, et change de principal en un clic (US13)" do
     get root_path
     user = User.last
     older = user.objectives.create!(title: "Courir", status: :in_progress, created_at: 2.days.ago)
@@ -87,7 +87,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
     assert_select ".objective-card:first-child form button", { text: "Rendre principal", count: 0 }
     assert_select ".objective-card:last-child form button", "Rendre principal"
-    assert_select "a.btn-primary", { text: "Nouvel objectif", count: 0 }, "le + de la barre suffit"
+    assert_select "a.btn-primary", { text: "Nouveau défi", count: 0 }, "le + de la barre suffit"
     assert_select "a", { text: "Retour à la spirale", count: 0 }, "un défi ouvre sa spirale"
     assert_select "#soumettre", 1, "soumettre un défi vit ici"
 
@@ -101,7 +101,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to objective_path(newer)
   end
 
-  test "« Mes objectifs » montre l'avancée en texte et en jauge, et la date de la dernière étape (US14)" do
+  test "« Mes défis » montre l'avancée en texte et en jauge, et la date de la dernière étape (US14)" do
     get root_path
     user = User.last
     started = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
@@ -122,15 +122,15 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/\d+ %/, response.body)
   end
 
-  test "au plus cinq objectifs ouverts (US13)" do
+  test "au plus cinq défis ouverts (US13)" do
     get root_path
     user = User.last
-    5.times { |i| user.objectives.create!(title: "Objectif #{i}", status: :in_progress) }
+    5.times { |i| user.objectives.create!(title: "Défi #{i}", status: :in_progress) }
     user.objectives.create!(title: "Fini", status: :completed)
 
     post objectives_path, params: { objective: { title: "Un de trop" } }
     assert_response :unprocessable_entity
-    assert_select ".field-error", /5 objectifs ouverts. Terminez-en un ou changez d'objectif principal/
+    assert_select ".field-error", /5 défis ouverts. Terminez-en un ou changez de défi principal/
     assert_equal 6, user.objectives.count
 
     get objectives_path
@@ -138,7 +138,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".note", /changez de défi principal/
   end
 
-  test "le mot SnailR mène à l'accueil depuis tout écran, et l'accueil réunit saisie et Mes objectifs (US26)" do
+  test "le mot SnailR mène à l'accueil depuis tout écran, et l'accueil réunit saisie et Mes défis (US26)" do
     get root_path
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     objective.make_principal!
@@ -152,23 +152,23 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     get accueil_path
     assert_response :success
     assert_select "h1.home-title", /Quel défi\s+aujourd'hui\u00a0\?/
-    assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes objectifs", count: 0 }, "Mes objectifs passe par le menu"
+    assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes défis", count: 0 }, "Mes défis passe par le menu"
     assert_select ".tabbar-item.is-center[href=?]", accueil_path
 
     # La racine garde la règle Q1 : au retour, la spirale du principal
     get root_path
     assert_redirected_to objective_path(objective)
 
-    # Créer un autre objectif ne touche pas au premier
+    # Créer un autre défi ne touche pas au premier
     post objectives_path, params: { objective: { title: "Courir" } }
     assert_equal "in_progress", objective.reload.status
     assert_equal 1, objective.steps.count
   end
 
-  test "la recherche de l'accueil répond en JSON et un objectif recommandé garde sa catégorie (US22)" do
+  test "la recherche de l'accueil répond en JSON et un défi recommandé garde sa catégorie (US22)" do
     get accueil_path
     assert_select "input#objective-search[role=combobox][aria-controls=search-results]"
-    assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
+    assert_select "label[for=objective-search]", "Mon défi, en une phrase"
     assert_select ".search-categories .chip", 6
     assert_select ".search-empty[hidden]", /Aucune idée trouvée/
 
@@ -187,11 +187,11 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "bouger", event.properties["categorie"]
     assert_equal "app", event.properties["source"]
 
-    post objectives_path, params: { objective: { title: "Un objectif à moi", categorie: "inventee" } }
+    post objectives_path, params: { objective: { title: "Un défi à moi", categorie: "inventee" } }
     assert_nil Objective.last.categorie, "une catégorie inconnue n'est pas gardée"
   end
 
-  test "un objectif se supprime depuis Mes objectifs, avec ses étapes, et les autres restent" do
+  test "un défi se supprime depuis Mes défis, avec ses étapes, et les autres restent" do
     get root_path
     user = User.last
     kept = user.objectives.create!(title: "Courir", status: :in_progress)
@@ -214,7 +214,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "chaque objectif a une icône de partage, et le lien partagé ouvre l'accueil avec l'objectif écrit" do
+  test "chaque défi a une icône de partage, et le lien partagé ouvre l'accueil avec le défi écrit" do
     get root_path
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
 
@@ -230,7 +230,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "lien_copie", Event.find_by(name: "objectif_partage").properties["via"]
   end
 
-  test "un objectif valide est créé puis découpé en tâche de fond" do
+  test "un défi valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }
     end

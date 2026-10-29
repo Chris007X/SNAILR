@@ -9,16 +9,16 @@
     </div>
   </header>
 
-  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Palmarès », les objectifs les plus terminés, jamais les personnes %>
+  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Palmarès », les défis les plus terminés, jamais les personnes %>
   <nav class="segmented" aria-label="Volet">
     <%= link_to "Moi", realisations_path, class: "segmented-item#{" is-active" unless @palmares}", aria: { current: (@palmares ? nil : "page") } %>
     <%= link_to "Palmarès", realisations_path(vue: "palmares"), class: "segmented-item#{" is-active" if @palmares}", aria: { current: (@palmares ? "page" : nil) } %>
   </nav>
 
   <% if @palmares %>
-    <p class="card-text">Les objectifs que les gens terminent le plus, en nombre. Personne n'est classé, seuls les objectifs le sont.</p>
+    <p class="card-text">Les défis que les gens terminent le plus, en nombre. Personne n'est classé, seuls les défis le sont.</p>
     <% if @palmares.empty? %>
-      <p class="note">Aucun objectif terminé pour l'instant.</p>
+      <p class="note">Aucun défi terminé pour l'instant.</p>
     <% else %>
       <ol class="list palmares">
         <% @palmares.each_with_index do |p, i| %>
@@ -52,7 +52,7 @@
   <% end %>
 
   <% if @termines.any? %>
-    <h2 class="screen-kicker" style="margin-top: 8px">Objectifs terminés</h2>
+    <h2 class="screen-kicker" style="margin-top: 8px">Défis terminés</h2>
     <% @termines.each do |objective| %>
       <%= render "realisation", objective: objective %>
     <% end %>
@@ -60,7 +60,7 @@
 
   <section id="bareme" aria-labelledby="bareme-title">
     <h2 class="screen-kicker" id="bareme-title">Le barème</h2>
-    <p class="card-text">Chaque étape validée rapporte des points. Plus on avance, plus l'étape rapporte, et à partir de l'étape <%= Scoring::PROOF_FROM_POSITION %> une preuve de réalisation est demandée : une photo, une réponse ou un fichier. Sur l'objectif principal, les points sont doublés. Une sous-étape rapporte la moitié.</p>
+    <p class="card-text">Chaque étape validée rapporte des points. Plus on avance, plus l'étape rapporte, et à partir de l'étape <%= Scoring::PROOF_FROM_POSITION %> une preuve de réalisation est demandée : une photo, une réponse ou un fichier. Sur le défi principal, les points sont doublés. Une sous-étape rapporte la moitié.</p>
 
     <ol class="bareme" aria-label="Points par étape">
       <% @bareme.each do |ligne| %>

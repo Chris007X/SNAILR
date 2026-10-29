@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Saisie de l'objectif (US01) : compteur, erreur à côté du champ, dictée par le micro de la barre.
+// Saisie du défi (US01) : compteur, erreur à côté du champ, dictée par le micro de la barre.
 export default class extends Controller {
   static targets = ["input", "count", "error", "voice", "voiceLabel"]
 
@@ -21,7 +21,7 @@ export default class extends Controller {
     if (this.inputTarget.value.trim() !== "") return
 
     event.preventDefault()
-    this.errorTarget.textContent = "Écrivez votre objectif en une phrase"
+    this.errorTarget.textContent = "Écrivez votre défi en une phrase"
     this.errorTarget.hidden = false
     this.inputTarget.setAttribute("aria-invalid", "true")
     this.inputTarget.focus()
@@ -56,7 +56,7 @@ export default class extends Controller {
     this.recording = recording
     this.voiceTarget.setAttribute("aria-pressed", String(recording))
     this.voiceTarget.classList.toggle("is-recording", recording)
-    const label = recording ? "Arrêter la dictée" : "Dicter mon objectif"
+    const label = recording ? "Arrêter la dictée" : "Dicter mon défi"
     this.voiceLabelTarget.textContent = label
     this.voiceTarget.setAttribute("aria-label", label)
     this.voiceTarget.title = label

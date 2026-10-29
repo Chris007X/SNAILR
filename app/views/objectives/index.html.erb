@@ -35,7 +35,7 @@
           <% end %>
           <div class="objective-buttons">
             <%# Partager comme sur tous les sites : la feuille de partage du téléphone, ou le lien copié.
-                Le lien ouvre l'accueil avec l'objectif déjà écrit, pour que l'autre personne se lance à son tour. %>
+                Le lien ouvre l'accueil avec le défi déjà écrit, pour que l'autre personne se lance à son tour. %>
             <button type="button" class="btn-small btn-icon"
                     data-controller="share"
                     data-share-title-value="<%= objective.title %>"
@@ -52,7 +52,7 @@
             <% if !objective.principal? && objective.open? %>
               <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
             <% end %>
-            <%# « Partager mon objectif, anonymement » (US15), jamais proposé à une personne mineure %>
+            <%# « Partager mon défi, anonymement » (US15), jamais proposé à une personne mineure %>
             <% unless current_user.mineur? %>
               <%= button_to objective.partage ? "Retirer d'Explorer" : "Proposer dans Explorer",
                             toggle_share_objective_path(objective), method: :patch, class: "btn-small btn-share",
@@ -60,14 +60,14 @@
             <% end %>
             <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
                           form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
-                          aria: { label: "Supprimer l'objectif #{objective.title.truncate(40)}" } %>
+                          aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
           </div>
         </li>
       <% end %>
     </ul>
   <% end %>
 
-  <%# Pas de « Nouvel objectif » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
+  <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
   <% if @open_count >= Objective::MAX_OPEN %>
     <p class="note">Vous avez <%= Objective::MAX_OPEN %> défis ouverts. Terminez-en un ou changez de défi principal.</p>
   <% end %>

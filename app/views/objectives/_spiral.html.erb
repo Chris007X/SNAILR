@@ -7,12 +7,12 @@
   <% failed = parent ? parent.substeps_status == "failed" : objective.failed? %>
   <% level = parent ? "Sous-étape" : "Étape" %>
 
-  <%# L'objectif mis en scène (29 octobre) : le logo seul en haut, puis le défi en titre centré, Sora en dégradé %>
+  <%# Le défi mis en scène (29 octobre) : le logo seul en haut, puis le défi en titre centré, Sora en dégradé %>
   <header class="spiral-header">
     <div class="home-bar"><%= render "shared/brand" %></div>
     <p class="spiral-kicker"><%= parent ? "Étape #{parent.position} de « #{objective.title.truncate(40)} »" : (objective.principal? ? "Mon défi principal" : "Mon défi") %></p>
     <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
-    <% if !failed && steps.any? && current.nil? %><p class="spiral-done"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
+    <% if !failed && steps.any? && current.nil? %><p class="spiral-done"><%= parent ? "Étape terminée" : "Défi terminé" %></p><% end %>
   </header>
 
   <% if parent %>
@@ -25,8 +25,8 @@
         <p class="spiral-failed-text">Je n'ai pas réussi à redécouper cette étape. Essayez-la telle quelle, ou « + simple ».</p>
         <%= link_to "Retour à la spirale", objective_path(objective), class: "btn-primary" %>
       <% else %>
-        <p class="spiral-failed-text">Je n'ai pas réussi à découper cet objectif. Essayez de le formuler autrement.</p>
-        <%= link_to "Reformuler mon objectif", accueil_path, class: "btn-primary" %>
+        <p class="spiral-failed-text">Je n'ai pas réussi à découper ce défi. Essayez de le formuler autrement.</p>
+        <%= link_to "Reformuler mon défi", accueil_path, class: "btn-primary" %>
       <% end %>
     </div>
   <% elsif steps.empty? %>
@@ -79,7 +79,7 @@
     </div>
 
     <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
-        « C'est fait » ne vaut que pour une étape, jamais pour l'objectif entier. %>
+        « C'est fait » ne vaut que pour une étape, jamais pour le défi entier. %>
     <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
       <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
         <button type="button" class="btn-primary btn-complete"

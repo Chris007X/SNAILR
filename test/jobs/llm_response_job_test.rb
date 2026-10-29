@@ -31,7 +31,7 @@ class LlmResponseJobTest < ActiveJob::TestCase
     end
   end
 
-  test "un découpage réussi crée 5 étapes et passe l'objectif en cours" do
+  test "un découpage réussi crée 5 étapes et passe le défi en cours" do
     FakeSplitter.result = ObjectiveSplitter::Result.new(steps: steps, attempts: 1, raw: "[]")
 
     LlmResponseJob.perform_now(@objective.id)
@@ -44,7 +44,7 @@ class LlmResponseJobTest < ActiveJob::TestCase
     assert_equal "action", @objective.steps.sorted.first.kind
   end
 
-  test "un découpage impossible marque l'objectif en échec sans créer d'étape" do
+  test "un découpage impossible marque le défi en échec sans créer d'étape" do
     FakeSplitter.result = ObjectiveSplitter::Result.new(steps: nil, attempts: 2, raw: "?", error: "réponse illisible")
 
     LlmResponseJob.perform_now(@objective.id)

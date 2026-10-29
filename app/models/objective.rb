@@ -17,7 +17,7 @@ class Objective < ApplicationRecord
 
   normalizes :title, with: ->(title) { title.squish }
 
-  validates :title, presence: { message: "Écrivez votre objectif en une phrase" },
+  validates :title, presence: { message: "Écrivez votre défi en une phrase" },
                     length: { maximum: TITLE_MAX_LENGTH, message: "#{TITLE_MAX_LENGTH} caractères au plus" }
   validates :progress, numericality: { in: 0..100 }
   validate :open_limit, on: :create
@@ -25,7 +25,7 @@ class Objective < ApplicationRecord
   scope :principal, -> { where(principal: true) }
   scope :open, -> { where(status: %w[in_creation in_progress]) }
 
-  # Palmarès des objectifs (29 octobre) : les intitulés les plus terminés, en nombres, sans jamais classer une personne.
+  # Palmarès des défis (29 octobre) : les intitulés les plus terminés, en nombres, sans jamais classer une personne.
   # Les intitulés sont regroupés sans accent ni casse ; « cette semaine » s'appuie sur la date de dernière mise à jour.
   Palmares = Struct.new(:titre, :termines, :semaine, :en_chemin, keyword_init: true)
   def self.palmares(limit: 10, since: 7.days.ago)
@@ -55,7 +55,7 @@ class Objective < ApplicationRecord
     end.sort_by { |t| [-t.choisis, -t.termines, t.titre] }.first(limit)
   end
 
-  # Objectifs partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
+  # Défis partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
   def self.shared_titles(except_user: nil)
     scope = where(partage: true).joins(:user).where(users: { majeur: true })
     scope = scope.where.not(user_id: except_user.id) if except_user
@@ -73,7 +73,7 @@ class Objective < ApplicationRecord
     STATUS_LABELS[status]
   end
 
-  # Le nouvel objectif devient le principal, l'ancien ne l'est plus (un seul par personne).
+  # Le nouveau défi devient le principal, l'ancien ne l'est plus (un seul par personne).
   def make_principal!
     transaction do
       user.objectives.principal.where.not(id: id).update_all(principal: false)
@@ -81,7 +81,7 @@ class Objective < ApplicationRecord
     end
   end
 
-  # Un objectif sur lequel la spirale peut s'ouvrir : découpage en cours ou étapes à faire.
+  # Un défi sur lequel la spirale peut s'ouvrir : découpage en cours ou étapes à faire.
   def open?
     in_creation? || in_progress?
   end
@@ -94,11 +94,11 @@ class Objective < ApplicationRecord
 
   private
 
-  # Au plus 5 objectifs ouverts par personne (US13) : les terminés et les échecs ne comptent pas.
+  # Au plus 5 défis ouverts par personne (US13) : les terminés et les échecs ne comptent pas.
   def open_limit
     return unless open? && user && user.objectives.open.count >= MAX_OPEN
 
-    errors.add(:base, "Vous avez #{MAX_OPEN} objectifs ouverts. Terminez-en un ou changez d'objectif principal")
+    errors.add(:base, "Vous avez #{MAX_OPEN} défis ouverts. Terminez-en un ou changez de défi principal")
   end
 
   public

@@ -7,7 +7,7 @@ class ScoringTest < ActiveSupport::TestCase
     @steps = (1..5).map { |n| @objective.steps.create!(position: n, title: "Jouer la gamme numéro #{n}") }
   end
 
-  test "le barème croît avec le numéro de l'étape et double sur l'objectif principal" do
+  test "le barème croît avec le numéro de l'étape et double sur le défi principal" do
     assert_equal 10, Scoring.points_for(@steps[0])
     assert_equal 50, Scoring.points_for(@steps[4])
 

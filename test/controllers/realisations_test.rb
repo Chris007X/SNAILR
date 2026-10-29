@@ -2,7 +2,7 @@ require "test_helper"
 
 # Page Réalisations (US25)
 class RealisationsTest < ActionDispatch::IntegrationTest
-  test "la page rassemble les étapes faites avec leur date, les objectifs terminés à part, sans détailler ce qui reste" do
+  test "la page rassemble les étapes faites avec leur date, les défis terminés à part, sans détailler ce qui reste" do
     get root_path
     user = User.last
     assert_select ".tabbar-item", 5, "la barre d'onglets est là dès le départ"
@@ -31,13 +31,13 @@ class RealisationsTest < ActionDispatch::IntegrationTest
     assert_select ".realisation .list-title", { text: "Jouer la gamme numéro 3", count: 0 }, "une étape à faire n'est pas détaillée"
     assert_select ".realisation .card-text", "Aucune étape faite"
 
-    assert_select "h2.screen-kicker", "Objectifs terminés"
+    assert_select "h2.screen-kicker", "Défis terminés"
     assert_select ".realisation .list-meta", /Faite le mardi 20 octobre/
     assert_no_match(/\d+ %/, response.body)
     assert_select ".gauge-track[aria-hidden=true]", 3
   end
 
-  test "le volet Palmarès classe les objectifs, jamais les personnes, et propose de s'y lancer" do
+  test "le volet Palmarès classe les défis, jamais les personnes, et propose de s'y lancer" do
     get root_path
     a = User.last
     b = User.create!(anonymous_token: SecureRandom.hex(8))

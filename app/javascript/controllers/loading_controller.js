@@ -9,7 +9,7 @@ export default class extends Controller {
   connect() {
     const steps = this.subValue
       ? ["Je relis cette étape", "Je la coupe en cinq petits pas", "Je garde le premier sous 30 minutes", "Je vérifie que tout s'enchaîne"]
-      : ["Je lis votre objectif", "Je cherche une première étape de moins de 30 minutes", "Je varie les étapes pour ne pas vous lasser", "Je vérifie que chaque étape est faisable", "Presque prêt"]
+      : ["Je lis votre défi", "Je cherche une première étape de moins de 30 minutes", "Je varie les étapes pour ne pas vous lasser", "Je vérifie que chaque étape est faisable", "Presque prêt"]
     let i = 0
     this.timer = setInterval(() => {
       i = Math.min(i + 1, steps.length - 1)

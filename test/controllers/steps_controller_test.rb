@@ -61,7 +61,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_not @steps[2].reload.done
   end
 
-  test "valider la dernière étape termine l'objectif" do
+  test "valider la dernière étape termine le défi" do
     @steps.first(4).each(&:complete!)
 
     complete(@steps[4])
