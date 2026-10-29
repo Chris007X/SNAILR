@@ -1,5 +1,5 @@
 # Objectifs recommandés par l'app (US22, F41). Premier jet par Claude Code, à relire et réécrire
-# par Christophe avant mise en ligne (règle du lot 5). Six catégories, trois objectifs chacune.
+# par Christophe avant mise en ligne (règle du lot 5). Six catégories, huit objectifs chacune (élargi le 29 octobre).
 # Chaque objectif passe par le découpage normal : une phrase, 200 caractères au plus.
 categories:
   - slug: apprendre
@@ -8,6 +8,11 @@ categories:
       - Apprendre le piano
       - Parler espagnol en voyage
       - Apprendre à coder un petit site
+      - Lire un livre par mois
+      - Apprendre à jouer trois accords de guitare
+      - Comprendre comment marche mon budget
+      - Apprendre à dessiner un visage
+      - Savoir faire les premiers secours
 
   - slug: bouger
     nom: Bouger
@@ -15,6 +20,11 @@ categories:
       - Reprendre le sport en douceur
       - Courir 5 kilomètres sans m'arrêter
       - Marcher trente minutes chaque jour
+      - Tenir une planche d'une minute
+      - Faire dix pompes d'affilée
+      - Nager vingt longueurs
+      - Aller au travail à vélo une fois par semaine
+      - Monter les escaliers sans être essoufflé
 
   - slug: creer
     nom: Créer
@@ -22,6 +32,11 @@ categories:
       - Écrire l'histoire de ma famille pour mes petits-enfants
       - Tenir un carnet de dessin
       - Composer une chanson simple
+      - Écrire une nouvelle de dix pages
+      - Photographier un objet par jour pendant un mois
+      - Fabriquer un meuble simple en bois
+      - Monter une courte vidéo de mes vacances
+      - Coudre un sac en tissu
 
   - slug: avenir
     nom: Avenir
@@ -29,6 +44,11 @@ categories:
       - Savoir ce que je veux faire après le bac
       - Changer de métier
       - Préparer un entretien d'embauche
+      - Refaire mon CV
+      - Trouver un stage dans mon domaine
+      - Mettre 50 euros de côté chaque mois
+      - Préparer une reconversion vers un métier manuel
+      - Demander une augmentation
 
   - slug: chez-soi
     nom: Chez soi
@@ -36,6 +56,11 @@ categories:
       - Ranger une pièce que je repousse depuis des mois
       - Cuisiner un vrai repas par semaine
       - Faire pousser des herbes aromatiques sur mon balcon
+      - Trier mes papiers une fois pour toutes
+      - Réparer ce qui traîne depuis des mois à la maison
+      - Réduire mes déchets de moitié
+      - Repeindre une pièce
+      - Préparer mes repas de la semaine le dimanche
 
   - slug: lien
     nom: Entourage
@@ -43,3 +68,8 @@ categories:
       - Reprendre contact avec un ami perdu de vue
       - Donner un peu de temps à une association
       - Transmettre une recette ou un savoir-faire à mes enfants
+      - Appeler mes parents chaque semaine
+      - Organiser un repas avec les voisins
+      - Rendre visite à une personne isolée
+      - Écrire une lettre à quelqu'un qui a compté
+      - Apprendre à écouter sans couper la parole

@@ -47,6 +47,11 @@ Rails.application.routes.draw do
 
   resources :events, only: [:create]
 
+  # Propositions de défis et d'étapes, acceptées par les votes (29 octobre)
+  resources :propositions, only: [:create] do
+    member { post :vote }
+  end
+
   resources :steps, only: [:show] do
     member do
       patch :mark_step_as_done

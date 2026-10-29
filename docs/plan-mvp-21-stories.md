@@ -163,3 +163,10 @@ Consignes ajoutées : l'identifiant anonyme ne figure jamais dans l'adresse (coo
 - Réalisations a deux volets : « Moi » (progression, points, barème) et « Palmarès » (les objectifs les plus terminés, en nombres, jamais les personnes ; `Objective.palmares`). Un classement de personnes resterait à décider : pseudo, accord explicite, jamais pour un mineur.
 - UI néomorphique (29 octobre, d'après la planche jointe) : nacre froide `#EDEFF5`, lumière en haut à gauche, ombre en bas à droite, champs et jauge en creux, barre d'onglets en pastille arrondie flottante, onglet actif en pastille indigo avec libellé.
 - Sur un écran de 760 px ou plus, l'app se présente dans le cadre d'un smartphone (390 × 844, encoche, barre d'accueil), comme un prototype : `.device` et `.device-screen` dans le layout. Sur un téléphone, pas de cadre.
+
+## Ajout du 29 octobre : Explorer enrichi
+
+- L'intro disparaît. En tête : « Les défis à la une » (`Objective.tendances`, les intitulés les plus choisis sur 14 jours, avec les 150 points d'un défi) et « Ce qui rapporte le plus » (défi, défi principal, étape 5, et les étapes qui ont le plus rapporté).
+- Catalogue : huit objectifs par catégorie dans `config/objectifs_recommandes.yml`, à relire par Christophe.
+- « Soumettre un défi » : une personne majeure propose un défi ou une étape (`Proposition`), tout le monde vote (une voix par personne, `PropositionVote`), le compte est visible ; à `Proposition::SEUIL` (10) votes la proposition entre dans sa catégorie d'Explorer, avec la source `communaute`.
+- Un intitulé de tendance n'est montré que s'il vient du catalogue ou d'un objectif partagé par une personne majeure.

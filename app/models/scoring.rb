@@ -37,6 +37,12 @@ module Scoring
     end
   end
 
+  # Ce qu'un objectif entier rapporte : 10 + 20 + … + 50, doublé s'il est principal
+  def self.points_objectif(principal: false)
+    total = (1..STEPS_COUNT).sum { |i| POINTS_PER_POSITION * i }
+    principal ? total * 2 : total
+  end
+
   def self.preuve_requise?(step)
     !step.sub? && step.position >= PROOF_FROM_POSITION
   end

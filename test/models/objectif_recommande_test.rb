@@ -2,10 +2,10 @@ require "test_helper"
 
 # Catégories et objectifs recommandés (US22)
 class ObjectifRecommandeTest < ActiveSupport::TestCase
-  test "six catégories et trois objectifs chacune, chaque objectif tient en une phrase" do
+  test "six catégories et huit objectifs chacune, chaque objectif tient en une phrase" do
     assert_equal 6, ObjectifRecommande.categories.size
-    assert_equal 18, ObjectifRecommande.objectifs.size
-    ObjectifRecommande.categories.each { |c| assert_equal 3, c.objectifs.size, c.nom }
+    assert_equal 48, ObjectifRecommande.objectifs.size
+    ObjectifRecommande.categories.each { |c| assert_equal 8, c.objectifs.size, c.nom }
     ObjectifRecommande.objectifs.each { |o| assert o.texte.length <= Objective::TITLE_MAX_LENGTH }
   end
 
@@ -24,7 +24,7 @@ class ObjectifRecommandeTest < ActiveSupport::TestCase
   test "une catégorie limite la recherche à ses objectifs" do
     result = ObjectifRecommande.search("", categorie: "bouger")
     assert_empty result[:categories]
-    assert_equal 3, result[:objectifs].size
+    assert_equal 8, result[:objectifs].size
     assert result[:objectifs].all? { |o| o.categorie == "bouger" }
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_090000) do
     t.text "texte", null: false
     t.datetime "updated_at", null: false
     t.index ["categorie", "seuil_points"], name: "index_offres_on_categorie_and_seuil_points"
+  end
+
+  create_table "proposition_votes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "proposition_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["proposition_id", "user_id"], name: "index_proposition_votes_on_proposition_id_and_user_id", unique: true
+    t.index ["proposition_id"], name: "index_proposition_votes_on_proposition_id"
+    t.index ["user_id"], name: "index_proposition_votes_on_user_id"
+  end
+
+  create_table "propositions", force: :cascade do |t|
+    t.string "categorie"
+    t.datetime "created_at", null: false
+    t.string "kind", default: "defi", null: false
+    t.string "status", default: "en_vote", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.integer "votes_count", default: 0, null: false
+    t.index ["status", "votes_count"], name: "index_propositions_on_status_and_votes_count"
+    t.index ["user_id"], name: "index_propositions_on_user_id"
   end
 
   create_table "reponses", force: :cascade do |t|
@@ -277,6 +300,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_090000) do
   add_foreign_key "intentions", "steps"
   add_foreign_key "messages", "chats"
   add_foreign_key "objectives", "users"
+  add_foreign_key "proposition_votes", "propositions"
+  add_foreign_key "proposition_votes", "users"
+  add_foreign_key "propositions", "users"
   add_foreign_key "reponses", "steps"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

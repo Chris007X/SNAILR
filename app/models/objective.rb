@@ -40,6 +40,21 @@ class Objective < ApplicationRecord
     end.sort_by { |p| [-p.termines, -p.en_chemin, p.titre] }.first(limit)
   end
 
+  # Les défis à la une (29 octobre) : les intitulés les plus choisis ces derniers jours, en nombres
+  Tendance = Struct.new(:titre, :categorie, :choisis, :termines, keyword_init: true)
+  # Tout le monde compte, mais un intitulé n'est affiché que s'il vient du catalogue, ou s'il a été partagé par une
+  # personne majeure (règle de l'US15) : jamais le texte privé de quelqu'un.
+  def self.tendances(limit: 5, since: 14.days.ago)
+    catalogue = ObjectifRecommande.objectifs.map { |o| ObjectifRecommande.normalize(o.texte) }.to_set
+    rows = where(status: %w[in_progress completed]).where("objectives.created_at >= ?", since).joins(:user)
+             .pluck(:title, :categorie, :status, :partage, "users.majeur")
+    rows.group_by { |title, *_| ObjectifRecommande.normalize(title) }.filter_map do |key, items|
+      next unless catalogue.include?(key) || items.any? { |_, _, _, partage, majeur| partage && majeur }
+
+      Tendance.new(titre: items.first[0], categorie: items.first[1], choisis: items.size, termines: items.count { |_, _, st, _, _| st == "completed" })
+    end.sort_by { |t| [-t.choisis, -t.termines, t.titre] }.first(limit)
+  end
+
   # Objectifs partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
   def self.shared_titles(except_user: nil)
     scope = where(partage: true).joins(:user).where(users: { majeur: true })

@@ -1,5 +1,7 @@
 <% content_for :title, "Explorer · SnailR" %>
+<% points_defi = Scoring.points_objectif %>
 
+<%# Explorer (US15, enrichi le 29 octobre) : recherche, à la une, meilleurs gains, catalogue, partagés, propositions au vote %>
 <div class="screen explorer-page">
   <header class="screen-header">
     <div>
@@ -9,7 +11,8 @@
     <%= render "shared/back", path: accueil_path, label: "Retour" %>
   </header>
 
-  <p class="card-text">Des objectifs proposés par SnailR, et ceux que d'autres personnes ont choisi de partager, anonymement. Choisir un objectif lance le découpage normal.</p>
+  <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+  <% if alert %><p class="field-error" role="alert"><%= alert %></p><% end %>
 
   <%# Un objectif choisi part comme une saisie normale : titre, catégorie et source (US22) %>
   <%= form_with model: @objective, url: objectives_path, data: { controller: "search", search_url_value: recherche_path } do |f| %>
@@ -17,11 +20,11 @@
     <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
 
     <div class="search" data-search-target="root">
-      <label for="objective-search" class="field-label search-label">Chercher un objectif</label>
+      <label for="objective-search" class="field-label search-label visually-hidden">Chercher un objectif</label>
       <div class="search-box">
         <input id="objective-search" type="search" name="objective[title]" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" class="search-input"
                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
-               autocomplete="off" placeholder="Piano, sport, orientation…"
+               autocomplete="off" placeholder="Chercher un défi…"
                data-search-target="input"
                data-action="input->search#query focus->search#query keydown->search#keydown">
       </div>
@@ -35,32 +38,123 @@
     </div>
   <% end %>
 
+  <%# Les défis à la une : les plus choisis ces deux dernières semaines, avec ce qu'ils rapportent %>
+  <section class="card explorer-block" aria-labelledby="explorer-une">
+    <h2 class="card-title" id="explorer-une">🔥 Les défis à la une</h2>
+    <% if @tendances.empty? %>
+      <p class="card-text">Pas encore de tendance : les premiers défis choisis apparaîtront ici.</p>
+    <% else %>
+      <ul class="list explorer-list">
+        <% @tendances.each do |t| %>
+          <li class="explorer-row">
+            <%= button_to t.titre, objectives_path, method: :post, class: "btn-text explorer-item",
+                          params: { "objective[title]" => t.titre, "objective[categorie]" => t.categorie.to_s, source: "tendances" },
+                          form: { data: { turbo: false } } %>
+            <span class="explorer-meta"><%= t.choisis %> choisi<%= "s" if t.choisis > 1 %><% if t.termines.positive? %> · <%= t.termines %> terminé<%= "s" if t.termines > 1 %><% end %></span>
+            <span class="points-badge"><%= points_defi %> pts</span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%# Ce qui rapporte le plus : un défi entier, un défi principal, et les étapes qui ont le plus rapporté %>
+  <section class="card explorer-block" aria-labelledby="explorer-gains">
+    <h2 class="card-title" id="explorer-gains">💎 Ce qui rapporte le plus</h2>
+    <ul class="list explorer-list explorer-gains">
+      <li class="explorer-row"><span class="explorer-item-static">Un défi terminé, 5 étapes</span><span class="points-badge"><%= points_defi %> pts</span></li>
+      <li class="explorer-row"><span class="explorer-item-static">Le même, en objectif principal</span><span class="points-badge points-badge--best"><%= Scoring.points_objectif(principal: true) %> pts</span></li>
+      <li class="explorer-row"><span class="explorer-item-static">L'étape 5 d'un défi principal, avec preuve</span><span class="points-badge points-badge--best"><%= Scoring::POINTS_PER_POSITION * Scoring::STEPS_COUNT * 2 %> pts</span></li>
+      <% @meilleures_etapes.each do |title, xp| %>
+        <li class="explorer-row"><span class="explorer-item-static">Étape faite : <%= title %></span><span class="points-badge">+<%= xp %> pts</span></li>
+      <% end %>
+    </ul>
+    <%= link_to "Voir le barème", realisations_path(anchor: "bareme"), class: "explorer-link" %>
+  </section>
+
+  <%# Le catalogue par catégorie, plus les propositions acceptées par les votes %>
   <% @categories.each do |c| %>
-    <section class="card" aria-labelledby="explorer-<%= c.slug %>">
+    <section class="card explorer-block" aria-labelledby="explorer-<%= c.slug %>">
       <h2 class="card-title" id="explorer-<%= c.slug %>"><%= c.nom %></h2>
       <ul class="list explorer-list">
         <% c.objectifs.each do |texte| %>
-          <li>
+          <li class="explorer-row">
             <%= button_to texte, objectives_path, method: :post, class: "btn-text explorer-item",
                           params: { "objective[title]" => texte, "objective[categorie]" => c.slug, source: "app" },
                           form: { data: { turbo: false } } %>
+            <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
+          </li>
+        <% end %>
+        <% (@acceptees[c.slug] || []).each do |p| %>
+          <li class="explorer-row">
+            <%= button_to p.title, objectives_path, method: :post, class: "btn-text explorer-item",
+                          params: { "objective[title]" => p.title, "objective[categorie]" => c.slug, source: "communaute" },
+                          form: { data: { turbo: false } } %>
+            <span class="explorer-meta">Voté par <%= p.votes_count %> personnes</span>
+            <span class="points-badge points-badge--soft"><%= points_defi %> pts</span>
           </li>
         <% end %>
       </ul>
     </section>
   <% end %>
 
-  <section class="card" aria-labelledby="explorer-partages">
+  <section class="card explorer-block" aria-labelledby="explorer-partages">
     <h2 class="card-title" id="explorer-partages">Partagés par d'autres personnes</h2>
     <% if @shared.empty? %>
       <p class="card-text">Personne n'a encore partagé d'objectif. Vous pouvez partager les vôtres depuis Mes objectifs.</p>
     <% else %>
       <ul class="list explorer-list">
         <% @shared.each do |title, categorie| %>
-          <li>
+          <li class="explorer-row">
             <%= button_to title, objectives_path, method: :post, class: "btn-text explorer-item",
                           params: { "objective[title]" => title, "objective[categorie]" => categorie.to_s, source: "utilisateurs" },
                           form: { data: { turbo: false } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%# Soumettre un défi ou une étape : il entre dans Explorer à SEUIL votes, le compte est visible %>
+  <section class="card explorer-block" id="soumettre" aria-labelledby="explorer-soumettre">
+    <h2 class="card-title" id="explorer-soumettre">Soumettre un défi</h2>
+    <p class="card-text">Proposez un défi ou une étape. À <%= Proposition::SEUIL %> votes, il entre dans Explorer pour tout le monde.</p>
+
+    <% if current_user.mineur? %>
+      <p class="note">Soumettre est réservé aux personnes de 18 ans ou plus (case dans <%= link_to "Compte", compte_path %>). Vous pouvez voter.</p>
+    <% else %>
+      <%= form_with model: @proposition, url: propositions_path, class: "proposition-form", data: { turbo: false } do |f| %>
+        <label class="intention-field">
+          <span>Votre idée, en une phrase</span>
+          <%= f.text_field :title, maxlength: Objective::TITLE_MAX_LENGTH, required: true, placeholder: "Apprendre à jongler" %>
+        </label>
+        <div class="proposition-fields">
+          <label class="intention-field proposition-kind">
+            <span>C'est</span>
+            <%= f.select :kind, Proposition::KINDS.map { |k| [Proposition::KIND_LABELS[k], k] }, {}, class: "select" %>
+          </label>
+          <label class="intention-field proposition-cat">
+            <span>Catégorie</span>
+            <%= f.select :categorie, @categories.map { |c| [c.nom, c.slug] }, { include_blank: "Au choix" }, class: "select" %>
+          </label>
+        </div>
+        <%= f.button "Proposer", type: :submit, class: "btn-primary" %>
+      <% end %>
+    <% end %>
+
+    <% if @propositions.any? %>
+      <ul class="list propositions" aria-label="Propositions en attente de votes">
+        <% @propositions.each do |p| %>
+          <li class="proposition" id="proposition-<%= p.id %>">
+            <span class="proposition-text">
+              <span class="list-title"><%= p.title %></span>
+              <span class="list-meta"><%= p.kind_label %><%= " · #{p.categorie_nom}" if p.categorie_nom %> · encore <%= p.manque %> vote<%= "s" if p.manque > 1 %></span>
+            </span>
+            <%= button_to vote_proposition_path(p), method: :post, class: "vote-button#{" is-voted" if @votees.include?(p.id)}",
+                          form: { data: { turbo: false } }, aria: { pressed: @votees.include?(p.id).to_s, label: "Voter pour « #{p.title} », #{p.votes_count} votes" } do %>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              <span class="vote-count"><%= p.votes_count %></span>
+            <% end %>
           </li>
         <% end %>
       </ul>

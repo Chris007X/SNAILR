@@ -176,7 +176,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_includes body["objectifs"].map { |o| o["texte"] }, "Reprendre le sport en douceur"
 
     get recherche_path(q: "", categorie: "avenir"), headers: { "Accept" => "application/json" }
-    assert_equal 3, response.parsed_body["objectifs"].size
+    assert_equal 8, response.parsed_body["objectifs"].size
 
     post objectives_path, params: { objective: { title: "Reprendre le sport en douceur", categorie: "bouger" }, source: "app" }
     objective = Objective.last

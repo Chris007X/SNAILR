@@ -6,6 +6,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable
 
+  has_many :propositions, dependent: :destroy
   has_many :objectives, dependent: :destroy
   has_one :principal_objective, -> { principal }, class_name: "Objective"
   has_many :chats, dependent: :destroy
