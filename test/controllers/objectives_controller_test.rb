@@ -212,6 +212,22 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "chaque objectif a une icône de partage, et le lien partagé ouvre l'accueil avec l'objectif écrit" do
+    get root_path
+    objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+
+    get objectives_path
+    assert_select "button.btn-icon[data-controller=share][aria-label=?]", "Partager « Apprendre le piano »"
+    assert_select "button.btn-icon[data-share-url-value=?]", accueil_url(objectif: "Apprendre le piano")
+
+    get accueil_path(objectif: "Apprendre le piano")
+    assert_select "input#objective-search[value=?]", "Apprendre le piano"
+
+    post events_path, params: { name: "objectif_partage", properties: { objectif_id: objective.id, via: "lien_copie" } }
+    assert_response :no_content
+    assert_equal "lien_copie", Event.find_by(name: "objectif_partage").properties["via"]
+  end
+
   test "un objectif valide est créé puis découpé en tâche de fond" do
     assert_enqueued_with(job: LlmResponseJob) do
       post objectives_path, params: { objective: { title: "  Apprendre le piano  " } }

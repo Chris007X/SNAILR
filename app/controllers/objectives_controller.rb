@@ -31,8 +31,9 @@ class ObjectivesController < ApplicationController
     end
   end
 
+  # Un lien partagé (?objectif=…) ouvre l'accueil avec l'objectif déjà écrit
   def new
-    @objective = current_user.objectives.new
+    @objective = current_user.objectives.new(title: params[:objectif].to_s.squish.first(Objective::TITLE_MAX_LENGTH).presence)
   end
 
   def create

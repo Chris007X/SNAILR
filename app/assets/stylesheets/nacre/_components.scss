@@ -514,6 +514,24 @@
   form { flex-shrink: 0; }
   .objective-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
   .btn-share[aria-pressed="true"] { background: $indigo; border-color: $indigo; color: #FFFFFF; }
+  .btn-icon { position: relative; width: 48px; padding: 0; justify-content: center; }
+  .share-feedback {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    z-index: 5;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: $indigo;
+    border-radius: 999px;
+    padding: 4px 10px;
+    pointer-events: none;
+
+    &:empty { display: none; }
+  }
   .btn-delete { color: $ink-soft; }
   .btn-delete:hover { background: rgba(181, 80, 27, 0.1); color: $amber; }
   .btn-small {

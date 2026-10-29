@@ -19,13 +19,13 @@ class ExplorerTest < ActionDispatch::IntegrationTest
 
   test "partager un objectif depuis Mes objectifs, jamais pour une personne mineure" do
     get objectives_path
-    assert_select ".btn-share[aria-pressed=false]", "Partager, anonymement"
+    assert_select ".btn-share[aria-pressed=false]", "Proposer dans Explorer"
 
     patch toggle_share_objective_path(@mine)
     assert_redirected_to objectives_path
     assert @mine.reload.partage
     get objectives_path
-    assert_select ".btn-share[aria-pressed=true]", "Partagé · ne plus partager"
+    assert_select ".btn-share[aria-pressed=true]", "Retirer d'Explorer"
 
     @user.update!(majeur: false)
     get objectives_path

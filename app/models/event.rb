@@ -7,11 +7,11 @@ class Event < ApplicationRecord
     vue_ensemble relance_choisie relance_envoyee email_laisse ressenti session_fermee
     objectif_principal_change objectif_recommande_choisi points_gagnes offre_vue
     pas_aujourdhui reparation_proposee quiz_repondu intention_saisie
-    ordre_modifie reponse_envoyee reponse_aidee reponse_acceptee objectif_supprime
+    ordre_modifie reponse_envoyee reponse_aidee reponse_acceptee objectif_supprime objectif_partage
   ].freeze
 
   # Les seuls événements que le navigateur a le droit d'envoyer lui-même.
-  CLIENT_NAMES = %w[session_fermee vue_ensemble ressenti].freeze
+  CLIENT_NAMES = %w[session_fermee vue_ensemble ressenti objectif_partage].freeze
 
   validates :name, inclusion: { in: NAMES }
 

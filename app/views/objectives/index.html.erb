@@ -35,12 +35,27 @@
             <% end %>
           <% end %>
           <div class="objective-buttons">
+            <%# Partager comme sur tous les sites : la feuille de partage du téléphone, ou le lien copié.
+                Le lien ouvre l'accueil avec l'objectif déjà écrit, pour que l'autre personne se lance à son tour. %>
+            <button type="button" class="btn-small btn-icon"
+                    data-controller="share"
+                    data-share-title-value="<%= objective.title %>"
+                    data-share-url-value="<%= accueil_url(objectif: objective.title) %>"
+                    data-share-objective-id-value="<%= objective.id %>"
+                    data-action="share#share"
+                    aria-label="Partager « <%= objective.title.truncate(40) %> »" title="Partager">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12M7 8l5-5 5 5"/>
+                <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+              </svg>
+              <span class="share-feedback" data-share-target="feedback" role="status" aria-live="polite"></span>
+            </button>
             <% if !objective.principal? && objective.open? %>
               <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
             <% end %>
             <%# « Partager mon objectif, anonymement » (US15), jamais proposé à une personne mineure %>
             <% unless current_user.mineur? %>
-              <%= button_to objective.partage ? "Partagé · ne plus partager" : "Partager, anonymement",
+              <%= button_to objective.partage ? "Retirer d'Explorer" : "Proposer dans Explorer",
                             toggle_share_objective_path(objective), method: :patch, class: "btn-small btn-share",
                             aria: { pressed: objective.partage.to_s } %>
             <% end %>
