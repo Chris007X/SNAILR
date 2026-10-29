@@ -1,0 +1,2 @@
+<%# Logo d'une marque (29 octobre) : son initiale sur sa couleur, en relief. Taille : "small" ou rien. %>
+<span class="partner-logo<%= " partner-logo--small" if local_assigns[:size] == "small" %>" style="--brand: <%= marque.couleur %>" aria-hidden="true"><%= marque.initiale %></span>

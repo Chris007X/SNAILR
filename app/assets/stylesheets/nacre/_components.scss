@@ -823,20 +823,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .partner-page {
   .partner-head { display: flex; align-items: center; gap: 14px; }
 
-  .partner-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
-    flex-shrink: 0;
-    font-family: $font-display;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #FFFFFF;
-    background: $lift-primary;
-    box-shadow: $shadow-chip, $inset-primary;
+  .partner-logo { // la couleur de la marque est dans --brand (voir .partner-logo global)
   }
 
   .partner-name { font-size: 1.5rem; font-weight: 700; }
@@ -1190,3 +1177,93 @@ details.explorer-block {
 
 // Phrase d'accroche des pages partenaires (29 octobre)
 .partner-intro { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.45; }
+
+// Logo d'une marque (29 octobre) : initiale sur la couleur de la marque, en relief
+.partner-logo {
+  --brand: #{$indigo};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  flex-shrink: 0;
+  font-family: $font-display;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 62%, white) 0%, var(--brand) 100%);
+  box-shadow: 6px 6px 14px color-mix(in srgb, var(--brand) 35%, transparent), -4px -4px 12px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+
+  &--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
+}
+
+// Liste déroulante des marques
+.brand-menu {
+  gap: 0;
+  padding: 0;
+
+  > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 12px 14px;
+    cursor: pointer;
+    border-radius: $radius-card;
+
+    &::-webkit-details-marker { display: none; }
+    &:active { box-shadow: $inset-neu-sm; }
+  }
+
+  // Même compte et même chevron que les volets d'Explorer
+  .explorer-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: $indigo;
+    background: $nacre-bg;
+    box-shadow: $inset-neu-sm;
+  }
+  .explorer-chevron {
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-right: 2px solid $indigo;
+    border-bottom: 2px solid $indigo;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .brand-menu-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .brand-menu-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
+  .brand-menu-current { font-family: $font-display; font-size: 1.0625rem; font-weight: 700; color: $ink; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .brand-menu-list { list-style: none; margin: 0; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+
+  .brand-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: $ink;
+
+    &:hover { background: rgba(58, 52, 128, 0.06); }
+    &.is-current { background: $nacre-bg; box-shadow: $inset-neu-sm; }
+    .list-title { font-weight: 600; }
+  }
+
+  .brand-menu-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .brand-menu-item-text .list-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  &[open] > summary .explorer-chevron { transform: rotate(-135deg); }
+}

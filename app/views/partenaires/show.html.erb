@@ -12,9 +12,11 @@
 
   <p class="card-text partner-intro">Réaliser un défi débloque des promotions et des cadeaux chez nos marques partenaires.</p>
 
+  <%= render "partenaires/menu", courante: @marque %>
+
   <section class="card partner-card" aria-labelledby="partner-title">
     <div class="partner-head">
-      <span class="partner-logo" aria-hidden="true"><%= @marque.nom.first %></span>
+      <%= render "partenaires/logo", marque: @marque %>
       <div>
         <h1 class="partner-name" id="partner-title"><%= @marque.nom %></h1>
         <p class="partner-sector"><%= @marque.secteur %> · <%= @marque.categorie_nom %></p>

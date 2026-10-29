@@ -4,6 +4,7 @@
 # Jamais montrées à une personne mineure (règle de l'US17).
 marques:
   - slug: clavier-et-co
+    couleur: "#3A3480"
     nom: Clavier & Co
     categorie: apprendre
     secteur: Cours de musique et de langues en ligne
@@ -15,6 +16,7 @@ marques:
     points: 60
 
   - slug: foulee
+    couleur: "#F0268A"
     nom: Foulée
     categorie: bouger
     secteur: Équipement de course et de marche
@@ -26,6 +28,7 @@ marques:
     points: 120
 
   - slug: papier-lune
+    couleur: "#0F8B8D"
     nom: Papier Lune
     categorie: creer
     secteur: Carnets, papeterie et matériel de dessin
@@ -37,6 +40,7 @@ marques:
     points: 60
 
   - slug: cap-metier
+    couleur: "#D97706"
     nom: Cap Métier
     categorie: avenir
     secteur: Orientation et bilan de compétences
@@ -48,6 +52,7 @@ marques:
     points: 120
 
   - slug: potager-urbain
+    couleur: "#2F9E44"
     nom: Potager Urbain
     categorie: chez-soi
     secteur: Kits de jardinage pour balcon et cuisine
@@ -59,6 +64,7 @@ marques:
     points: 60
 
   - slug: atelier-partage
+    couleur: "#E05A47"
     nom: Atelier Partage
     categorie: lien
     secteur: Ateliers cuisine, bricolage et transmission

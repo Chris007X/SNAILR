@@ -34,6 +34,9 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     get partenaire_path("foulee")
     assert_response :success
     assert_select "h1.partner-name", "Foulée"
+    assert_select ".brand-menu .brand-menu-item", 6, "la liste déroulante des marques"
+    assert_select ".brand-menu .brand-menu-item.is-current .list-title", "Foulée"
+    assert_select ".partner-logo[style*=?]", "--brand: #F0268A"
     assert_select ".partner-bubble", /Cadeau/
     assert_select ".gauge-label", "20 sur 120 points"
     assert_select ".partner-status", /Encore 100 points/

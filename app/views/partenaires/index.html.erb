@@ -27,7 +27,7 @@
         <li>
           <%= link_to partenaire_path(m), class: "card partner-item" do %>
             <span class="partner-item-head">
-              <span class="partner-logo partner-logo--small" aria-hidden="true"><%= m.nom.first %></span>
+              <%= render "partenaires/logo", marque: m, size: "small" %>
               <span class="partner-item-text">
                 <span class="card-title"><%= m.nom %></span>
                 <span class="list-meta"><%= m.categorie_nom %> · <%= m.secteur %></span>

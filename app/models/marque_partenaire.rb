@@ -2,7 +2,7 @@
 # avec une promotion ou un cadeau débloqué par un nombre de points. Fictives tant qu'aucun partenaire n'est signé.
 # Distinct du catalogue Offre (US17), qui reste la source des offres affichées sous la spirale.
 module MarquePartenaire
-  Marque = Struct.new(:slug, :nom, :categorie, :secteur, :description, :offre, :valeur, :intitule, :texte, :points, keyword_init: true) do
+  Marque = Struct.new(:slug, :nom, :categorie, :secteur, :description, :offre, :valeur, :intitule, :texte, :points, :couleur, keyword_init: true) do
     def promo?
       offre == "promo"
     end
@@ -18,6 +18,11 @@ module MarquePartenaire
     # Ce que la bulle montre à côté de l'icône : « -30 % » ou « Cadeau »
     def bulle
       promo? ? valeur : "Cadeau"
+    end
+
+    # La première lettre du nom, en guise de logo, sur la couleur de la marque
+    def initiale
+      nom.first
     end
 
     def to_param
