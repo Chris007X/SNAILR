@@ -1098,3 +1098,55 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   &:active { box-shadow: $inset-neu-sm; }
   &.is-voted { color: #FFFFFF; background: $lift-primary; box-shadow: $inset-neu-sm, inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 }
+
+// Explorer : chaque bloc est un volet dépliable (29 octobre), fermé par défaut, titre et chevron en résumé
+details.explorer-block {
+  gap: 0;
+  padding: 0;
+
+  > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px;
+    cursor: pointer;
+    border-radius: $radius-card;
+
+    &::-webkit-details-marker { display: none; }
+    .card-title { flex: 1 1 auto; min-width: 0; }
+    &:active { box-shadow: $inset-neu-sm; }
+  }
+
+  > :not(summary) { margin: 0 20px; }
+  > :last-child:not(summary) { margin-bottom: 18px; }
+  > summary + * { margin-top: -6px; }
+
+  .explorer-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: $indigo;
+    background: $nacre-bg;
+    box-shadow: $inset-neu-sm;
+  }
+
+  .explorer-chevron {
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-right: 2px solid $indigo;
+    border-bottom: 2px solid $indigo;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  &[open] > summary .explorer-chevron { transform: rotate(-135deg); }
+}

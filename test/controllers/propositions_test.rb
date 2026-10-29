@@ -18,13 +18,13 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     get explorer_path
     assert_response :success
     assert_select ".card-text", { text: /objectifs proposés par SnailR/, count: 0 }, "l'ancien texte d'intro a disparu"
-    une = css_select("#explorer-une ~ ul .explorer-item").map(&:text)
+    une = css_select("#explorer-list-une .explorer-item").map(&:text)
     assert_equal ["Courir 5 kilomètres sans m'arrêter", "Apprendre le piano"], une
-    assert_select "#explorer-une ~ ul .points-badge", { text: "150 pts", count: 2 }
+    assert_select "#explorer-list-une .points-badge", { text: "150 pts", count: 2 }
     assert_select ".explorer-gains .points-badge--best", { text: "300 pts" }
     assert_select ".explorer-gains .explorer-item-static", /Courir 2 km/
     assert_select ".explorer-gains .points-badge", { text: "+60 pts" }
-    assert_select "#explorer-bouger ~ ul .explorer-item", 8
+    assert_select "#explorer-list-bouger .explorer-item", 8
   end
 
   test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer" do
@@ -53,7 +53,7 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     post vote_proposition_path(proposition)
     assert proposition.reload.acceptee?
     get explorer_path
-    assert_select "#explorer-bouger ~ ul .explorer-item", { text: "Apprendre à jongler", count: 1 }
+    assert_select "#explorer-list-bouger .explorer-item", { text: "Apprendre à jongler", count: 1 }
     assert_select "#proposition-#{proposition.id}", 0, "plus dans la liste des votes"
     assert_select "form[action=?] input[name=source][value=communaute]", objectives_path
 

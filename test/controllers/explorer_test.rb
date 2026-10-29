@@ -41,8 +41,8 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".screen-kicker", "Explorer"
     assert_select "input#objective-search[role=combobox]"
-    assert_select "#explorer-apprendre ~ ul .explorer-item", { text: "Apprendre le piano", count: 1 }, "l'objectif recommandé par l'app"
-    assert_select "#explorer-partages ~ ul .explorer-item", { text: "Apprendre le piano", count: 0 }, "pas ma copie partagée"
+    assert_select "#explorer-list-apprendre .explorer-item", { text: "Apprendre le piano", count: 1 }, "l'objectif recommandé par l'app"
+    assert_select "#explorer-list-partages .explorer-item", { text: "Apprendre le piano", count: 0 }, "pas ma copie partagée"
     assert_select ".explorer-item", "Courir un semi-marathon"
     assert_select ".explorer-item", { text: "Objectif gardé pour soi", count: 0 }
     assert_select ".explorer-item", { text: "Objectif d'une personne mineure", count: 0 }
