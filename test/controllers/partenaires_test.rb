@@ -120,21 +120,45 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     assert_select ".partner-code", 0
   end
 
-  test "terminer un défi soutenu enregistre le cadeau débloqué, jamais pour une personne mineure" do
+  test "le cadeau demande un défi soutenu terminé avec ses preuves, jamais pour une personne mineure (29 octobre)" do
     objective = @user.objectives.create!(title: "Démarrer un compost", status: :in_progress, categorie: "chez-soi")
     step = objective.steps.create!(position: 1, title: "Choisir un bac")
 
+    # « Passer à la suite » sans compte rendu : le défi est terminé, mais pas prouvé
     patch mark_step_as_done_step_path(step), headers: { "Accept" => "application/json" }
     assert_response :success
     assert objective.reload.completed?
-    assert_nil Event.find_by(name: "cadeau_debloque"), "mineur : pas de cadeau"
+    assert_not objective.prouve?
+    assert_nil response.parsed_body["cadeau"], "mineur : pas de cadeau"
+    assert_nil Event.find_by(name: "cadeau_debloque")
 
     @user.update!(majeur: true)
+    get partenaire_path("potager-urbain")
+    assert_select ".partner-code", 0
+    assert_select ".partner-status", /Vous avez terminé « Démarrer un compost ». Racontez l'étape passée/
+    assert_select ".defi-soutenu a.btn-small[href=?]", objective_path(objective), text: "Terminé · 1 étape à raconter"
+
+    # Raconter l'étape après coup prouve le défi et débloque le cadeau
+    step.reponses.create!(contenus: ["Un bac de 20 litres, sur le balcon"], verdict: "acceptee")
+    assert objective.prouve?
+    get partenaire_path("potager-urbain")
+    assert_select ".partner-code-value", "SNAILR-POTAGER30"
+    assert_select ".defi-soutenu .defi-etat.is-done", "✓ Terminé"
+
+    # Un défi raconté à chaque étape : le cadeau s'enregistre, une seule fois
     autre = @user.objectives.create!(title: "Faire pousser des herbes aromatiques sur mon balcon", status: :in_progress, categorie: "chez-soi")
     step2 = autre.steps.create!(position: 1, title: "Acheter des graines")
+    step2.reponses.create!(contenus: ["Des graines de basilic, au marché"], verdict: "acceptee")
     patch mark_step_as_done_step_path(step2), headers: { "Accept" => "application/json" }
+    cadeau = response.parsed_body["cadeau"]
+    assert cadeau["debloque"]
+    assert_equal "Potager Urbain", cadeau["nom"]
+    assert_equal partenaire_path("potager-urbain"), cadeau["url"]
+    assert_equal "Trophée Maison", response.parsed_body["trophee"]
     event = Event.find_by(name: "cadeau_debloque")
     assert_equal "potager-urbain", event.properties["marque"]
     assert_equal autre.id, event.properties["objectif_id"]
+    patch mark_step_as_done_step_path(step2), headers: { "Accept" => "application/json" }
+    assert_equal 1, Event.where(name: "cadeau_debloque").count
   end
 end

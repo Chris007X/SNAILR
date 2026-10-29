@@ -7,7 +7,7 @@ class AnswersTest < ActionDispatch::IntegrationTest
       attr_accessor :results
     end
 
-    def initialize(_step, _contenus, chat: nil) = nil
+    def initialize(_step, _contenus, lien: nil, chat: nil) = nil
     def call = self.class.results.shift
   end
 
@@ -51,41 +51,114 @@ class AnswersTest < ActionDispatch::IntegrationTest
     assert_select ".card-text", /envoyés au fournisseur du modèle de langage/
   end
 
-  test "chaque étape a un champ relu par l'app : facultatif aux étapes 1 et 2, preuve à partir de la troisième (29 octobre)" do
+  test "chaque étape se finit par son compte rendu, relu par l'app, avec un mot et une piste (29 octobre)" do
     @step.complete!
     third = @objective.steps.find_by(position: 3)
 
     get objective_path(@objective)
-    assert_select "#stepModal-#{@first.id} .answer-form", 0, "étape faite sans compte rendu : rien à relire"
     assert_select "#stepModal-#{third.id} .answer-form--note:not([hidden])", 1
-    assert_select "#stepModal-#{third.id} .answer-form label span", "Ce que j'ai fait · votre preuve"
+    assert_select "#stepModal-#{third.id} .answer-form label span", "Ce que j'ai fait"
     assert_select "#stepModal-#{third.id} textarea[name='contenus[]'][placeholder]", 1
+    assert_select "#stepModal-#{third.id} details.answer-link:not([open]) input[type=url][name=lien]", 1, "le lien est là, replié : l'étape ne parle pas de lire"
     assert_select "#stepModal-#{third.id} button[type=submit]", "Envoyer et valider"
     assert_select ".btn-complete[hidden]", text: "Passer à la suite"
-    assert_select ".btn-already[hidden]", 1, "pas de « C'est déjà fait » quand la preuve est attendue"
+    assert_select ".btn-already", 0
+    # L'étape 1, passée sans compte rendu : son champ reste ouvert, pour la raconter après coup
+    assert_select "#stepModal-#{@first.id} .answer-form--apres-coup label span", "Ce que j'ai fait · à ajouter"
+    assert_select "#stepModal-#{@first.id} .answer-form--apres-coup button[type=submit]", "Envoyer"
+    assert_select "#stepModal-#{@first.id} .answer-skip", 0
 
-    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "")) do
+    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "", mot: "Montrer une compétence à un collègue, c'est déjà un premier public.", piste: "Et si vous notiez sa première question ?")) do
       post reponse_step_path(third), params: { contenus: ["J'ai montré ma compétence à un collègue"] }, headers: { "Accept" => "application/json" }
       assert_response :success
-      assert response.parsed_body["accepted"]
+      body = response.parsed_body
+      assert body["accepted"]
+      assert_not body["apres_coup"]
+      assert_equal "Montrer une compétence à un collègue, c'est déjà un premier public.", body["mot"]
+      assert_equal "Et si vous notiez sa première question ?", body["piste"]
       assert third.reload.done
-      assert_equal "J'ai montré ma compétence à un collègue", third.reponse_acceptee.contenus.first
+      assert third.prouvee?
+      reponse = third.reponse_acceptee
+      assert_equal "J'ai montré ma compétence à un collègue", reponse.contenus.first
+      assert_equal body["mot"], reponse.mot
+      assert reponse.relue
     end
 
     get realisations_path
     assert_select ".realisation-reponse[aria-label=?] li", "Ce que vous avez fait", text: /J'ai montré ma compétence à un collègue/
+    assert_select ".realisation-reponse .realisation-mot", /premier public/
+    assert_select ".realisation-reponse li", /Une piste : Et si vous notiez/
 
-    # Aux étapes 1 et 2, le champ est là mais « C'est fait » reste direct ; une étape à venir garde son champ caché
-    autre = User.last.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress)
-    un = autre.steps.create!(position: 1, title: "Marcher 10 minutes", kind: "action", duration_min: 10)
-    deux = autre.steps.create!(position: 2, title: "Alterner marche et course", kind: "action", duration_min: 15)
+    # Une étape qui parle de lire ou de filmer ouvre le lien d'elle-même ; une étape à venir garde son champ caché
+    autre = User.last.objectives.create!(title: "Parler en public", status: :in_progress)
+    lire = autre.steps.create!(position: 1, title: "Lire un article sur les techniques de présentation orale", kind: "lecture", duration_min: 15)
+    filmer = autre.steps.create!(position: 2, title: "Filmer une démonstration de deux minutes sans interruption", kind: "action", duration_min: 20)
     get objective_path(autre)
-    assert_select "#stepModal-#{un.id} .answer-form--note:not([hidden]) label span", "Ce que j'ai fait · facultatif"
-    assert_select "#stepModal-#{un.id} button[type=submit]", "Envoyer"
-    assert_select "#stepModal-#{deux.id} .answer-form--note[hidden]", 1
+    assert_select "#stepModal-#{lire.id} .answer-form--note:not([hidden]) details.answer-link[open]", 1
+    assert_select "#stepModal-#{filmer.id} .answer-form--note[hidden] details.answer-link[open]", 1
     assert_select ".btn-start:not([hidden])", "Je commence"
-    assert_select ".btn-already:not([hidden])", "C'est déjà fait"
-    assert_select ".btn-complete[hidden]", text: "C'est fait"
+    assert_select ".btn-complete[hidden]", text: "Passer à la suite"
+  end
+
+  test "le lien donné est lu (titre, durée) et gardé ; un modèle indisponible garde le compte rendu et fait l'étape (29 octobre)" do
+    lecteur = ->(uri) {
+      assert_equal "vimeo.com", uri.host
+      LienLecteur::Page.new(code: 200, content_type: "application/json", body: { title: "Ma démo", duration: 127 }.to_json)
+    }
+    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "", mot: "Deux minutes sept, d'une traite.", piste: "")) do
+      LienLecteur.avec(lecteur) do
+        post reponse_step_path(@step), params: { contenus: ["écouter", "organiser", "expliquer"], lien: "https://vimeo.com/12345" }, headers: { "Accept" => "application/json" }
+      end
+    end
+    assert_response :success
+    assert_equal "Ma démo", response.parsed_body["lien_titre"]
+    reponse = @step.reload.reponse_acceptee
+    assert_equal "https://vimeo.com/12345", reponse.lien
+    assert_equal "Ma démo", reponse.lien_titre
+    assert_equal 127, reponse.lien_duree
+    assert_equal "2 min 07", reponse.lien_duree_label
+    assert Event.find_by(name: "reponse_envoyee").properties["lien"]
+
+    get realisations_path
+    assert_select ".realisation-reponse a[href=?]", "https://vimeo.com/12345", text: "Ma démo"
+    assert_select ".realisation-reponse li", /Ma démo · 2 min 07/
+
+    # Une adresse qui n'en est pas une est refusée avant tout appel
+    third = @objective.steps.find_by(position: 3)
+    post reponse_step_path(third), params: { contenus: ["fait"], lien: "javascript:alert(1)" }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+    assert_match(/http/, response.parsed_body["error"])
+
+    # Le modèle ne répond pas : la personne n'en est pas comptable, le compte rendu est gardé sans relecture, l'étape est faite
+    with_fake_helper(ReponseHelper::Result.new(sufficient: false, help: ReponseHelper::UNAVAILABLE_HELP, unavailable: true)) do
+      post reponse_step_path(third), params: { contenus: ["Une compétence montrée à Léa, dix minutes"] }, headers: { "Accept" => "application/json" }
+    end
+    assert_response :success
+    assert response.parsed_body["accepted"]
+    assert_equal ReponseHelper::UNAVAILABLE_HELP, response.parsed_body["note"]
+    assert third.reload.done
+    assert_not third.reponse_acceptee.relue
+  end
+
+  test "une étape passée sans compte rendu peut le recevoir après coup : la spirale ne bouge pas, le défi devient prouvé (29 octobre)" do
+    assert_not @first.prouvee?
+    with_fake_helper(ReponseHelper::Result.new(sufficient: true, help: "", mot: "Une fiche métier lue en entier.", piste: "")) do
+      post reponse_step_path(@first), params: { contenus: ["La fiche métier de développeuse, lue en entier"] }, headers: { "Accept" => "application/json" }
+    end
+    assert_response :success
+    body = response.parsed_body
+    assert body["accepted"]
+    assert body["apres_coup"]
+    assert_nil body["next_step_id"], "rien ne bouge sur la spirale"
+    assert @first.reload.prouvee?
+    assert_equal @step, @objective.reload.current_step, "l'étape en cours reste la même"
+    assert Event.find_by(name: "reponse_acceptee").properties["apres_coup"]
+
+    # Une étape déjà racontée n'accepte plus rien, une étape à venir non plus
+    post reponse_step_path(@first), params: { contenus: ["encore"] }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+    post reponse_step_path(@objective.steps.find_by(position: 3)), params: { contenus: ["trop tôt"] }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
   end
 
   test "une réponse suffisante fait l'étape ; sinon une aide, puis « Passer à la suite » après deux aides, trois envois au plus" do
@@ -129,8 +202,8 @@ class AnswersTest < ActionDispatch::IntegrationTest
       assert body["skip"]
     end
 
-    post reponse_step_path(@first), params: { contenus: ["x"] }, headers: { "Accept" => "application/json" }
-    assert_response :unprocessable_entity
+    post reponse_step_path(@objective.steps.find_by(position: 3)), params: { contenus: ["x"] }, headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity, "une étape à venir n'attend rien"
 
     patch mark_step_as_done_step_path(@step), headers: { "Accept" => "application/json" }
     assert_response :success

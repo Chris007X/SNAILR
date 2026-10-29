@@ -37,27 +37,40 @@ class RealisationsTest < ActionDispatch::IntegrationTest
     assert_select ".gauge-track[aria-hidden=true]", 3
   end
 
-  test "le volet Palmarès classe les défis, jamais les personnes, et propose de s'y lancer" do
+  test "le volet Trophées montre un trophée par défi terminé, avec son parcours, et remplace le Palmarès (29 octobre)" do
     get root_path
-    a = User.last
-    b = User.create!(anonymous_token: SecureRandom.hex(8))
-    a.objectives.create!(title: "Courir 5 kilomètres", status: :completed)
-    b.objectives.create!(title: "courir 5 kilometres", status: :completed)
-    b.objectives.create!(title: "Apprendre le piano", status: :in_progress)
-    a.objectives.create!(title: "Apprendre le piano", status: :completed, updated_at: 30.days.ago)
+    user = User.last
 
-    get realisations_path(vue: "palmares")
+    get realisations_path(vue: "trophees")
     assert_response :success
-    assert_select ".segmented-item.is-active", "Palmarès"
-    rows = css_select(".palmares-row .card-title").map(&:text)
-    assert_equal ["Courir 5 kilomètres", "Apprendre le piano"], rows
-    assert_select ".palmares-row:first-child .list-meta", /2 fois terminé · 2 cette semaine/
-    assert_select ".palmares-row:nth-child(2) .list-meta", /1 fois terminé · 1 en chemin/
-    assert_select ".palmares-go[href=?]", accueil_path(objectif: "Courir 5 kilomètres")
-    assert_select ".points-total", 0, "le volet Palmarès ne montre pas mon total"
+    assert_select ".segmented-item.is-active", "Trophées"
+    assert_select ".segmented-item", { text: "Palmarès", count: 0 }
+    assert_select ".trophee--vide .card-title", /premier trophée/
+
+    courir = user.objectives.create!(title: "Courir 5 kilomètres", status: :in_progress, categorie: "bouger")
+    (1..2).each do |n|
+      step = courir.steps.create!(position: n, title: "Sortie #{n}", done: true, done_at: Time.zone.parse("2026-10-2#{n} 10:00"))
+      step.reponses.create!(contenus: ["Sortie #{n} faite au parc"], verdict: "acceptee")
+    end
+    courir.refresh_progress!
+    courir.terminer!
+    assert_equal "Trophée Mouvement", courir.trophee
+    assert_match(/2 étapes faites, du mercredi 21 octobre au jeudi 22 octobre/, courir.bilan)
+    assert courir.termine_at.present?
+    courir.terminer!
+    assert_equal 1, Objective.where.not(trophee: nil).count, "une seule fois"
+
+    get realisations_path(vue: "trophees")
+    assert_select ".trophee", 1
+    assert_select ".trophee-emoji", "🏃"
+    assert_select ".trophee-nom", "Trophée Mouvement"
+    assert_select ".trophee .card-title", "Courir 5 kilomètres"
+    assert_select ".trophee .list-meta", /Terminé le .*2 étapes · chaque étape racontée/
+    assert_select ".trophee-bilan", /2 étapes faites/
+    assert_select ".palmares", 0
 
     get realisations_path
     assert_select ".segmented-item.is-active", "Moi"
-    assert_select ".palmares", 0
+    assert_select ".trophee", 0
   end
 end

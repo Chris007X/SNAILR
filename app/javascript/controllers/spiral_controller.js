@@ -10,16 +10,16 @@ export default class extends Controller {
     "completeButton", "shrinkButton", "shrinkFeedback",
     "postponeButton", "postponePanel", "postponeInput", "postponeConfirm", "postponeFeedback",
     "closing", "closingTitle",
-    "score", "scoreTier", "scorePoints", "badges",
     "intentionForm", "intentionPlace", "intentionAt", "intentionFeedback",
     "bubble", "overviewTrigger", "overviewStep", "status", "splitBox",
     "emailInvite", "emailInput", "emailFeedback",
     "answerForm", "answerHelp", "answerSubmit",
     "hint", "hintPosition", "actionsHolder",
-    "timer", "timerTime", "timerHint", "startButton", "alreadyButton", "stopButton", "closingPoints",
+    "timer", "timerTime", "timerHint", "startButton", "stopButton", "closingPoints",
+    "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
     "helpButton", "helpPanel"
   ]
-  static values = { currentId: Number, soutienNom: String, soutienCadeau: String, soutienUrl: String }
+  static values = { currentId: Number }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
@@ -37,23 +37,20 @@ export default class extends Controller {
     if (this.currentIdValue) this.refreshActions(this.currentIdValue)
   }
 
-  // --- « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, gardé en mémoire locale,
-  //     « C'est fait » n'arrive qu'après. « C'est déjà fait » reste là pour ce qui a été fait ailleurs.
+  // --- « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, gardé en mémoire locale.
+  //     Chaque étape se finit par son compte rendu ; « Passer à la suite » n'arrive qu'après deux aides.
 
   refreshActions(stepId) {
     const step = this.step(stepId)
     if (!step || !this.hasStartButtonTarget) return
     const timed = step.kind !== "reponse" && (step.duration || 0) > 0
     const running = timed && !!this.timerStart(stepId)
-    // Une étape réponse, ou une étape à partir de la troisième : le compte rendu relu par l'app vaut preuve (29 octobre)
-    const isAnswer = step.kind === "reponse" || !!step.preuve
 
     this.startButtonTarget.hidden = !timed || running
-    this.alreadyButtonTarget.hidden = !timed || running || isAnswer
     this.stopButtonTarget.hidden = !running
     this.timerTarget.hidden = !running
-    this.completeButtonTarget.hidden = (timed && !running) || (isAnswer && (step.aides || 0) < 2)
-    ;[this.startButtonTarget, this.alreadyButtonTarget, this.stopButtonTarget].forEach(b => { b.dataset.stepId = stepId })
+    this.completeButtonTarget.hidden = (step.aides || 0) < 2
+    ;[this.startButtonTarget, this.stopButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
     running ? this.tick(stepId) : this.clearTick()
   }
@@ -356,11 +353,12 @@ export default class extends Controller {
     }
 
     if (data.accepted) {
-      if (help) { help.textContent = "C'est noté."; help.hidden = false }
-      form.querySelectorAll("textarea").forEach(t => { t.readOnly = true })
+      // Le mot de l'app (29 octobre) : une phrase qui reprend ce que la personne a fait, puis la fête sur la spirale
+      if (help) { help.textContent = [data.note, data.mot || "C'est noté."].filter(Boolean).join(" "); help.hidden = false }
+      form.querySelectorAll("textarea, input").forEach(t => { t.readOnly = true })
       form.querySelector(".intention-actions")?.remove()
+      if (data.apres_coup) { this.afterLateProof(help, data); return }
       form.closest(".modal")?.querySelector("[data-bs-dismiss]")?.click()
-      const step = this.step(stepId)
       await this.afterCompletion(data, stepId)
       return
     }
@@ -387,6 +385,16 @@ export default class extends Controller {
     this.completeButtonTarget.click()
   }
 
+  // Un compte rendu ajouté après coup sur une étape passée : la spirale ne bouge pas, le cadeau peut se débloquer
+  afterLateProof(help, data) {
+    if (!help || !data.cadeau) return
+    const c = data.cadeau
+    const note = c.debloque
+      ? `${this.escape(`Cadeau ${c.nom} débloqué : ${c.intitule}.`)} <a class="spiral-closing-link" href="${this.escape(c.url)}">Voir mon code</a>`
+      : this.escape(`Encore ${c.a_raconter} étape${c.a_raconter > 1 ? "s" : ""} à raconter pour le cadeau ${c.nom}.`)
+    help.innerHTML = `${this.escape(help.textContent)}<br>${note}`
+  }
+
   async afterCompletion(data, stepId) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const doneStep = this.step(stepId)
@@ -401,26 +409,38 @@ export default class extends Controller {
     this.setCurrent(data.next_step_id)
     await this.wait(reduced ? 0 : 800)
 
-    // 3. La fête, seule : la carte de clôture avec les points gagnés, deux secondes (29 octobre)
-    if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite."
-    // Pas de monnaie affichée : sur un défi soutenu, la carte dit ce qu'il reste avant le cadeau, ou qu'il est débloqué
+    // 3. La fête (29 octobre) : la carte de clôture avec le mot de l'app et une piste ;
+    //    un défi terminé a son trophée, son parcours, et le cadeau de sa marque s'il est prouvé
+    const completed = !!data.completed && !data.parent_done
+    if (this.hasClosingTitleTarget) this.closingTitleTarget.textContent = completed ? "Défi terminé." : (doneStep ? `Étape ${doneStep.position} faite.` : "Étape faite.")
+    if (this.hasClosingCheckTarget) this.closingCheckTarget.textContent = completed ? (data.trophee_emoji || "🏆") : "✓"
+    this.setClosingLine("closingTrophee", completed ? (data.trophee || "Trophée Défi") : "")
+    this.setClosingLine("closingMot", data.mot || "")
+    this.setClosingLine("closingBilan", completed ? (data.bilan || "") : "")
+    this.setClosingLine("closingPiste", data.piste ? `Une piste : ${data.piste}` : "")
+    this.setClosingLine("closingText", (completed || data.mot) ? "" : "Rien d'autre à faire aujourd'hui.")
+    if (this.hasClosingLinkTarget) this.closingLinkTarget.hidden = !completed
+    // Pas de monnaie affichée : sur un défi soutenu, la carte dit ce qu'il reste avant le cadeau, qu'il est débloqué, ou ce qu'il attend
     if (this.hasClosingPointsTarget) {
       let note = ""
-      if (this.soutienNomValue) {
+      const c = data.cadeau
+      if (c && !completed) {
         const reste = (data.total_count || 0) - (data.done_count || 0)
-        note = reste > 0
-          ? this.escape(`Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${this.soutienNomValue}`)
-          : `${this.escape(`Cadeau ${this.soutienNomValue} débloqué : ${this.soutienCadeauValue}`)}<br><a class="spiral-closing-link" href="${this.escape(this.soutienUrlValue)}">Voir mon code</a>`
+        note = this.escape(`Plus que ${reste} étape${reste > 1 ? "s" : ""} avant le cadeau ${c.nom}`)
+      } else if (c && c.debloque) {
+        note = `${this.escape(`Cadeau ${c.nom} débloqué : ${c.intitule}`)}<br><a class="spiral-closing-link" href="${this.escape(c.url)}">Voir mon code</a>`
+      } else if (c) {
+        note = this.escape(`Le cadeau ${c.nom} attend ${c.a_raconter} compte${c.a_raconter > 1 ? "s" : ""} rendu${c.a_raconter > 1 ? "s" : ""} : touchez une étape passée pour la raconter`)
       }
       this.closingPointsTarget.innerHTML = note
       this.closingPointsTarget.hidden = !note
     }
+    this.closingTarget.classList.toggle("is-trophee", completed)
     this.closingTarget.hidden = false
     this.closingTarget.classList.remove("is-celebrating")
     void this.closingTarget.offsetWidth
     this.closingTarget.classList.add("is-celebrating")
-    if (data.score) this.updateScore(data.score)
-    await this.wait(reduced ? 0 : 1800)
+    await this.wait(reduced ? 0 : (completed ? 3200 : 1800))
 
     // 4. Puis « Où et quand » (US21). La bulle « Voir tout le chemin » vient après, l'e-mail à la visite suivante.
     if (data.next_step_id) this.askIntention(data.next_step_id)
@@ -431,6 +451,14 @@ export default class extends Controller {
       await this.wait(reduced ? 0 : 1500)
       window.Turbo ? window.Turbo.visit(data.parent_url) : (window.location.href = data.parent_url)
     }
+  }
+
+  // Une ligne de la carte de clôture : le texte, ou rien
+  setClosingLine(name, text) {
+    if (!this[`has${name.charAt(0).toUpperCase()}${name.slice(1)}Target`]) return
+    const el = this[`${name}Target`]
+    el.textContent = text || ""
+    el.hidden = !text
   }
 
   markDone(stepId) {
@@ -465,14 +493,12 @@ export default class extends Controller {
     if (step) this.showHint(step)
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
-    // Le champ de l'étape (29 octobre) : caché tant que l'étape n'était pas en cours, il se montre maintenant
+    // Le champ de l'étape (29 octobre) : caché tant que l'étape n'était pas en cours, il se montre maintenant.
+    // « Passer à la suite » n'arrive qu'après deux aides.
     const form = this.forStep(this.answerFormTargets, stepId)
     if (form) form.hidden = false
-
-    // Étape de type réponse, ou preuve requise : la fenêtre porte le formulaire, « C'est fait » devient « Passer à la suite » après deux aides
-    const isAnswer = !!(step && (step.kind === "reponse" || step.preuve))
-    this.completeButtonTarget.textContent = isAnswer ? "Passer à la suite" : "C'est fait"
-    this.completeButtonTarget.hidden = isAnswer && (step.aides || 0) < 2
+    this.completeButtonTarget.textContent = "Passer à la suite"
+    this.completeButtonTarget.hidden = !step || (step.aides || 0) < 2
 
     // Le bouton « Redécouper » vise l'étape précédente : il revient au prochain chargement
     if (this.hasSplitBoxTarget) this.splitBoxTarget.hidden = true
@@ -489,19 +515,6 @@ export default class extends Controller {
     item.classList.add(className)
     const label = item.querySelector("[data-overview-state]")
     if (label) label.textContent = state
-  }
-
-  // --- Score en version B (US16) : ne descend jamais
-
-  updateScore(score) {
-    if (!this.hasScoreTarget) return
-    this.scoreTarget.dataset.tier = score.palier
-    this.scoreTierTarget.textContent = score.palier_label
-    if (this.hasScorePointsTarget) this.scorePointsTarget.textContent = score.points_label
-    if (score.badges.length > 0) {
-      this.badgesTarget.textContent = score.badges.map(b => `Badge : ${b.toLowerCase()}`).join(" · ")
-      this.badgesTarget.hidden = false
-    }
   }
 
   // --- « Trop gros » (US10) : une étape plus petite s'insère avant celle-ci, puis la page se recharge

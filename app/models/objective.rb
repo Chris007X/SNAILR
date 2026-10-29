@@ -33,19 +33,36 @@ class Objective < ApplicationRecord
     end
   end
 
-  # Palmarès des défis (29 octobre) : les intitulés les plus terminés, en nombres, sans jamais classer une personne.
-  # Les intitulés sont regroupés sans accent ni casse ; « cette semaine » s'appuie sur la date de dernière mise à jour.
-  Palmares = Struct.new(:titre, :termines, :semaine, :en_chemin, keyword_init: true)
-  def self.palmares(limit: 10, since: 7.days.ago)
-    rows = where(status: %w[completed in_progress]).pluck(:title, :status, :updated_at)
-    rows.group_by { |title, _, _| ObjectifRecommande.normalize(title) }.map do |_, items|
-      Palmares.new(
-        titre: items.first[0],
-        termines: items.count { |_, status, _| status == "completed" },
-        semaine: items.count { |_, status, at| status == "completed" && at >= since },
-        en_chemin: items.count { |_, status, _| status == "in_progress" }
-      )
-    end.sort_by { |p| [-p.termines, -p.en_chemin, p.titre] }.first(limit)
+  # Un défi terminé avec ses preuves (29 octobre) : chaque étape de la spirale a son compte rendu accepté.
+  # C'est ce qui débloque le cadeau d'une marque. Les étapes passées sans compte rendu peuvent le recevoir après coup.
+  def prouve?
+    completed? && top_steps.all?(&:prouvee?)
+  end
+
+  def etapes_a_raconter
+    top_steps.sorted.reject(&:prouvee?)
+  end
+
+  # Le trophée d'un défi terminé (29 octobre) : un par défi, nommé d'après sa catégorie
+  TROPHEES = {
+    "apprendre" => ["📚", "Trophée Savoir"],
+    "bouger" => ["🏃", "Trophée Mouvement"],
+    "creer" => ["🎨", "Trophée Création"],
+    "avenir" => ["🧭", "Trophée Cap"],
+    "chez-soi" => ["🏡", "Trophée Maison"],
+    "lien" => ["🤝", "Trophée Entourage"]
+  }.freeze
+  TROPHEE_DEFAUT = ["🏆", "Trophée Défi"].freeze
+
+  def trophee_emoji
+    (TROPHEES[categorie] || TROPHEE_DEFAUT).first
+  end
+
+  # Le défi vient d'être terminé : son trophée, son bilan « Votre parcours », sa date. Une seule fois.
+  def terminer!
+    return if trophee.present?
+
+    update!(trophee: (TROPHEES[categorie] || TROPHEE_DEFAUT).last, bilan: BilanRedacteur.new(self).call, termine_at: Time.current)
   end
 
   # Les défis à la une (29 octobre) : les intitulés les plus choisis ces derniers jours, en nombres

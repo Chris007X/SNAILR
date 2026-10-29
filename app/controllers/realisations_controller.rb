@@ -7,7 +7,7 @@ class RealisationsController < ApplicationController
     @en_cours = @en_cours.reject(&:failed?)
     @etapes_faites = Step.joins(:objective).where(objectives: { user_id: current_user.id }, done: true).count
     @palier_label = current_user.variant_b? ? Scoring.tier_label(current_user.total_xp) : nil
-    # Volet « Palmarès » : les défis, jamais les personnes
-    @palmares = Objective.palmares if params[:vue] == "palmares"
+    # Volet « Trophées » (29 octobre) : un trophée par défi terminé, avec son parcours ; le Palmarès n'existe plus
+    @trophees = params[:vue] == "trophees"
   end
 end

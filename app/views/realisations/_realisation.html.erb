@@ -20,10 +20,17 @@
             <span class="list-title"><%= step.title %></span>
             <span class="list-meta"><%= step.done_at ? "Faite le #{day_label(step.done_at)}" : "Faite" %></span>
             <% if (reponse = step.reponse_acceptee) %>
+              <%# Le compte rendu, son lien, le mot de l'app et la piste (29 octobre) : à relire %>
               <ul class="list realisation-reponse" aria-label="<%= step.reponse? ? "Votre réponse" : "Ce que vous avez fait" %>">
                 <% step.champs_list.each_with_index do |label, i| %>
+                  <% next if reponse.contenus[i].blank? %>
                   <li class="list-meta"><%= label %> : <%= reponse.contenus[i] %></li>
                 <% end %>
+                <% if reponse.lien.present? %>
+                  <li class="list-meta">Lien : <%= link_to reponse.lien_label, reponse.lien, target: "_blank", rel: "noopener" %><%= " · #{reponse.lien_duree_label}" if reponse.lien_duree_label %></li>
+                <% end %>
+                <% if reponse.mot.present? %><li class="list-meta realisation-mot"><%= reponse.mot %></li><% end %>
+                <% if reponse.piste.present? %><li class="list-meta">Une piste : <%= reponse.piste %></li><% end %>
               </ul>
             <% end %>
             <% subs = step.substeps.sorted.select(&:done) %>

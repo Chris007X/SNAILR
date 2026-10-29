@@ -43,10 +43,6 @@ module Scoring
     principal ? total * 2 : total
   end
 
-  def self.preuve_requise?(step)
-    !step.sub? && step.position >= PROOF_FROM_POSITION
-  end
-
   def self.points_for(step)
     base = POINTS_PER_POSITION * step.position
     base /= 2 if step.sub?

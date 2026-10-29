@@ -39,8 +39,9 @@ module MarquePartenaire
     end
 
     # Le cadeau est débloqué dès qu'un des défis soutenus est terminé
+    # Débloqué par un défi soutenu terminé avec ses preuves (29 octobre) : chaque étape racontée
     def debloquee_par?(user)
-      user.objectives.where(status: :completed).any? { |o| soutient?(o.title) }
+      user.objectives.where(status: :completed).any? { |o| soutient?(o.title) && o.prouve? }
     end
 
     # L'état de chaque défi soutenu pour une personne : son défi terminé, sinon en cours, sinon rien
@@ -49,8 +50,9 @@ module MarquePartenaire
       defis_soutenus.map do |titre|
         cle = ObjectifRecommande.normalize(titre)
         pareils = miens.select { |o| ObjectifRecommande.normalize(o.title) == cle }
-        objective = pareils.find(&:completed?) || pareils.first
-        { titre: titre, objective: objective, etat: objective&.status }
+        objective = pareils.find(&:prouve?) || pareils.find(&:completed?) || pareils.first
+        { titre: titre, objective: objective, etat: objective&.status, prouve: objective&.prouve? || false,
+          a_raconter: (objective&.completed? ? objective.etapes_a_raconter.size : 0) }
       end
     end
 

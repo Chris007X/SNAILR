@@ -9,31 +9,44 @@
     </div>
   </header>
 
-  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Palmarès », les défis les plus terminés, jamais les personnes %>
+  <%# Deux volets (29 octobre) : « Moi », ma progression ; « Trophées », un par défi terminé, avec son parcours %>
   <nav class="segmented" aria-label="Volet">
-    <%= link_to "Moi", realisations_path, class: "segmented-item#{" is-active" unless @palmares}", aria: { current: (@palmares ? nil : "page") } %>
-    <%= link_to "Palmarès", realisations_path(vue: "palmares"), class: "segmented-item#{" is-active" if @palmares}", aria: { current: (@palmares ? "page" : nil) } %>
+    <%= link_to "Moi", realisations_path, class: "segmented-item#{" is-active" unless @trophees}", aria: { current: (@trophees ? nil : "page") } %>
+    <%= link_to "Trophées", realisations_path(vue: "trophees"), class: "segmented-item#{" is-active" if @trophees}", aria: { current: (@trophees ? "page" : nil) } %>
   </nav>
 
-  <% if @palmares %>
-    <p class="card-text">Les défis que les gens terminent le plus, en nombre. Personne n'est classé, seuls les défis le sont.</p>
-    <% if @palmares.empty? %>
-      <p class="note">Aucun défi terminé pour l'instant.</p>
+  <% if @trophees %>
+    <p class="card-text">Un trophée par défi terminé, avec votre parcours : ce que vous avez fait, dans vos mots.</p>
+    <% if @termines.empty? %>
+      <section class="card trophee trophee--vide">
+        <span class="trophee-emoji" aria-hidden="true">🏆</span>
+        <span class="trophee-text">
+          <span class="card-title">Votre premier trophée arrive avec votre premier défi terminé.</span>
+          <span class="card-text">Une étape à la fois, et la fête à la fin.</span>
+        </span>
+      </section>
     <% else %>
-      <ol class="list palmares">
-        <% @palmares.each_with_index do |p, i| %>
-          <li class="card palmares-row">
-            <span class="palmares-rank" aria-hidden="true"><%= i + 1 %></span>
-            <span class="palmares-text">
-              <span class="card-title"><%= p.titre %></span>
-              <span class="list-meta">
-                <%= [(p.termines.positive? ? "#{p.termines} fois terminé" : nil), (p.semaine.positive? ? "#{p.semaine} cette semaine" : nil), (p.en_chemin.positive? ? "#{p.en_chemin} en chemin" : nil)].compact.join(" · ") %>
-              </span>
+      <ul class="list trophees">
+        <% @termines.sort_by { |o| -(o.termine_at || o.updated_at).to_i }.each do |o| %>
+          <li class="card trophee">
+            <span class="trophee-emoji" aria-hidden="true"><%= o.trophee_emoji %></span>
+            <span class="trophee-text">
+              <span class="trophee-nom"><%= o.trophee.presence || Objective::TROPHEE_DEFAUT.last %></span>
+              <span class="card-title"><%= o.title %></span>
+              <span class="list-meta"><%= o.termine_at ? "Terminé le #{day_label(o.termine_at)}" : "Terminé" %><%= " · #{o.top_steps.count} étapes" if o.top_steps.count > 1 %><%= " · chaque étape racontée" if o.top_steps.any? && o.prouve? %></span>
+              <% if o.bilan.present? %><span class="trophee-bilan"><%= o.bilan %></span><% end %>
+              <% if !current_user.mineur? && (marque = MarquePartenaire.pour_defi(o.title)) %>
+                <% if o.prouve? %>
+                  <%= link_to "Cadeau #{marque.nom} : voir mon code", partenaire_path(marque), class: "trophee-cadeau" %>
+                <% else %>
+                  <% n = o.etapes_a_raconter.size %>
+                  <%= link_to "Cadeau #{marque.nom} : #{n} étape#{"s" if n > 1} à raconter", objective_path(o), class: "trophee-cadeau" %>
+                <% end %>
+              <% end %>
             </span>
-            <%= link_to "Je me lance", accueil_path(objectif: p.titre), class: "palmares-go" %>
           </li>
         <% end %>
-      </ol>
+      </ul>
     <% end %>
   <% else %>
   <%# Pas de monnaie : le palier nommé, les étapes faites, les défis terminés (29 octobre) %>

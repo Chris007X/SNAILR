@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_190000) do
   end
 
   create_table "objectives", force: :cascade do |t|
+    t.text "bilan"
     t.string "categorie"
     t.datetime "created_at", null: false
     t.text "description"
@@ -60,7 +61,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_190000) do
     t.boolean "principal", default: false, null: false
     t.integer "progress", default: 0
     t.string "status", default: "in_creation"
+    t.datetime "termine_at"
     t.string "title"
+    t.string "trophee"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["partage"], name: "index_objectives_on_partage"
@@ -108,6 +111,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_190000) do
     t.text "aide"
     t.jsonb "contenus", default: [], null: false
     t.datetime "created_at", null: false
+    t.string "lien"
+    t.integer "lien_duree"
+    t.string "lien_titre"
+    t.text "mot"
+    t.text "piste"
+    t.boolean "relue", default: true, null: false
     t.bigint "step_id", null: false
     t.string "verdict", null: false
     t.index ["step_id"], name: "index_reponses_on_step_id"

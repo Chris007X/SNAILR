@@ -978,7 +978,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .partner-item-points { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; &.is-ok { color: $indigo; } }
 .partner-page .partner-logo--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
 
-// Volets « Moi » et « Palmarès » (29 octobre) : piste en creux, volet actif en relief
+// Volets « Moi » et « Trophées » (29 octobre) : piste en creux, volet actif en relief
 .segmented {
   display: flex;
   gap: 6px;
@@ -1002,24 +1002,26 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   }
 }
 
-.palmares { gap: 12px; }
-.palmares-row { flex-direction: row; align-items: center; gap: 14px; }
-.palmares-rank {
+// Les trophées (29 octobre) : un par défi terminé, l'emblème en creux, le parcours dessous
+.trophees { gap: 12px; }
+.trophee { flex-direction: row; align-items: flex-start; gap: 14px; }
+.trophee-emoji {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   flex-shrink: 0;
-  font-family: $font-display;
-  font-weight: 700;
-  color: $indigo;
+  font-size: 1.625rem;
   background: $nacre-bg;
   box-shadow: $inset-neu-sm;
 }
-.palmares-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.palmares-go { font-size: 0.9375rem; font-weight: 700; color: $indigo; text-decoration: none; white-space: nowrap; }
+.trophee-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.trophee-nom { font-family: $font-display; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $amber; }
+.trophee-bilan { font-size: 0.9375rem; line-height: 1.5; color: $ink; margin-top: 4px; }
+.trophee-cadeau { font-size: 0.9375rem; font-weight: 700; color: $indigo; text-decoration: none; margin-top: 4px; }
+.realisation-mot { color: $indigo; font-weight: 600; }
 
 // Sélecteurs et zones de texte en creux
 .select, .intention-field input, .intention-field textarea, .answer-form textarea, .field-card input {
@@ -1092,6 +1094,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .proposition-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .proposition-fields { display: flex; gap: 10px; }
 .proposition-fields .intention-field { flex: 1 1 0; min-width: 0; }
+.proposition-fields { align-items: flex-end; }
+.proposition-submit { width: auto; flex: 0 0 auto; }
+.propositions-miennes { gap: 4px; margin-top: 4px; }
+.propositions-miennes .list-title { color: $ink; font-weight: 600; }
 .propositions { gap: 10px; margin-top: 6px; }
 .proposition {
   @include glass($radius-m);

@@ -32,10 +32,17 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_select "#explorer-list-apprendre .search-partner.soutien[href=?]", partenaire_path("clavier-et-co"), 2
   end
 
-  test "soumettre un défi est réservé aux majeurs, voter est ouvert, et au seuil la proposition entre dans Explorer ; tout se fait depuis Mes défis" do
+  test "proposer un défi est réservé aux majeurs, depuis Mes défis ; voter se fait dans Explorer, et au seuil le défi entre dans le catalogue" do
+    get objectives_path
+    assert_select "#soumettre:not([open]) .card-title", "Proposer un défi"
+    assert_select "#soumettre select[name='proposition[kind]']", 0, "plus de choix défi / étape"
+    assert_select "#soumettre .note", /réservé aux personnes de 18 ans/
+    get explorer_path
+    assert_select "#explorer-propositions", 0, "rien à voter : pas de volet"
+
     post propositions_path, params: { proposition: { title: "Apprendre à jongler", categorie: "bouger", kind: "defi" } }
     assert_redirected_to objectives_path(anchor: "soumettre")
-    assert_equal 0, Proposition.count, "une personne mineure ne soumet pas"
+    assert_equal 0, Proposition.count, "une personne mineure ne propose pas"
 
     @user.update!(majeur: true)
     post propositions_path, params: { proposition: { title: "Apprendre à jongler", categorie: "bouger", kind: "defi" } }
@@ -43,13 +50,20 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     assert_equal 1, proposition.votes_count, "qui propose vote"
     assert_equal "en_vote", proposition.status
 
-    get objectives_path
-    assert_select "#proposition-#{proposition.id} .list-title", "Apprendre à jongler"
-    assert_select "#proposition-#{proposition.id} .list-meta", /Défi · Bouger · encore 9 votes/
-    assert_select "#proposition-#{proposition.id} .vote-button.is-voted .vote-count", "1"
+    follow_redirect!
+    assert_select "#soumettre[open] .propositions-miennes li", /Apprendre à jongler · 1 vote, encore 9/
+    assert_select "#soumettre .vote-button", 0, "les votes ne sont pas dans Mes défis"
 
-    # Mon second vote retire le premier
+    get explorer_path
+    assert_select "#explorer-propositions .explorer-count", "1"
+    assert_select "#proposition-#{proposition.id} .list-title", "Apprendre à jongler"
+    assert_select "#proposition-#{proposition.id} .list-meta", /Bouger · encore 9 votes/
+    assert_select "#proposition-#{proposition.id} .vote-button.is-voted .vote-count", "1"
+    assert_select "#soumettre", 0, "proposer vit dans Mes défis"
+
+    # Mon second vote retire le premier, et je reste dans Explorer
     post vote_proposition_path(proposition)
+    assert_redirected_to explorer_path(anchor: "proposition-#{proposition.id}")
     assert_equal 0, proposition.reload.votes_count
 
     # Neuf autres personnes, puis moi : dix voix, acceptée, dans la catégorie Bouger
@@ -57,12 +71,13 @@ class PropositionsTest < ActionDispatch::IntegrationTest
     proposition.update!(votes_count: proposition.votes.count)
     post vote_proposition_path(proposition)
     assert proposition.reload.acceptee?
-    get objectives_path
-    assert_select "#proposition-#{proposition.id}", 0, "plus dans la liste des votes"
+    assert_redirected_to explorer_path(anchor: "explorer-bouger")
     get explorer_path
-    assert_select "#soumettre", 0, "soumettre vit dans Mes défis"
+    assert_select "#explorer-propositions", 0, "plus rien à voter"
     assert_select "#explorer-list-bouger .explorer-item", { text: "Apprendre à jongler", count: 1 }
     assert_select "form[action=?] input[name=source][value=communaute]", objectives_path
+    get objectives_path
+    assert_select ".propositions-miennes li", /Apprendre à jongler · dans Explorer/
 
     assert_equal "proposition_soumise", Event.where(name: "proposition_soumise").last.name
     assert Event.where(name: "proposition_votee").last.properties["acceptee"]

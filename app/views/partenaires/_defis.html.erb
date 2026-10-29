@@ -5,7 +5,12 @@
       <span class="defi-soutenu-titre"><%= e[:titre] %></span>
       <% case e[:etat] %>
       <% when "completed" %>
-        <span class="defi-etat is-done">✓ Terminé</span>
+        <% if e[:prouve] %>
+          <span class="defi-etat is-done">✓ Terminé</span>
+        <% else %>
+          <%# Terminé, mais des étapes passées sans compte rendu (29 octobre) : les raconter débloque le cadeau %>
+          <%= link_to "Terminé · #{e[:a_raconter]} étape#{"s" if e[:a_raconter] > 1} à raconter", objective_path(e[:objective]), class: "btn-small" %>
+        <% end %>
       <% when "in_progress" %>
         <%= link_to "Reprendre", objective_path(e[:objective]), class: "btn-small" %>
       <% else %>

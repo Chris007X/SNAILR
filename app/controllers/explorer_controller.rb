@@ -5,8 +5,11 @@ class ExplorerController < ApplicationController
     @categories = ObjectifRecommande.categories
     @objective = current_user.objectives.new
     @tendances = Objective.tendances
-    # Les propositions acceptées par les votes rejoignent leur catégorie ; soumettre et voter se font dans Mes défis
+    # Les propositions acceptées par les votes rejoignent leur catégorie ; celles en attente se votent ici (29 octobre),
+    # proposer se fait depuis Mes défis
     @acceptees = Proposition.acceptees.group_by(&:categorie)
+    @propositions = Proposition.en_vote.limit(20)
+    @votees = current_user.persisted? ? PropositionVote.where(user: current_user).pluck(:proposition_id).to_set : Set.new
     # Les défis soutenus par une marque (minorité choisie du catalogue), jamais pour une personne mineure (règle de l'US17)
     @defis_soutenus = current_user.mineur? ? [] : MarquePartenaire.defis_soutenus
     @soutiens = @defis_soutenus.to_h { |titre, m| [ObjectifRecommande.normalize(titre), m] }

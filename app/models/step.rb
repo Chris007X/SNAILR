@@ -52,9 +52,18 @@ class Step < ApplicationRecord
     reponse? ? ["Votre réponse"] : ["Ce que j'ai fait"]
   end
 
-  # Une étape de type réponse, ou une étape à partir de la troisième : le compte rendu relu par l'app vaut preuve (29 octobre)
-  def preuve_requise?
-    reponse? || Scoring.preuve_requise?(self)
+  # Une étape se finit par son compte rendu, relu par l'app (29 octobre) : c'est sa preuve. Une sous-étape aussi.
+  # Une étape faite sans compte rendu accepté (« Passer à la suite ») reste faite, mais n'est pas prouvée.
+  def prouvee?
+    return substeps.all?(&:prouvee?) if substeps.any? && reponses.acceptees.none?
+
+    reponses.acceptees.exists?
+  end
+
+  # Un lien est attendu quand l'étape parle de lire, regarder, écouter, filmer ou publier quelque chose (29 octobre)
+  LIEN_ATTENDU = /\b(lire|lis|lisez|lecture|article|livre|regarder|regardez|visionner|vid[ée]o|filmer|filmez|film|podcast|écouter|écoutez|publier|publiez|poster|postez|site|page web|tutoriel|tuto|cours en ligne|documentaire|conférence|interview|épisode)\b/i
+  def lien_attendu?
+    kind == "lecture" || title.to_s.match?(LIEN_ATTENDU)
   end
 
   def reponse_acceptee

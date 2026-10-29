@@ -329,6 +329,28 @@
 
   .answer-help { font-size: 1rem; color: $ink; line-height: 1.45; }
   .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
+  // Le lien (29 octobre) : replié derrière une ligne, ouvert quand l'étape parle de lire ou de regarder
+  .answer-link {
+    summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: $indigo;
+      &::-webkit-details-marker { display: none; }
+      &::before { content: "+ "; }
+    }
+    &[open] summary::before { content: "– "; }
+    .answer-link-hint { font-weight: 500; color: $ink-soft; }
+    .intention-field { margin-top: 8px; }
+    input[type="url"] { width: 100%; font-weight: 400; }
+  }
+
+  // Après coup : le lien, le mot de l'app et la piste restent lisibles
+  .answer-lien { font-size: 0.9375rem; color: $ink-soft; a { color: $indigo; font-weight: 600; } }
+  .answer-mot { font-size: 1rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .answer-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
 }
 
 // Bulle d'aide (une seule fois)
@@ -409,7 +431,7 @@
   .step-timer-hint { font-size: 0.875rem; color: $ink-soft; text-align: center; }
 }
 
-.step-actions .btn-already, .step-actions .btn-stop { align-self: center; }
+.step-actions .btn-stop { align-self: center; }
 
 // La fête : la carte de clôture arrive en relief avec sa coche et les points gagnés
 .spiral-closing {
@@ -431,16 +453,49 @@
   }
 
   .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
+  .spiral-closing-mot { font-size: 1.0625rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .spiral-closing-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
+  .spiral-closing-trophee { font-family: $font-display; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $amber; }
+  .spiral-closing-bilan { font-size: 1rem; line-height: 1.5; color: $ink; }
+  .spiral-closing-trophees { align-self: center; }
 
   &.is-celebrating { animation: celebrate 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
   &.is-celebrating .spiral-closing-check { animation: celebrate-check 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.1s both; }
+
+  // Le défi terminé (29 octobre) : le trophée en grand, des confettis sur la carte
+  position: relative;
+  overflow: hidden;
+  &.is-trophee .spiral-closing-check { width: 72px; height: 72px; font-size: 2.25rem; background: linear-gradient(135deg, #FFD36E 0%, $amber 100%); }
+  .spiral-confetti { position: absolute; inset: 0; pointer-events: none; }
+  .spiral-confetti i {
+    position: absolute;
+    top: -12px;
+    left: calc(4% + var(--i) * 6.8%);
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    opacity: 0;
+    background: $amber;
+    &:nth-child(3n) { background: $indigo; }
+    &:nth-child(3n + 1) { background: #FFD36E; width: 6px; height: 6px; border-radius: 50%; }
+  }
+  &.is-trophee.is-celebrating .spiral-confetti i {
+    animation: confetti 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+    animation-delay: calc(var(--i) * 0.07s);
+  }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(260px) rotate(calc(var(--i) * 90deg)); opacity: 0; }
 }
 
 @keyframes celebrate { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes celebrate-check { 0% { transform: scale(0.3) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check { animation: none; }
+  .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check, .spiral-closing.is-trophee.is-celebrating .spiral-confetti i { animation: none; }
 }
 
 // L'avant-goût pendant l'attente (29 octobre) : l'étape 1 dès qu'elle arrive

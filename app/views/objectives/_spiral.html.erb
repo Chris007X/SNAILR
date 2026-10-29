@@ -63,13 +63,11 @@
   <% progress = (done_count * 100.0 / steps.size).round %>
   <% steps_json = steps.map { |s|
        { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind, duration: s.duration_min.to_i,
-         aides: s.aides_count, essais: s.reponses.count, preuve: s.preuve_requise?,
+         aides: s.aides_count, essais: s.reponses.count,
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
 
-  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>"
-       data-spiral-soutien-nom-value="<%= soutien&.nom %>" data-spiral-soutien-cadeau-value="<%= soutien&.intitule %>"
-       data-spiral-soutien-url-value="<%= soutien ? partenaire_path(soutien) : "" %>">
+  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>">
 
     <div class="spiral-stage">
       <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
@@ -90,12 +88,11 @@
     </div>
 
     <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
-        « C'est fait » ne vaut que pour une étape, jamais pour le défi entier. %>
+        Chaque étape se finit par son compte rendu (29 octobre) ; « Passer à la suite » n'arrive qu'après deux aides, et ne vaut que pour une étape. %>
     <div class="actions-holder" data-spiral-target="actionsHolder" hidden>
       <% minutee = current && !current.reponse? && current.duration_min.to_i.positive? %>
-      <% preuve = current&.preuve_requise? %>
       <div class="step-actions" data-spiral-target="actions"<%= " hidden" unless current %>>
-        <%# « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, « C'est fait » vient quand c'est fait %>
+        <%# « Je commence » (29 octobre) : un minuteur sur la durée de l'étape, le compte rendu vient quand c'est fait %>
         <div class="step-timer" data-spiral-target="timer" hidden>
           <span class="step-timer-time" data-spiral-target="timerTime">00:00</span>
           <span class="step-timer-hint" data-spiral-target="timerHint">Ça tourne. Revenez quand c'est fait.</span>
@@ -107,11 +104,7 @@
         <button type="button" class="btn-primary btn-complete"
                 data-spiral-target="completeButton"
                 data-action="spiral#complete"
-                data-step-id="<%= current&.id %>"<%= " hidden" if minutee || (preuve && current.aides_count < 2) %>><%= preuve ? "Passer à la suite" : "C'est fait" %></button>
-        <button type="button" class="btn-text btn-already"
-                data-spiral-target="alreadyButton"
-                data-action="spiral#complete"
-                data-step-id="<%= current&.id %>"<%= " hidden" unless minutee && !preuve %>>C'est déjà fait</button>
+                data-step-id="<%= current&.id %>"<%= " hidden" if current.nil? || current.aides_count < 2 %>>Passer à la suite</button>
         <button type="button" class="btn-text btn-stop"
                 data-spiral-target="stopButton"
                 data-action="spiral#stopTimer"
@@ -185,25 +178,23 @@
     </div>
 
     <%# Bandeau de clôture (US04) %>
+    <%# La fête (29 octobre) : une étape faite a le mot de l'app et une piste ; un défi terminé a son trophée, son parcours, son cadeau %>
     <div class="card spiral-closing" role="status" data-spiral-target="closing" hidden>
-      <span class="spiral-closing-check" aria-hidden="true">✓</span>
+      <div class="spiral-confetti" aria-hidden="true"><% 14.times do |i| %><i style="--i: <%= i %>"></i><% end %></div>
+      <span class="spiral-closing-check" data-spiral-target="closingCheck" aria-hidden="true">✓</span>
       <p class="card-title" data-spiral-target="closingTitle">Étape faite.</p>
+      <p class="spiral-closing-trophee" data-spiral-target="closingTrophee" hidden></p>
+      <p class="spiral-closing-mot" data-spiral-target="closingMot" hidden></p>
+      <p class="spiral-closing-bilan" data-spiral-target="closingBilan" hidden></p>
       <p class="spiral-closing-points" data-spiral-target="closingPoints" hidden></p>
-      <p class="card-text">Rien d'autre à faire aujourd'hui.</p>
+      <p class="spiral-closing-piste" data-spiral-target="closingPiste" hidden></p>
+      <p class="card-text" data-spiral-target="closingText">Rien d'autre à faire aujourd'hui.</p>
+      <%= link_to "Voir mes trophées", realisations_path(vue: "trophees"), class: "btn-secondary spiral-closing-trophees", hidden: true, data: { spiral_target: "closingLink" } %>
     </div>
 
-    <%# Palier et badges, version B seulement (US16) ; la variante vient du propriétaire, le partiel est aussi diffusé hors requête %>
+    <%# Le palier et les badges ne s'affichent plus sur la spirale (29 octobre) : le palier est celui de la personne, pas du défi,
+        et il déroutait sur un défi à peine commencé. Il reste sur Réalisations. Les points sont une mesure interne. %>
     <% if objective.user.variant_b? %>
-      <% score = Scoring.summary(objective.user, done_count) %>
-      <div class="score" data-spiral-target="score" data-tier="<%= score[:palier] %>">
-        <%# Le palier, sans chiffre (modèle défis soutenus : les points sont une mesure interne), mène à Réalisations %>
-        <%= link_to realisations_path, class: "tier score-tier", title: "Voir mes réalisations" do %>
-          <span class="tier-dot" aria-hidden="true"></span>
-          <span class="tier-name" data-spiral-target="scoreTier"><%= score[:palier_label] %></span>
-        <% end %>
-        <p class="score-badges" data-spiral-target="badges" aria-live="polite"<%= " hidden" if score[:badges].empty? %>><%= score[:badges].map { |b| "Badge : #{b.downcase}" }.join(" · ") %></p>
-      </div>
-
       <%# Offres partenaires (US17) : version B, accord donné, jamais mineur, seuil de points atteint, catalogue fourni par les partenaires %>
       <% offres = Offre.pour(objective, objective.user) %>
       <% if offres.any? %>
@@ -314,25 +305,43 @@
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
 
-              <%# Un champ dans chaque étape (US24, étendu le 29 octobre) : une réponse, ou le compte rendu de ce qui a été fait, relu par l'app.
-                  Facultatif aux étapes 1 et 2 ; à partir de l'étape 3, c'est la preuve : « C'est fait » passe par là. %>
+              <%# Le compte rendu de l'étape (US24, étendu le 29 octobre à toute étape) : une réponse aux champs, ou ce qui a été fait,
+                  avec parfois un lien. Relu par l'app, c'est ce qui finit l'étape et ce qui la prouve.
+                  Une étape passée sans compte rendu peut le recevoir après coup. %>
+              <% acceptee = step.reponse_acceptee %>
               <% last = step.reponses.order(:created_at).last %>
-              <% if step.reponse? || !step.done || last&.verdict == "acceptee" %>
-                <% obligatoire = step.preuve_requise? %>
-                <form class="answer-form<%= " answer-form--note" unless step.reponse? %>" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
-                      data-action="submit->spiral#sendAnswer"<%= " data-done" if step.done %><%= " hidden" if !step.done && step != current && !step.reponse? %>>
+              <% apres_coup = step.done && acceptee.nil? %>
+              <% if step.reponse? || !step.done || apres_coup || acceptee %>
+                <form class="answer-form<%= " answer-form--note" unless step.reponse? %><%= " answer-form--apres-coup" if apres_coup %>" data-spiral-target="answerForm" data-step-id="<%= step.id %>"
+                      data-action="submit->spiral#sendAnswer"<%= " data-done" if acceptee %><%= " hidden" if !step.done && step != current && !step.reponse? %>>
                   <% step.champs_list.each_with_index do |label, i| %>
                     <label class="intention-field">
-                      <span><%= label %><%= " · facultatif" unless obligatoire || step.done %><%= " · votre preuve" if obligatoire && !step.reponse? && !step.done %></span>
-                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if step.done %>
-                                placeholder="<%= step.reponse? ? "" : "En une phrase : ce que vous avez fait, où, combien de temps…" %>"><%= last&.contenus&.dig(i) %></textarea>
+                      <span><%= label %><%= " · à ajouter" if apres_coup %></span>
+                      <textarea name="contenus[]" rows="2" maxlength="<%= Reponse::MAX_LENGTH %>"<%= " readonly" if acceptee %>
+                                placeholder="<%= step.reponse? ? "" : "Un détail concret : un titre, un lieu, une durée, ce que vous en retenez…" %>"><%= (acceptee || last)&.contenus&.dig(i) %></textarea>
                     </label>
                   <% end %>
-                  <p class="feedback answer-help" role="status" data-spiral-target="answerHelp" data-step-id="<%= step.id %>"<%= " hidden" if last&.aide.blank? || step.done %>><%= last&.aide unless step.done %></p>
-                  <% unless step.done %>
+                  <% if acceptee %>
+                    <% if acceptee.lien.present? %>
+                      <p class="answer-lien">Lien : <%= link_to acceptee.lien_label, acceptee.lien, target: "_blank", rel: "noopener" %><%= " · #{acceptee.lien_duree_label}" if acceptee.lien_duree_label %></p>
+                    <% end %>
+                    <% if acceptee.mot.present? %><p class="answer-mot"><%= acceptee.mot %></p><% end %>
+                    <% if acceptee.piste.present? %><p class="answer-piste">Une piste : <%= acceptee.piste %></p><% end %>
+                  <% else %>
+                    <%# Le lien (29 octobre) : ouvert quand l'étape parle de lire, regarder ou publier ; sinon replié, toujours là %>
+                    <details class="answer-link"<%= " open" if step.lien_attendu? || last&.lien.present? %>>
+                      <summary>Ajouter un lien <span class="answer-link-hint">(article, vidéo, document…)</span></summary>
+                      <label class="intention-field">
+                        <span class="visually-hidden">Adresse du lien</span>
+                        <input type="url" name="lien" inputmode="url" autocomplete="off" placeholder="https://…" value="<%= last&.lien %>">
+                      </label>
+                    </details>
+                    <p class="feedback answer-help" role="status" data-spiral-target="answerHelp" data-step-id="<%= step.id %>"<%= " hidden" if last&.aide.blank? %>><%= last&.aide %></p>
                     <div class="intention-actions">
-                      <button type="button" class="btn-text answer-skip" data-action="spiral#skipAnswer" data-step-id="<%= step.id %>"<%= " hidden" if step.aides_count < 2 %>>Passer à la suite</button>
-                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>><%= step.reponse? ? "Envoyer ma réponse" : (obligatoire ? "Envoyer et valider" : "Envoyer") %></button>
+                      <% unless apres_coup %>
+                        <button type="button" class="btn-text answer-skip" data-action="spiral#skipAnswer" data-step-id="<%= step.id %>"<%= " hidden" if step.aides_count < 2 %>>Passer à la suite</button>
+                      <% end %>
+                      <button type="submit" class="btn-primary" style="width: auto" data-spiral-target="answerSubmit" data-step-id="<%= step.id %>"<%= " hidden" if step.reponses.count >= Reponse::MAX_PER_STEP %>><%= step.reponse? ? "Envoyer ma réponse" : (apres_coup ? "Envoyer" : "Envoyer et valider") %></button>
                     </div>
                   <% end %>
                 </form>

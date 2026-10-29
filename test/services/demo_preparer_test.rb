@@ -17,6 +17,7 @@ class DemoPreparerTest < ActiveSupport::TestCase
     assert_equal 2, piano.current_step.position
     courir = user.objectives.find_by(title: "Courir 5 kilomètres sans m'arrêter")
     assert_equal 4, courir.top_steps.where(done: true).count
+    assert courir.top_steps.where(done: true).all?(&:prouvee?), "chaque étape faite a son compte rendu : le cadeau se débloque en direct"
     assert_equal 5, courir.current_step.position
     assert_equal "Foulée", MarquePartenaire.pour_defi(courir.title).nom
     assert_match %r{\Ahttp://localhost:3000/r/.+/ouvrir\z}, resultat.lien

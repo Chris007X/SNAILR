@@ -33,6 +33,8 @@ class DemoPreparer
 
       points = Scoring.points_for(step)
       step.update!(done: true, done_at: (faites - i).days.ago, xp_reward: points)
+      # Chaque étape faite a son compte rendu accepté (29 octobre) : c'est ce qui prouve le défi et débloque le cadeau
+      step.reponses.create!(contenus: ["Fait en #{step.duration_min.to_i.positive? ? step.duration_min : 15} minutes, sans difficulté particulière."], verdict: "acceptee")
       user.update!(total_xp: user.total_xp + points)
     end
     objective.refresh_progress!

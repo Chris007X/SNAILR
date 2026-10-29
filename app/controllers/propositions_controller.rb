@@ -1,4 +1,4 @@
-# Soumettre un défi ou une étape, et voter (29 octobre). Les propositions vivent dans Mes défis.
+# Proposer un défi (29 octobre), depuis Mes défis ; voter, depuis Explorer. Une voix par personne.
 class PropositionsController < ApplicationController
   def create
     if current_user.mineur?
@@ -9,7 +9,7 @@ class PropositionsController < ApplicationController
     if proposition.save
       proposition.vote_by!(current_user)
       Event.track(current_user, "proposition_soumise", proposition_id: proposition.id, kind: proposition.kind, categorie: proposition.categorie)
-      redirect_to objectives_path(anchor: "soumettre"), notice: "Proposé : « #{proposition.title.truncate(40)} ». Il entre dans Explorer à #{Proposition::SEUIL} votes."
+      redirect_to objectives_path(anchor: "soumettre"), notice: "Proposé : « #{proposition.title.truncate(40)} ». À #{Proposition::SEUIL} votes dans Explorer, il entre dans le catalogue."
     else
       redirect_to objectives_path(anchor: "soumettre"), alert: proposition.errors.full_messages.first
     end
@@ -19,8 +19,8 @@ class PropositionsController < ApplicationController
     proposition = Proposition.find(params[:id])
     proposition.vote_by!(current_user)
     Event.track(current_user, "proposition_votee", proposition_id: proposition.id, votes: proposition.votes_count, acceptee: proposition.acceptee?)
-    notice = proposition.acceptee? ? "« #{proposition.title.truncate(40)} » entre dans Explorer !" : nil
-    redirect_to objectives_path(anchor: "proposition-#{proposition.id}"), notice: notice
+    notice = proposition.acceptee? ? "« #{proposition.title.truncate(40)} » entre dans le catalogue." : nil
+    redirect_to explorer_path(anchor: (proposition.acceptee? ? "explorer-#{proposition.categorie || "propositions"}" : "proposition-#{proposition.id}")), notice: notice
   end
 
   private

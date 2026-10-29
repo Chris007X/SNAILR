@@ -12,6 +12,8 @@ module ActiveSupport
 
     # Le catalogue pré-découpé (29 octobre) ne s'applique pas aux tests, sauf à ceux qui le demandent
     setup { CatalogueDecoupe.desactiver! }
+    # Le bilan d'un défi terminé (29 octobre) s'écrit sans le modèle dans les tests, sauf ceux qui en donnent un faux
+    setup { BilanRedacteur.desactiver! }
   end
 end
 

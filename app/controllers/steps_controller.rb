@@ -83,28 +83,46 @@ class StepsController < ApplicationController
     render json: complete_step(@step)
   end
 
-  # « Envoyer » (US24, étendu le 29 octobre à toute étape) : un appel au LLM par envoi, trois au plus par étape.
-  # Une réponse, ou un compte rendu de ce qui a été fait. Suffisant : l'étape est faite comme avec « C'est fait ». Sinon une aide, jamais un refus.
+  # « Envoyer et valider » (US24, étendu le 29 octobre à toute étape) : un appel au LLM par envoi, trois au plus par étape.
+  # Une réponse aux champs, ou le compte rendu de ce qui a été fait, avec parfois un lien que l'app lit (titre, description, durée).
+  # Suffisant : l'étape est faite, avec un mot et une piste. Sinon une question précise, jamais un refus.
+  # Le modèle indisponible n'est jamais compté contre la personne : le compte rendu est gardé, l'étape est faite.
+  # Une étape passée sans compte rendu (« Passer à la suite ») peut le recevoir après coup : c'est ce qui la prouve.
   def answer
-    return render json: { error: "Seule l'étape en cours peut recevoir une réponse" }, status: :unprocessable_entity unless @step.current?
+    apres_coup = @step.done && !@step.prouvee?
+    unless @step.current? || apres_coup
+      return render json: { error: "Seule l'étape en cours peut recevoir un compte rendu" }, status: :unprocessable_entity
+    end
 
     contenus = Array(params[:contenus]).map { |c| c.to_s.strip.first(Reponse::MAX_LENGTH) }
     if @step.reponses.count >= Reponse::MAX_PER_STEP
       return render json: { error: "Vous pouvez passer à la suite", aides: @step.aides_count, skip: true }, status: :unprocessable_entity
     end
 
-    Event.track(current_user, "reponse_envoyee", objectif_id: @step.objective_id, numero: @step.position, champs: contenus.count(&:present?))
-    result = ReponseHelper.new(@step, contenus).call
+    lien = params[:lien].to_s.strip.presence
+    if lien && LienLecteur.normaliser(lien).nil?
+      return render json: { error: "Le lien doit commencer par http:// ou https://" }, status: :unprocessable_entity
+    end
+    lecture = lien && LienLecteur.lire(lien)
 
-    if result.sufficient
-      reponse = @step.reponses.create!(contenus: contenus, verdict: "acceptee")
-      Event.track(current_user, "reponse_acceptee", objectif_id: @step.objective_id, numero: @step.position, essais: @step.reponses.count)
-      render json: complete_step(@step).merge(accepted: true, reponse_id: reponse.id)
+    Event.track(current_user, "reponse_envoyee", objectif_id: @step.objective_id, numero: @step.position,
+                                                   champs: contenus.count(&:present?), lien: lien.present?, apres_coup: apres_coup)
+    result = ReponseHelper.new(@step, contenus, lien: lecture).call
+
+    if result.sufficient || result.unavailable?
+      reponse = @step.reponses.create!(contenus: contenus, verdict: "acceptee", mot: result.mot, piste: result.piste, relue: !result.unavailable?,
+                                        lien: lecture&.url, lien_titre: lecture&.titre, lien_duree: lecture&.duree_s)
+      Event.track(current_user, "reponse_acceptee", objectif_id: @step.objective_id, numero: @step.position, essais: @step.reponses.count,
+                                                      relue: !result.unavailable?, apres_coup: apres_coup)
+      etat = apres_coup ? etat_apres_coup(@step) : complete_step(@step)
+      render json: etat.merge(accepted: true, reponse_id: reponse.id, mot: result.mot, piste: result.piste, lien_titre: lecture&.titre,
+                              note: (result.help if result.unavailable?), apres_coup: apres_coup)
     else
-      @step.reponses.create!(contenus: contenus, verdict: "aidee", aide: result.help)
+      @step.reponses.create!(contenus: contenus, verdict: "aidee", aide: result.help, lien: lecture&.url, lien_titre: lecture&.titre, lien_duree: lecture&.duree_s)
       aides = @step.aides_count
       Event.track(current_user, "reponse_aidee", objectif_id: @step.objective_id, numero: @step.position, essais: @step.reponses.count)
-      render json: { accepted: false, aide: result.help, aides: aides, skip: aides >= 2 || @step.reponses.count >= Reponse::MAX_PER_STEP }
+      render json: { accepted: false, aide: result.help, aides: aides,
+                     skip: !apres_coup && (aides >= 2 || @step.reponses.count >= Reponse::MAX_PER_STEP) }
     end
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.record.errors.full_messages.first }, status: :unprocessable_entity
@@ -137,9 +155,10 @@ class StepsController < ApplicationController
       end
     end
     objective.refresh_progress!
-    # Un défi soutenu terminé débloque le cadeau de la marque (29 octobre), jamais pour une personne mineure
-    if objective.completed? && !current_user.mineur? && (marque = MarquePartenaire.pour_defi(objective.title))
-      Event.track(current_user, "cadeau_debloque", objectif_id: objective.id, marque: marque.slug)
+    # Le défi vient d'être terminé (29 octobre) : son trophée et son parcours, puis le cadeau s'il est prouvé
+    if objective.completed?
+      objective.terminer!
+      debloquer_cadeau!(objective)
     end
     next_step ||= step.siblings.where(done: false).order(:position).first
 
@@ -154,8 +173,35 @@ class StepsController < ApplicationController
       completed: objective.completed?,
       score: score,
       parent_done: parent_done,
-      parent_url: (objective_path(objective) if parent_done)
-    }
+      parent_url: (objective_path(objective) if parent_done),
+      trophee: objective.trophee,
+      trophee_emoji: objective.trophee_emoji,
+      bilan: objective.bilan
+    }.merge(cadeau_json(objective))
+  end
+
+  # Un compte rendu ajouté après coup : la spirale ne bouge pas, mais le défi peut devenir prouvé et le cadeau se débloquer
+  def etat_apres_coup(step)
+    objective = step.objective
+    debloquer_cadeau!(objective)
+    { completed: objective.completed?, prouve: objective.prouve? }.merge(cadeau_json(objective))
+  end
+
+  # Le cadeau d'un défi soutenu, pour l'écran : où il en est, jamais pour une personne mineure
+  def cadeau_json(objective)
+    marque = current_user.mineur? ? nil : MarquePartenaire.pour_defi(objective.title)
+    return {} unless marque
+
+    { cadeau: { nom: marque.nom, intitule: marque.intitule, url: partenaire_path(marque),
+                debloque: objective.prouve?, a_raconter: objective.etapes_a_raconter.size } }
+  end
+
+  # Un défi soutenu terminé avec ses preuves débloque le cadeau de la marque (29 octobre), une fois, jamais pour une personne mineure
+  def debloquer_cadeau!(objective)
+    return unless objective.prouve? && !current_user.mineur? && (marque = MarquePartenaire.pour_defi(objective.title))
+    return if Event.where(user: current_user, name: "cadeau_debloque").where("properties->>'objectif_id' = ?", objective.id.to_s).exists?
+
+    Event.track(current_user, "cadeau_debloque", objectif_id: objective.id, marque: marque.slug)
   end
 
   def shrink_error(message)

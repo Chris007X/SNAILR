@@ -61,16 +61,23 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_not @steps[2].reload.done
   end
 
-  test "valider la dernière étape termine le défi" do
+  test "valider la dernière étape termine le défi, qui reçoit son trophée et son parcours (29 octobre)" do
     @steps.first(4).each(&:complete!)
 
     complete(@steps[4])
 
     assert_response :success
-    assert response.parsed_body["completed"]
-    assert_nil response.parsed_body["next_step_id"]
+    body = response.parsed_body
+    assert body["completed"]
+    assert_nil body["next_step_id"]
     assert @objective.reload.completed?
     assert_equal 100, @objective.progress
+    assert_equal "Trophée Défi", body["trophee"], "sans catégorie : le trophée par défaut"
+    assert_equal "🏆", body["trophee_emoji"]
+    assert_match(/5 étapes faites/, body["bilan"], "sans compte rendu ni modèle : les dates")
+    assert_equal body["bilan"], @objective.bilan
+    assert @objective.termine_at.present?
+    assert_nil body["cadeau"], "un défi sans marque n'a pas de cadeau"
   end
 
   test "l'étape d'un autre visiteur est refusée" do
@@ -107,9 +114,10 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 20, User.last.total_xp
 
     get objective_path(@objective)
-    assert_select ".score[data-tier=1] .tier-name", "Palier 1 : premier pas"
+    assert_select ".score", 0, "le palier de la personne ne s'affiche plus sur la spirale d'un défi (29 octobre)"
     assert_select "#score-points", 0, "les points restent une mesure interne, jamais affichés (29 octobre)"
-    assert_select ".score-badges", /Badge : première étape faite/
+    get realisations_path
+    assert_select ".progress-palier", "Palier 1 : premier pas"
   end
 
   test "une personne mineure ne gagne jamais de points, même réglée en B" do
@@ -324,12 +332,14 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [1, 2], @steps[0].substeps.sorted.pluck(:position)
   end
 
-  test "la spirale n'offre « C'est fait » que sur l'étape en cours" do
+  test "la spirale n'offre « Passer à la suite » que sur l'étape en cours, et caché tant qu'il n'y a pas eu deux aides" do
     @steps[0].complete!
 
     get objective_path(@objective)
 
     assert_select ".btn-complete", 1
+    assert_select ".btn-complete[hidden]", "Passer à la suite"
+    assert_select ".btn-already", 0, "plus de « C'est déjà fait » : on le raconte dans le champ (29 octobre)"
     assert_select ".btn-complete[data-step-id=?]", @steps[1].id.to_s
     assert_select ".spiral-hint strong", "2", "l'invitation vise l'étape 2"
     assert_select ".objective-heading", "Apprendre le piano"
@@ -338,18 +348,20 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".progress-label", "1 sur 5 étapes"
   end
 
-  test "une étape avec une durée propose « Je commence » avant « C'est fait » (29 octobre)" do
+  test "une étape avec une durée propose « Je commence », et chaque étape se finit par son compte rendu (29 octobre)" do
     @steps[0].update!(duration_min: 20)
     get objective_path(@objective)
     assert_select ".btn-start:not([hidden])", "Je commence"
-    assert_select ".btn-complete[hidden]", "C'est fait"
-    assert_select ".btn-already:not([hidden])", "C'est déjà fait"
+    assert_select ".btn-complete[hidden]", "Passer à la suite"
     assert_select ".step-timer[hidden]"
     assert_select ".spiral-closing .spiral-closing-points[hidden]"
+    assert_select ".spiral-closing .spiral-closing-trophee[hidden]"
+    assert_select ".spiral-closing .spiral-confetti i", 14
+    assert_select "#stepModal-#{@steps[0].id} .answer-form--note:not([hidden]) button[type=submit]", "Envoyer et valider"
 
     @steps[0].update!(duration_min: nil)
     get objective_path(@objective)
     assert_select ".btn-start[hidden]"
-    assert_select ".btn-complete:not([hidden])", "C'est fait"
+    assert_select ".btn-complete[hidden]", "Passer à la suite"
   end
 end

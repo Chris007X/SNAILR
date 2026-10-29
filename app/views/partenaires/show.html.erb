@@ -39,8 +39,10 @@
         <span class="partner-code-value"><%= @marque.code %></span>
         <span class="partner-code-text"><%= @marque.texte %></span>
       </div>
+    <% elsif (attente = @etats.find { |e| e[:etat] == "completed" && !e[:prouve] }) %>
+      <p class="partner-status">Vous avez terminé « <%= attente[:titre] %> ». Racontez <%= attente[:a_raconter] > 1 ? "les #{attente[:a_raconter]} étapes passées" : "l'étape passée" %> sans compte rendu, et le code est à vous.</p>
     <% else %>
-      <p class="partner-status">Terminez l'un des défis ci-dessous, et c'est à vous.</p>
+      <p class="partner-status">Terminez l'un des défis ci-dessous, chaque étape racontée, et c'est à vous.</p>
     <% end %>
   </section>
 
