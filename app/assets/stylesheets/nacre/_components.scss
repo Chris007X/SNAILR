@@ -954,3 +954,22 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .select, .intention-field input, .intention-field textarea, .answer-form textarea, .field-card input {
   @include sunken($radius-s);
 }
+
+// Bouton Retour des pages sans onglet (29 octobre)
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: $indigo;
+  text-decoration: none;
+  background: $lift-raised;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+
+  &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
+}

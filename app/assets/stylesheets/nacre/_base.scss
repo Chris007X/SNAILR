@@ -273,7 +273,6 @@ a { color: $ink; }
     border-radius: 44px;
     overflow: auto;
     overscroll-behavior: contain;
-    transform: translateZ(0);
     scrollbar-width: none;
     background: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
 
@@ -295,6 +294,9 @@ a { color: $ink; }
     main > .screen { flex: 1 0 auto; }
     .screen { padding-top: 60px; }
     .home { min-height: 0; }
-    .tabbar { bottom: 30px; }
   }
+
+  // Le téléphone est le repère des éléments fixes (il est transformé) : la barre reste en bas pendant que l'écran défile
+  .device .tabbar { left: 26px; right: 26px; bottom: 30px; }
+  .device .modal { border-radius: 44px; }
 }

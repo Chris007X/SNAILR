@@ -7,6 +7,7 @@
       <p class="screen-kicker">Ordre des étapes</p>
       <p class="screen-sub"><%= @objective.title %></p>
     </div>
+    <%= render "shared/back", path: objective_path(@objective), label: "Retour" %>
   </header>
 
   <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
