@@ -49,6 +49,9 @@
             </svg>
             <span class="visually-hidden" data-objective-form-target="voiceLabel">Dicter mon objectif</span>
           </button>
+          <%# Le × dans le champ ferme la liste et oublie la catégorie choisie %>
+          <%= render "shared/close", extra_class: "search-clear", label: "Fermer les suggestions",
+                     attrs: { hidden: true, data: { search_target: "clear", action: "search#dismiss" } } %>
           <%# Les suggestions s'ouvrent par-dessus la page, sous le champ, sans rien pousser %>
           <ul id="search-results" class="search-results" role="listbox" aria-label="Suggestions" data-search-target="results" hidden></ul>
         </div>

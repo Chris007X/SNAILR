@@ -109,7 +109,9 @@ a { color: $ink; }
   color: $ink;
   text-decoration: none;
 
-  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  // Jamais de soulignement : sous l'emoji, c'était la « barre noire » au survol et au toucher (29 octobre)
+  text-decoration: none;
+  &:hover, &:focus, &:active { text-decoration: none; }
 }
 
 .screen-title {

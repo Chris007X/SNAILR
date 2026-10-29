@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Barre de recherche de l'accueil (US22) : combobox accessible sur les catégories
 // et les objectifs recommandés. Choisir un objectif remplit la saisie et lance le découpage.
 export default class extends Controller {
-  static targets = ["root", "input", "results", "empty", "categorie", "source"]
+  static targets = ["root", "input", "results", "empty", "categorie", "source", "clear"]
   static values = { url: String }
 
   connect() {
@@ -70,16 +70,9 @@ export default class extends Controller {
       this.resultsTarget.appendChild(li)
     })
 
-    if (items.length > 0) {
-      const li = document.createElement("li")
-      li.className = "search-close"
-      li.innerHTML = `<button type="button">Fermer</button>`
-      li.querySelector("button").addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); this.dismiss() })
-      this.resultsTarget.appendChild(li)
-    }
-
     const any = items.length > 0
     this.resultsTarget.hidden = !any
+    if (this.hasClearTarget) this.clearTarget.hidden = !any
     this.emptyTarget.hidden = any
     this.inputTarget.setAttribute("aria-expanded", String(any))
     this.inputTarget.removeAttribute("aria-activedescendant")
@@ -143,6 +136,7 @@ export default class extends Controller {
   }
 
   close() {
+    if (this.hasClearTarget) this.clearTarget.hidden = true
     this.resultsTarget.hidden = true
     this.emptyTarget.hidden = true
     this.inputTarget.setAttribute("aria-expanded", "false")

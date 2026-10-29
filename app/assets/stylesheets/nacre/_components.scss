@@ -76,13 +76,26 @@
   &:active { box-shadow: $inset-neu-sm; transform: none; }
 }
 
-// Bouton secondaire compact : « Fermer » des fenêtres et de la liste de suggestions (29 octobre)
-.btn-compact {
-  width: auto;
-  min-height: 44px;
-  padding: 0 18px;
-  font-size: 0.9375rem;
-  border-radius: 16px;
+// Bouton rond × (29 octobre) : fermer une fenêtre, une bulle ou la liste de suggestions, en relief, enfoncé au toucher
+.btn-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  flex-shrink: 0;
+  color: $ink-soft;
+  cursor: pointer;
+  background: $lift-raised;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+
+  svg { display: block; }
+  &:hover { color: $indigo; }
+  &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
 }
 
 .btn-row {
@@ -431,12 +444,14 @@
 }
 
 .modal-header, .modal-footer { border: none; padding: 20px 20px 8px; }
+.modal-header { align-items: flex-start; gap: 12px; }
+.modal-header .btn-round { margin-left: auto; width: 40px; height: 40px; }
 .modal-footer { padding: 8px 20px 20px; gap: 8px; }
 .modal-body { padding: 8px 20px; }
+.modal-body:last-child { padding-bottom: 22px; } // sans pied de fenêtre, le × suffit
 .modal-title { font-size: 1.3125rem; font-weight: 600; line-height: 1.3; color: $ink; }
 .modal-kicker { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
 .modal-text { font-size: 1rem; color: $ink-soft; line-height: 1.5; }
-.btn-close { width: 44px; height: 44px; opacity: 0.6; }
 
 // Liste des objectifs et du chemin
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -1150,3 +1165,21 @@ details.explorer-block {
 
   &[open] > summary .explorer-chevron { transform: rotate(-135deg); }
 }
+
+// Le × du champ de recherche : dans le champ, à gauche du micro sur l'accueil, à droite sur Explorer
+.search-clear {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  z-index: 2;
+}
+.home-field .search-clear { right: 54px; top: 30px; }
+.search-box:has(.search-clear:not([hidden])) .search-input { padding-right: 100px; }
+.search .search-box:has(.search-clear:not([hidden])) .search-input { padding-right: 56px; }
+
+// La bulle « Voir tout le chemin » : le × en haut à droite
+.help-bubble { padding-right: 56px; }
+.help-bubble .bubble-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; }

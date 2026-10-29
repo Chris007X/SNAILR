@@ -27,6 +27,8 @@
                autocomplete="off" placeholder="Chercher un défi…"
                data-search-target="input"
                data-action="input->search#query focus->search#query keydown->search#keydown">
+        <%= render "shared/close", extra_class: "search-clear", label: "Fermer les suggestions",
+                   attrs: { hidden: true, data: { search_target: "clear", action: "search#dismiss" } } %>
       </div>
       <ul id="search-results" class="search-results" role="listbox" aria-label="Résultats" data-search-target="results" hidden></ul>
       <p class="search-empty note" role="status" data-search-target="empty" hidden>Aucun objectif trouvé. Écrivez le vôtre.</p>

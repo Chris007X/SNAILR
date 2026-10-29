@@ -200,8 +200,8 @@
       <p class="help-text">Pincez la spirale pour voir tout le chemin</p>
       <div class="help-actions">
         <button type="button" class="btn-secondary" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
-        <button type="button" class="btn-secondary btn-compact bubble-close" data-action="spiral#closeBubble">Fermer</button>
       </div>
+      <%= render "shared/close", extra_class: "bubble-close", attrs: { data: { action: "spiral#closeBubble" } } %>
     </div>
     <button type="button" class="btn-text btn-outline" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
     <button type="button" hidden tabindex="-1" aria-hidden="true" data-spiral-target="overviewTrigger" data-bs-toggle="modal" data-bs-target="#overviewModal"></button>
@@ -212,7 +212,7 @@
         <div class="modal-content">
           <div class="modal-header">
             <span class="modal-title" id="overviewTitle">Tout le chemin</span>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            <%= render "shared/close", attrs: { data: { bs_dismiss: "modal" } } %>
           </div>
           <div class="modal-body">
             <ol class="list overview-list">
@@ -229,12 +229,11 @@
               <% end %>
             </ol>
           </div>
-          <div class="modal-footer">
-            <% unless parent %>
-              <%= link_to "Changer l'ordre", ordre_objective_path(objective), class: "btn-secondary", style: "margin-right: auto" %>
-            <% end %>
-            <button type="button" class="btn-secondary btn-compact" data-bs-dismiss="modal">Fermer</button>
-          </div>
+          <% unless parent %>
+            <div class="modal-footer">
+              <%= link_to "Changer l'ordre", ordre_objective_path(objective), class: "btn-secondary" %>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>
@@ -249,7 +248,7 @@
                 <p class="modal-kicker modal-index">Étape <%= step.position %><%= " · #{kind_label(step.kind)}" if step.kind %></p>
                 <p class="modal-title" id="stepModalTitle-<%= step.id %>"><%= step.title %></p>
               </div>
-              <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button>
+              <%= render "shared/close", attrs: { data: { bs_dismiss: "modal" } } %>
             </div>
             <div class="modal-body">
               <p class="modal-text fib-status">
@@ -282,9 +281,6 @@
 
               <%# Les actions de l'étape en cours arrivent ici quand sa fenêtre s'ouvre %>
               <div class="modal-actions-slot" data-step-id="<%= step.id %>"></div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn-secondary btn-compact" data-bs-dismiss="modal">Fermer</button>
             </div>
           </div>
         </div>
