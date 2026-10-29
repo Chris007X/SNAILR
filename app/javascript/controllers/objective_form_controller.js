@@ -25,6 +25,14 @@ export default class extends Controller {
   }
 
   validate(event) {
+    // Un objectif tapé dans la recherche, sans être choisi dans la liste, vaut une saisie libre
+    if (this.inputTarget.value.trim() === "") {
+      const search = document.getElementById("objective-search")
+      if (search && search.value.trim() !== "") {
+        this.inputTarget.value = search.value.trim()
+        this.count()
+      }
+    }
     if (this.inputTarget.value.trim() !== "") return
 
     event.preventDefault()

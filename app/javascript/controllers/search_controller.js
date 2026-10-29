@@ -75,6 +75,8 @@ export default class extends Controller {
   }
 
   keydown(event) {
+    // Échap ferme la liste sans vider le champ : le texte tapé est un objectif, on ne le perd pas
+    if (event.key === "Escape") { event.preventDefault(); this.close(); return }
     if (this.resultsTarget.hidden && event.key !== "ArrowDown") return
     switch (event.key) {
       case "ArrowDown": event.preventDefault(); this.move(1); break
