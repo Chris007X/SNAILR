@@ -1,4 +1,28 @@
 module ApplicationHelper
+  # Le logo (29 octobre) : la spirale de SnailR dessinée, dans le dégradé vert pomme des boutons, à la place de l'emoji 🌀.
+  # Sa taille suit la taille de texte de son parent (1em), comme l'emoji avant elle.
+  LOGO_PATH = begin
+    tours = 2.3
+    (0..140).map do |i|
+      t = i / 140.0 * tours * 2 * Math::PI
+      r = 1.6 + 8.0 * t / (2 * Math::PI)
+      x = 24 + r * Math.cos(t + Math::PI)
+      y = 24 + r * Math.sin(t + Math::PI)
+      "#{i.zero? ? "M" : "L"}#{x.round(2)} #{y.round(2)}"
+    end.join(" ")
+  end
+
+  def logo_spirale(css_class: "logo-spirale")
+    id = "logo-degrade-#{SecureRandom.hex(4)}"
+    tag.svg(class: css_class, viewBox: "0 0 48 48", width: "1em", height: "1em", aria: { hidden: true }, focusable: "false") do
+      tag.defs do
+        tag.linearGradient(id: id, x1: "0", y1: "0", x2: "1", y2: "1") do
+          safe_join([tag.stop(offset: "0%", "stop-color": "#B4E05A"), tag.stop(offset: "50%", "stop-color": "#86C232"), tag.stop(offset: "100%", "stop-color": "#5F9B16")])
+        end
+      end +
+        tag.path(d: LOGO_PATH, fill: "none", stroke: "url(##{id})", "stroke-width": 3.6, "stroke-linecap": "round", "stroke-linejoin": "round")
+    end
+  end
   # Spirale de l'écran d'attente : même calcul que spiral_controller.js (5 tours, r = maxR·e^(-0,17·(5·2π - t)),
   # angle π - t, centre et rayon d'un cadre de 300 px), pour que l'attente se fonde dans la spirale qui arrive.
   # Les étapes sont réparties sur la longueur : la première au bout extérieur, la dernière au centre.

@@ -13,14 +13,20 @@ class Objective < ApplicationRecord
   }
 
   TITLE_MAX_LENGTH = 200
-  MAX_OPEN = 5
 
-  normalizes :title, with: ->(title) { title.squish }
+  # Une majuscule à la première lettre (29 octobre), sans toucher au reste de la phrase
+  def self.capitaliser(text)
+    text = text.to_s
+    text = text.dup.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY # un texte venu de la console ou d'un script
+    text = text.squish
+    text.empty? ? text : text[0].upcase + text[1..]
+  end
+
+  normalizes :title, with: ->(title) { capitaliser(title) }
 
   validates :title, presence: { message: "Écrivez votre défi en une phrase" },
                     length: { maximum: TITLE_MAX_LENGTH, message: "#{TITLE_MAX_LENGTH} caractères au plus" }
   validates :progress, numericality: { in: 0..100 }
-  validate :open_limit, on: :create
 
   scope :principal, -> { where(principal: true) }
   scope :open, -> { where(status: %w[in_creation in_progress]) }
@@ -118,17 +124,7 @@ class Objective < ApplicationRecord
   end
 
   MAX_STEPS = 8
-
-  private
-
-  # Au plus 5 défis ouverts par personne (US13) : les terminés et les échecs ne comptent pas.
-  def open_limit
-    return unless open? && user && user.objectives.open.count >= MAX_OPEN
-
-    errors.add(:base, "Vous avez #{MAX_OPEN} défis ouverts. Terminez-en un ou changez de défi principal")
-  end
-
-  public
+  # Plus de limite au nombre de défis ouverts (29 octobre) : on peut toujours en demander un nouveau
 
   # « Trop gros » (US10) : une étape plus petite prend la place de l'étape donnée,
   # qui devient la suivante, comme toutes celles d'après, dans la même spirale.

@@ -3,7 +3,7 @@
 <%# L'entrée (29 octobre) : 1. la promesse, 2. l'âge. Pas de barre d'onglets ici, on n'est pas encore dans l'app. %>
 <div class="screen welcome">
   <% if @etape == 1 %>
-    <p class="welcome-logo" aria-hidden="true">🌀</p>
+    <p class="welcome-logo" aria-hidden="true"><%= logo_spirale %></p>
     <h1 class="home-title welcome-title">
       <span class="home-title-light">Un grand défi ?</span>
       <span class="home-title-strong">On commence petit.</span>
@@ -33,7 +33,7 @@
     <%= link_to "Continuer", bienvenue_path(etape: 2), class: "btn-primary" %>
     <p class="welcome-step">1 sur 2</p>
   <% else %>
-    <p class="welcome-logo" aria-hidden="true">🌀</p>
+    <p class="welcome-logo" aria-hidden="true"><%= logo_spirale %></p>
     <h1 class="home-title welcome-title">
       <span class="home-title-light">Une question,</span>
       <span class="home-title-strong">une seule.</span>

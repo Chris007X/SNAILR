@@ -32,7 +32,7 @@
   backdrop-filter: blur($glass-blur) saturate(1.3);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
-  text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
+  text-shadow: 0 1px 1px rgba(30, 60, 0, 0.35);
   box-shadow: $shadow-primary, $inset-primary;
 
   // Reflet de verre : une nappe claire sur la moitié haute
@@ -46,7 +46,7 @@
   }
 
   &:hover { filter: brightness(1.06); color: #FFFFFF; }
-  &:active { box-shadow: 3px 3px 8px rgba(58, 52, 128, 0.3), $inset-primary; }
+  &:active { box-shadow: 3px 3px 8px rgba($pomme-sombre, 0.3), $inset-primary; }
 }
 
 .btn-secondary {
@@ -68,11 +68,11 @@
   border: none;
   border-radius: 14px;
   background: transparent;
-  color: $indigo;
+  color: $accent;
   font-size: 0.9375rem;
   text-decoration: none;
 
-  &:hover { background: rgba(58, 52, 128, 0.08); color: $indigo; }
+  &:hover { background: rgba($pomme-sombre, 0.08); color: $accent; }
   &:active { box-shadow: $inset-neu-sm; transform: none; }
 }
 
@@ -94,7 +94,7 @@
   transition: color 0.15s ease, box-shadow 0.15s ease;
 
   svg { display: block; }
-  &:hover { color: $indigo; }
+  &:hover { color: $accent; }
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
 }
 
@@ -129,7 +129,7 @@
   &.is-selected,
   &--primary {
     background: $lift-primary;
-    border-color: $indigo;
+    border-color: $accent;
     color: #FFFFFF;
     text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
     box-shadow: $shadow-chip, $inset-primary;
@@ -163,14 +163,14 @@
 
   &:has(input:checked) {
     background: $lift-primary;
-    border-color: $indigo;
+    border-color: $accent;
     color: #FFFFFF;
     text-shadow: 0 1px 1px rgba(31, 27, 51, 0.20);
     box-shadow: $shadow-chip, $inset-primary;
   }
 
   &:has(input:focus-visible) {
-    outline: 3px solid $indigo;
+    outline: 3px solid $accent;
     outline-offset: 3px;
   }
 }
@@ -227,7 +227,7 @@
   .field-counter { font-size: 0.875rem; color: $ink-soft; }
 
   // Le texte ne repose jamais sur le verre seul : fond de secours
-  &:focus-within { outline: 3px solid $indigo; outline-offset: 3px; }
+  &:focus-within { outline: 3px solid $accent; outline-offset: 3px; }
 }
 
 .field-error {
@@ -284,7 +284,7 @@
     justify-content: center;
     cursor: pointer;
 
-    &:hover { background: rgba(58, 52, 128, 0.08); }
+    &:hover { background: rgba($pomme-sombre, 0.08); }
     &.is-recording { background: $amber; color: #FFFFFF; }
   }
 
@@ -313,7 +313,7 @@
     color: $ink;
     cursor: pointer;
 
-    &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
+    &:hover, &.is-active { background: rgba($pomme-sombre, 0.08); }
     &--categorie .search-option-label { font-weight: 600; }
     .search-option-meta { font-size: 0.875rem; color: $ink-soft; flex-shrink: 0; }
     }
@@ -333,14 +333,14 @@
   min-height: 36px;
   padding: 0 10px 0 8px;
   border-radius: 999px;
-  color: $indigo;
+  color: $accent;
   text-decoration: none;
   background: $lift-raised;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
   transition: box-shadow 0.15s ease;
 
-  &:hover { color: $indigo; }
+  &:hover { color: $accent; }
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
   .search-partner-icon { display: inline-flex; font-size: 1rem; line-height: 1; }
 
@@ -350,8 +350,8 @@
     width: 7px;
     height: 7px;
     margin-left: 2px;
-    border-right: 2px solid $indigo;
-    border-bottom: 2px solid $indigo;
+    border-right: 2px solid $accent;
+    border-bottom: 2px solid $accent;
     transform: rotate(-45deg);
     flex-shrink: 0;
   }
@@ -369,31 +369,35 @@
   white-space: nowrap;
 }
 
-.search-partner--cadeau .search-partner-bubble { background: $indigo; box-shadow: 0 2px 6px rgba(58, 52, 128, 0.35); }
+.search-partner--cadeau .search-partner-bubble { background: $accent; box-shadow: 0 2px 6px rgba($pomme-sombre, 0.35); }
 
-// Jauge : 14 px, bord filet, remplissage ambre
+// Les barres de progression, creusées dans la surface (29 octobre) : une rainure ombrée en haut à gauche, éclairée en bas à droite,
+// et un remplissage rose bombé qui coule dedans
+%jauge-creux {
+  height: 14px;
+  border: none;
+  border-radius: 7px;
+  background: #E4E7EF;
+  box-shadow: inset 3px 3px 6px rgba(141, 148, 182, 0.55), inset -3px -3px 6px rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+}
+
+%jauge-remplissage {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(180deg, $amber-light 0%, $amber 60%, $amber-deep 100%);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(120, 10, 60, 0.25);
+  transition: width 0.6s ease-out;
+}
+
 .gauge {
   display: flex;
   align-items: center;
   gap: 14px;
 
-  .gauge-track {
-    flex: 1 1 auto;
-    height: 14px;
-    border-radius: 7px;
-    background: $nacre-bg;
-    box-shadow: $inset-neu-sm;
-    overflow: hidden;
-  }
-
-  .gauge-fill {
-    display: block;
-    height: 100%;
-    border-radius: 7px;
-    background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
-    box-shadow: 2px 2px 6px rgba(240, 38, 138, 0.35);
-    transition: width 0.6s ease-out;
-  }
+  .gauge-track { @extend %jauge-creux; flex: 1 1 auto; }
+  .gauge-fill { @extend %jauge-remplissage; }
 
   .gauge-label { font-size: 1rem; font-weight: 600; color: $ink; white-space: nowrap; }
 }
@@ -454,7 +458,7 @@
 
 // Fenêtre (Bootstrap) habillée en verre
 // Le texte ne repose jamais sur le verre seul : fond de secours presque opaque
-.modal-backdrop { --bs-backdrop-bg: #{$indigo}; --bs-backdrop-opacity: 0.3; }
+.modal-backdrop { --bs-backdrop-bg: #{$accent}; --bs-backdrop-opacity: 0.3; }
 
 .modal-content {
   @include glass($radius-popup);
@@ -503,7 +507,7 @@
   .list-title { color: $ink; }
   .list-meta { font-size: 0.9375rem; color: $ink-soft; }
 
-  &.is-current .list-number { border: 2px solid $indigo; color: $indigo; }
+  &.is-current .list-number { border: 2px solid $accent; color: $accent; }
   &.is-current .list-title { font-weight: 600; }
   &.is-done .list-number { background: $amber; border-color: $amber; color: #FFFFFF; }
 }
@@ -548,7 +552,20 @@
   align-items: stretch;
   gap: 12px;
 
-  &.is-principal { border: 2px solid $indigo; }
+  // Le défi principal (un nouveau défi le devient) : même relief que les autres, signalé par une pastille verte (29 octobre)
+  .objective-badge {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    background: $lift-primary;
+    box-shadow: 2px 2px 6px rgba($pomme-sombre, 0.35), $inset-primary;
+    text-shadow: 0 1px 1px rgba(30, 60, 0, 0.35);
+  }
 
   .objective-link {
     display: flex;
@@ -564,21 +581,12 @@
   .objective-status { font-size: 0.9375rem; color: $ink-soft; }
   .objective-progress { font-size: 1rem; color: $ink; }
 
-  .objective-track {
-    display: block;
-    width: 100%;
-    height: 10px;
-    border-radius: 5px;
-    background: rgba(31, 27, 51, 0.06);
-    border: 1px solid $line;
-    overflow: hidden;
-  }
-
-  .objective-fill { display: block; height: 100%; background: $amber; border-radius: 5px; }
+  .objective-track { @extend %jauge-creux; display: block; width: 100%; }
+  .objective-fill { @extend %jauge-remplissage; }
 
   form { flex-shrink: 0; }
   .objective-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-  .btn-share[aria-pressed="true"] { background: $indigo; border-color: $indigo; color: #FFFFFF; }
+  .btn-share[aria-pressed="true"] { background: $accent; border-color: $accent; color: #FFFFFF; }
   .btn-icon { position: relative; width: 48px; padding: 0; justify-content: center; }
   .share-feedback {
     position: absolute;
@@ -590,7 +598,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: #FFFFFF;
-    background: $indigo;
+    background: $accent;
     border-radius: 999px;
     padding: 4px 10px;
     pointer-events: none;
@@ -648,7 +656,7 @@
       transform: translateY(-50%) rotate(-45deg);
     }
 
-    &:hover { color: $indigo; &::after { border-color: $indigo; } }
+    &:hover { color: $accent; &::after { border-color: $accent; } }
     &:active { transform: none; }
   }
 }
@@ -663,23 +671,48 @@
   color: $ink;
   cursor: pointer;
 
-  input { width: 22px; height: 22px; accent-color: $indigo; flex-shrink: 0; }
+  input { width: 22px; height: 22px; accent-color: $accent; flex-shrink: 0; }
 }
 
 fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
 
-.notice { font-size: 1rem; font-weight: 600; color: $indigo; }
+.notice { font-size: 1rem; font-weight: 600; color: $accent; }
 
 
-// Accueil (29 octobre) : la page occupe toute la hauteur, titre en haut, champ et bouton au centre, idées en bas
+// Accueil (29 octobre) : la page occupe toute la hauteur, le logo centré dans l'espace du haut, titre, champ et bouton,
+// puis les idées centrées entre « Je me lance » et la barre du bas, à hauteur égale au-dessus et au-dessous
 .home {
-  gap: 28px;
+  gap: 0;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
+  // La zone utile s'arrête au haut de la barre d'onglets (24 px du bas + 78 px de barre)
+  padding-bottom: calc(102px + env(safe-area-inset-bottom));
 
-  .home-form { display: flex; flex-direction: column; gap: 32px; flex: 0 0 auto; }
+  // Le formulaire s'efface de la mise en page : ses blocs deviennent des enfants directs de l'écran
+  .home-form { display: contents; }
+  > .notice, > .field-error { margin-bottom: 16px; }
+
+  // Les idées prennent l'espace libre sous le bouton et s'y centrent ; ce rapport place le titre au-dessus du milieu
+  .home-ideas {
+    flex: 1.85 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  // La carte des idées, en relief comme les cartes de la planche jointe : de la couleur du fond, lumière en haut à gauche,
+  // grande ombre douce en bas à droite, bords éclairé et ombré pour l'épaisseur
+  .home-ideas-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 20px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #F5F7FB 0%, #E9ECF3 100%);
+    box-shadow: 18px 18px 38px rgba(141, 148, 182, 0.45), -14px -14px 30px #FFFFFF,
+                inset 2px 2px 0 rgba(255, 255, 255, 0.8), inset -2px -3px 0 rgba(141, 148, 182, 0.14);
+  }
 
   // Le logo seul, centré dans l'espace libre du haut (29 octobre) ; le bloc central prend le reste, un peu au-dessus du milieu
   .home-bar {
@@ -693,7 +726,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     .brand-link { font-size: 2.5rem; margin: 0; min-width: 56px; min-height: 56px; }
   }
 
-  &::after { content: ""; flex: 0.55 1 0; }
 
   // Le cœur de l'écran : titre, champ et bouton groupés et centrés dans l'espace libre
   .home-hero {
@@ -707,6 +739,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     flex-direction: column;
     align-items: center;
     text-align: center;
+    // Remonté d'un cran (29 octobre), sans déplacer le champ ni le bouton
+    position: relative;
+    top: -12px;
     font-family: $font-display;
     line-height: 1.02;
     letter-spacing: -0.035em;
@@ -721,7 +756,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     .home-title-strong {
       font-size: 2.875rem;
       font-weight: 700;
-      background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+      background: $titre-degrade;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -770,7 +805,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       justify-content: center;
       cursor: pointer;
 
-      &:hover { background: rgba(58, 52, 128, 0.08); }
+      &:hover { background: rgba($pomme-sombre, 0.08); }
       &.is-recording { background: $amber; color: #FFFFFF; }
     }
 
@@ -804,7 +839,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       color: $ink;
       cursor: pointer;
 
-      &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
+      &:hover, &.is-active { background: rgba($pomme-sombre, 0.08); }
       &--categorie .search-option-label { font-weight: 600; }
       .search-option-label { grid-area: label; }
       .search-option-meta { grid-area: meta; font-size: 0.875rem; color: $ink-soft; }
@@ -819,12 +854,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 18px; // plus d'air au-dessus des catégories (29 octobre)
   }
 
   .home-section-title { font-size: 1rem; font-weight: 600; color: $ink-soft; margin: 0 0 10px; }
   .home-section-head .home-section-title { margin: 0; }
-  .home-section-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; }
+  .home-section-link { font-size: 0.9375rem; font-weight: 600; color: $accent; text-decoration: none; }
 
   // Les six catégories en grille régulière de trois colonnes : alignées, sans ligne qui déborde
   .home-chips {
@@ -833,6 +868,19 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     gap: 8px;
 
     .chip { width: 100%; padding: 0 8px; font-size: 0.9375rem; }
+
+    // Un léger relief (29 octobre), bien moins marqué que la carte : petite ombre en bas à droite, lumière en haut à gauche ;
+    // touchée, la catégorie s'enfonce. Choisie, elle reste violette.
+    .chip:not(.is-selected) {
+      background: linear-gradient(145deg, #F8F9FC 0%, #ECEFF5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 3px 3px 8px rgba(141, 148, 182, 0.36), -3px -3px 8px rgba(255, 255, 255, 0.95);
+
+      &:hover { background: linear-gradient(145deg, #FBFCFE 0%, #EEF1F6 100%); }
+      &:active { background: #E7EAF2; box-shadow: inset 2px 2px 5px rgba(141, 148, 182, 0.35), inset -2px -2px 5px #FFFFFF; }
+    }
   }
 }
 
@@ -849,7 +897,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   .partner-offer-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   .partner-points { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
   .partner-status { font-size: 0.9375rem; color: $ink-soft; }
-  .partner-status--ok { color: $indigo; font-weight: 600; }
+  .partner-status--ok { color: $accent; font-weight: 600; }
 }
 
 .partner-bubble {
@@ -866,7 +914,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
 
-  &--cadeau { background: $indigo; box-shadow: 0 2px 6px rgba(58, 52, 128, 0.35); }
+  &--cadeau { background: $accent; box-shadow: 0 2px 6px rgba($pomme-sombre, 0.35); }
 }
 
 .partner-row { text-decoration: none; align-items: center; gap: 12px; }
@@ -885,7 +933,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.03em;
-    background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+    background: $titre-degrade;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -959,13 +1007,13 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   }
 
   .points-step-title { flex: 1 1 auto; min-width: 0; }
-  .points-step-value { font-weight: 700; color: $indigo; white-space: nowrap; }
+  .points-step-value { font-weight: 700; color: $accent; white-space: nowrap; }
   .is-done .points-step-value { color: $amber; }
 }
 
 // Réalisations : points par objectif et par étape (29 octobre)
 .realisation-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.realisation-points { font-weight: 700; color: $indigo; white-space: nowrap; }
+.realisation-points { font-weight: 700; color: $accent; white-space: nowrap; }
 .step-points { color: $amber; font-weight: 600; }
 .account-relance { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
 .kicker-link { color: $ink; text-decoration: none; }
@@ -976,7 +1024,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .partner-item-head { display: flex; align-items: center; gap: 12px; }
 .partner-item-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .partner-logo--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
-.partner-item-points { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; &.is-ok { color: $indigo; } }
+.partner-item-points { font-size: 0.9375rem; font-weight: 600; color: $ink-soft; &.is-ok { color: $accent; } }
 .partner-page .partner-logo--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
 
 // Volets « Moi » et « Trophées » (29 octobre) : piste en creux, volet actif en relief
@@ -999,7 +1047,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     color: $ink-soft;
     text-decoration: none;
 
-    &.is-active { color: $indigo; background: $lift-raised; box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF; }
+    &.is-active { color: $accent; background: $lift-raised; box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF; }
   }
 }
 
@@ -1009,13 +1057,13 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .trophee-head { display: flex; align-items: flex-start; gap: 14px; }
 .trophee-points { margin-left: auto; flex-shrink: 0; font-size: 0.875rem; color: $ink-soft; text-align: right; strong { display: block; font-family: $font-display; font-size: 1.375rem; color: $amber; } }
 .trophee-etapes {
-  summary { cursor: pointer; font-size: 1rem; font-weight: 700; color: $indigo; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: "+ "; } }
+  summary { cursor: pointer; font-size: 1rem; font-weight: 700; color: $accent; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: "+ "; } }
   &[open] summary::before { content: "– "; }
   .realisation-steps { margin-top: 12px; }
 }
 .step-gains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .step-gain { font-weight: 700; color: $amber; font-size: 0.9375rem; }
-.step-recompense { padding: 3px 10px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: $indigo; background: $nacre-bg; box-shadow: $inset-neu-sm; }
+.step-recompense { padding: 3px 10px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: $accent; background: $nacre-bg; box-shadow: $inset-neu-sm; }
 .objective-card .objective-points { font-size: 0.9375rem; color: $ink-soft; strong { color: $amber; } }
 .trophee-emoji {
   display: inline-flex;
@@ -1032,8 +1080,8 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 .trophee-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
 .trophee-nom { font-family: $font-display; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: $amber; }
 .trophee-bilan { font-size: 0.9375rem; line-height: 1.5; color: $ink; margin-top: 4px; }
-.trophee-cadeau { font-size: 0.9375rem; font-weight: 700; color: $indigo; text-decoration: none; margin-top: 4px; }
-.realisation-mot { color: $indigo; font-weight: 600; }
+.trophee-cadeau { font-size: 0.9375rem; font-weight: 700; color: $accent; text-decoration: none; margin-top: 4px; }
+.realisation-mot { color: $accent; font-weight: 600; }
 
 // Sélecteurs et zones de texte en creux
 .select, .intention-field input, .intention-field textarea, .answer-form textarea, .field-card input {
@@ -1054,7 +1102,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   flex-shrink: 0;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: $indigo;
+  color: $accent;
   text-decoration: none;
   background: $lift-raised;
   box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
@@ -1083,7 +1131,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   // Le chevron de la ligne seulement quand rien ne prend la droite (le badge « Soutenu par » garde le sien)
   &:has(.points-badge) .explorer-item, &:has(.search-partner) .explorer-item { padding-right: 2px; &::after { display: none; } }
 }
-.explorer-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; align-self: flex-end; }
+.explorer-link { font-size: 0.9375rem; font-weight: 600; color: $accent; text-decoration: none; align-self: flex-end; }
 
 .points-badge {
   display: inline-flex;
@@ -1099,7 +1147,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
   box-shadow: 2px 2px 6px rgba(240, 38, 138, 0.35);
 
-  &--best { background: $lift-primary; box-shadow: 2px 2px 6px rgba(58, 52, 128, 0.35); }
+  &--best { background: $lift-primary; box-shadow: 2px 2px 6px rgba($pomme-sombre, 0.35); }
   &--soft { color: $amber; background: $nacre-bg; box-shadow: $inset-neu-sm; }
 }
 
@@ -1133,7 +1181,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   font-family: $font;
   font-size: 0.9375rem;
   font-weight: 700;
-  color: $indigo;
+  color: $accent;
   cursor: pointer;
   background: $lift-raised;
   box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
@@ -1175,7 +1223,7 @@ details.explorer-block {
     border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: $indigo;
+    color: $accent;
     background: $nacre-bg;
     box-shadow: $inset-neu-sm;
   }
@@ -1184,8 +1232,8 @@ details.explorer-block {
     width: 10px;
     height: 10px;
     margin-right: 4px;
-    border-right: 2px solid $indigo;
-    border-bottom: 2px solid $indigo;
+    border-right: 2px solid $accent;
+    border-bottom: 2px solid $accent;
     transform: rotate(45deg);
     transition: transform 0.2s ease;
     flex-shrink: 0;
@@ -1217,7 +1265,7 @@ details.explorer-block {
 
 // Logo d'une marque (29 octobre) : initiale sur la couleur de la marque, en relief
 .partner-logo {
-  --brand: #{$indigo};
+  --brand: #{$accent};
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1264,7 +1312,7 @@ details.explorer-block {
     border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: $indigo;
+    color: $accent;
     background: $nacre-bg;
     box-shadow: $inset-neu-sm;
   }
@@ -1272,8 +1320,8 @@ details.explorer-block {
     width: 10px;
     height: 10px;
     margin-right: 4px;
-    border-right: 2px solid $indigo;
-    border-bottom: 2px solid $indigo;
+    border-right: 2px solid $accent;
+    border-bottom: 2px solid $accent;
     transform: rotate(45deg);
     transition: transform 0.2s ease;
     flex-shrink: 0;
@@ -1294,7 +1342,7 @@ details.explorer-block {
     text-decoration: none;
     color: $ink;
 
-    &:hover { background: rgba(58, 52, 128, 0.06); }
+    &:hover { background: rgba($pomme-sombre, 0.06); }
     &.is-current { background: $nacre-bg; box-shadow: $inset-neu-sm; }
     .list-title { font-weight: 600; }
   }
@@ -1319,16 +1367,16 @@ details.explorer-block {
   .welcome-logo { font-size: 2.5rem; line-height: 1; margin-bottom: 4px; }
   .welcome-title { margin-bottom: 4px; }
   .welcome-spiral { width: 220px; height: 220px; svg { width: 100%; height: 100%; overflow: visible; } }
-  .welcome-path { fill: none; stroke: rgba(58, 52, 128, 0.35); stroke-width: 1.4; stroke-linecap: round; }
+  .welcome-path { fill: none; stroke: rgba($pomme-sombre, 0.35); stroke-width: 1.4; stroke-linecap: round; }
   .welcome-dot {
     circle { fill: $surface; stroke: $line; stroke-width: 1.5; }
     text { font-family: $font; font-size: 12px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
-    &.is-first { circle { fill: #FFFFFF; stroke: $indigo; stroke-width: 2; } text { font-size: 15px; fill: $indigo; } }
+    &.is-first { circle { fill: #FFFFFF; stroke: $accent; stroke-width: 2; } text { font-size: 15px; fill: $accent; } }
   }
   .welcome-text { font-size: 1.125rem; font-weight: 600; color: $ink; line-height: 1.45; max-width: 30ch; }
   .welcome-why { max-width: 32ch; }
   .welcome-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: $ink-soft; font-size: 1rem;
-    li::before { content: "·"; margin-right: 8px; color: $indigo; font-weight: 700; } }
+    li::before { content: "·"; margin-right: 8px; color: $accent; font-weight: 700; } }
   .welcome-answers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; form { width: 100%; } }
   .welcome-step { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; margin-top: 6px; }
   .btn-primary, .btn-secondary { width: 100%; max-width: 360px; }
@@ -1339,7 +1387,7 @@ details.explorer-block {
 .search-partner.soutien { gap: 8px; padding: 0 10px 0 6px; min-height: 40px; }
 .soutien-text { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
 .soutien-kicker { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
-.soutien-nom { font-size: 0.8125rem; font-weight: 700; color: $indigo; white-space: nowrap; }
+.soutien-nom { font-size: 0.8125rem; font-weight: 700; color: $accent; white-space: nowrap; }
 
 .spiral-soutien {
   display: inline-flex;
@@ -1359,12 +1407,12 @@ details.explorer-block {
 }
 
 .progress-card { align-items: center; text-align: center; gap: 4px; }
-.progress-palier { font-family: $font-display; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.progress-palier { font-family: $font-display; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; background: $titre-degrade; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .progress-counts { font-size: 0.9375rem; color: $ink-soft; }
 .progress-total { font-size: 1rem; color: $ink-soft; }
 .progress-total-value { font-family: $font-display; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; color: $amber; }
 .progress-gauge { width: 100%; margin-top: 4px; }
-.progress-next { font-size: 0.9375rem; font-weight: 600; color: $indigo; }
+.progress-next { font-size: 0.9375rem; font-weight: 600; color: $accent; }
 .progress-note { font-size: 0.875rem; line-height: 1.45; color: $ink-soft; margin: 6px 0 0; }
 
 .defis-soutenus { gap: 8px; margin-top: 6px; }
@@ -1399,10 +1447,10 @@ details.explorer-block {
   box-shadow: $inset-neu-sm;
 
   .partner-code-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
-  .partner-code-value { font-family: $font-display; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; color: $indigo; user-select: all; }
+  .partner-code-value { font-family: $font-display; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; color: $accent; user-select: all; }
   .partner-code-text { font-size: 0.875rem; color: $ink-soft; }
 }
-.spiral-closing-link { font-weight: 700; color: $indigo; }
+.spiral-closing-link { font-weight: 700; color: $accent; }
 .answer-form--note .intention-field > span { color: $ink; }
 
 // Compte (29 octobre) : des sections titrées ; une ligne par réglage, le titre et sa phrase à gauche, l'interrupteur à droite
@@ -1446,13 +1494,13 @@ details.explorer-block {
     height: 26px;
     border-radius: 50%;
     background: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(58, 52, 128, 0.28);
+    box-shadow: 0 2px 6px rgba($pomme-sombre, 0.28);
     transition: transform 0.2s ease;
   }
 
-  &:checked { background: $indigo; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+  &:checked { background: $accent; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
   &:checked::after { transform: translateX(20px); }
-  &:focus-visible { outline: 2px solid $indigo; outline-offset: 3px; }
+  &:focus-visible { outline: 2px solid $accent; outline-offset: 3px; }
 }
 
 .privacy-card { flex-direction: row; align-items: flex-start; gap: 14px; }
@@ -1464,7 +1512,7 @@ details.explorer-block {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  color: $indigo;
+  color: $accent;
   background: $nacre-bg;
   box-shadow: $inset-neu-sm;
 }

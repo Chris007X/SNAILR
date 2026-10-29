@@ -15,6 +15,8 @@ module ActiveSupport
     # Le bilan d'un défi terminé (29 octobre) s'écrit sans le modèle dans les tests, sauf ceux qui en donnent un faux
     setup { BilanRedacteur.desactiver! }
     setup { FicheRedacteur.desactiver! }
+    # Jamais de recherche web dans les tests, sauf ceux qui donnent un faux modèle
+    setup { RessourcesWeb.desactiver! }
   end
 end
 

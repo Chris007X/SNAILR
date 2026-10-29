@@ -86,6 +86,12 @@ class Step < ApplicationRecord
     !reponse? && (kind == "lecture" || title.to_s.match?(FICHE_POSSIBLE) || applications?)
   end
 
+  # Des tutos et ressources du web pour les étapes à faire (29 octobre), pas pour une réponse à écrire ni une pause
+  RESSOURCES_KINDS = %w[action defi lecture quiz preuve].freeze
+  def ressources_possibles?
+    RESSOURCES_KINDS.include?(kind)
+  end
+
   def applications?
     !reponse? && title.to_s.match?(APPLICATIONS)
   end

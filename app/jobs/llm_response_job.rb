@@ -12,8 +12,6 @@ class LlmResponseJob < ApplicationJob
 
     started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     splitter = splitter_class.new(objective.title)
-    # L'étape 1 s'affiche dès qu'elle sort du flux (29 octobre), le reste suit
-    splitter.on_first_step = ->(title) { broadcast_first_step(objective, title) } if splitter.respond_to?(:on_first_step=)
     result = splitter.call
     duration_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round
 
@@ -39,17 +37,6 @@ class LlmResponseJob < ApplicationJob
   end
 
   private
-
-  def broadcast_first_step(objective, title)
-    Turbo::StreamsChannel.broadcast_replace_to(
-      objective,
-      target: "loading-first-step",
-      partial: "objectives/loading_first_step",
-      locals: { title: title }
-    )
-  rescue StandardError => e
-    Rails.logger.warn("Avant-goût de l'étape 1 non diffusé : #{e.class} #{e.message}")
-  end
 
   def broadcast(objective)
     Turbo::StreamsChannel.broadcast_replace_to(

@@ -6,6 +6,8 @@ class Proposition < ApplicationRecord
   KIND_LABELS = { "defi" => "Défi", "etape" => "Étape" }.freeze
 
   belongs_to :user
+
+  normalizes :title, with: ->(title) { Objective.capitaliser(title) }
   has_many :votes, class_name: "PropositionVote", dependent: :destroy
 
   validates :title, presence: true, length: { minimum: 3, maximum: Objective::TITLE_MAX_LENGTH }

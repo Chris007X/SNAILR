@@ -57,7 +57,6 @@
       </div>
       <p class="loading-text" role="status" aria-live="polite" data-loading-target="text"><%= parent ? "Je redécoupe cette étape" : "Je cherche votre première étape" %></p>
       <p class="loading-sub" aria-hidden="true">Une dizaine de secondes</p>
-      <%= render "objectives/loading_first_step", title: nil %>
     </div>
   <% else %>
   <% progress = (done_count * 100.0 / steps.size).round %>
@@ -67,7 +66,9 @@
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
 
-  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>">
+  <%# Un défi tout neuf (29 octobre) : la spirale se dessine à son arrivée, qu'elle vienne du catalogue ou de l'IA %>
+  <% dessin = parent.nil? && done_count.zero? && objective.created_at > 2.minutes.ago %>
+  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>" data-spiral-dessin-value="<%= dessin %>">
 
     <div class="spiral-stage">
       <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
@@ -321,6 +322,14 @@
               </p>
               <% info = [(step.postponed? ? "Reviendra #{slot_label(step.postponed_until)}" : nil), step.intention&.place].compact.join(" · ") %>
               <p class="modal-text postpone-info" data-step-id="<%= step.id %>"<%= " hidden" if info.blank? %>><%= info %></p>
+
+              <%# Tutos et ressources (29 octobre) : de vrais liens du web pour réaliser l'étape, trouvés à la demande %>
+              <% if step.ressources_possibles? && !step.done %>
+                <div class="step-ressources" data-step-id="<%= step.id %>">
+                  <button type="button" class="btn-secondary btn-ressources" data-action="spiral#showRessources" data-step-id="<%= step.id %>">Tutos et ressources</button>
+                  <ul class="step-ressources-list" data-spiral-target="ressources" data-step-id="<%= step.id %>" hidden></ul>
+                </div>
+              <% end %>
 
               <%# La fiche de l'app (29 octobre) : le support de l'étape, écrit par l'app à la demande, gardé pour tout le monde %>
               <% if step.fiche_possible? %>

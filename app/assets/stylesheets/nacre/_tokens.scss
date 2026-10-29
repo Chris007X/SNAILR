@@ -5,11 +5,15 @@ $nacre-bg: #EDEFF5;        // fond de page (29 octobre : nacre froide, pour que 
 $surface: #F2F4F9;         // surface des éléments en relief, à peine plus claire que le fond
 $ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
 $ink-soft: #4B4763;        // texte secondaire, 8,0:1
-$indigo: #3A3480;          // bouton principal, anneau de focus, 10,6:1 en blanc dessus
+// Vert pomme (29 octobre, à la place de l'indigo) : un dégradé clair à soutenu pour les boutons, un vert foncé pour le texte
+$pomme-clair: #B4E05A;     // haut des dégradés
+$pomme: #86C232;           // milieu des dégradés
+$pomme-sombre: #5F9B16;    // bas des dégradés, teinte des ombres colorées
+$accent: #3F6E0A;          // textes d'accent, liens, anneau de focus : vert pomme foncé, 5,3:1 sur le fond
 $amber: #F0268A;           // jauge, progression, points faits : rose vif (29 octobre), 3,9:1 en blanc dessus, réservé aux grands aplats
 $amber-light: #FF6FB7;     // haut des dégradés roses
 $amber-deep: #B8125F;      // bas des dégradés et ombres
-$line: #8A84A3;            // bords, jauge, 3,2:1
+$line: #8A8D96;            // bords, jauge, 3,2:1 (gris neutre, 29 octobre)
 
 $glass-bg: rgba(255, 255, 255, 0.62);
 $glass-border: rgba(255, 255, 255, 0.85);
@@ -26,11 +30,13 @@ $inset-neu: inset 6px 6px 12px rgba(141, 148, 182, 0.32), inset -6px -6px 12px r
 $inset-neu-sm: inset 3px 3px 7px rgba(141, 148, 182, 0.32), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
 
 $shadow-glass: $shadow-neu;
-$shadow-primary: 8px 8px 20px rgba(58, 52, 128, 0.35), -6px -6px 16px rgba(255, 255, 255, 0.85);
+$shadow-primary: 8px 8px 20px rgba($pomme-sombre, 0.38), -6px -6px 16px rgba(255, 255, 255, 0.85);
 $shadow-popup: 14px 14px 36px rgba(141, 148, 182, 0.5), -10px -10px 30px rgba(255, 255, 255, 0.95);
-$shadow-chip: 6px 6px 14px rgba(58, 52, 128, 0.30), -4px -4px 12px rgba(255, 255, 255, 0.85);
+$shadow-chip: 6px 6px 14px rgba($pomme-sombre, 0.30), -4px -4px 12px rgba(255, 255, 255, 0.85);
 
-$lift-primary: linear-gradient(135deg, #7A72C6 0%, #4A43A0 50%, $indigo 100%);
+$lift-primary: linear-gradient(135deg, $pomme-clair 0%, $pomme 50%, $pomme-sombre 100%);
+// Le dégradé des grands titres (défi, accueil, palier) : du vert foncé au vert pomme clair
+$titre-degrade: linear-gradient(100deg, $accent 0%, #6FAE1F 60%, #96CF3E 100%);
 $inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(31, 27, 51, 0.16);
 $shadow-raised: $shadow-neu-sm;
 $inset-raised: inset 0 1px 0 rgba(255, 255, 255, 1);

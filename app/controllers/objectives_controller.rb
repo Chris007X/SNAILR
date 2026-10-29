@@ -69,7 +69,6 @@ class ObjectivesController < ApplicationController
     # Les défis en cours seulement (29 octobre) : les terminés vivent dans Réalisations
     @objectives = current_user.objectives.where.not(status: :completed).order(principal: :desc, created_at: :desc).includes(:top_steps)
     @termines_count = current_user.objectives.completed.count
-    @open_count = current_user.objectives.open.count
     # Proposer un défi (29 octobre, simplifié) vit ici, replié ; les votes se font dans Explorer
     @categories = ObjectifRecommande.categories
     @mes_propositions = current_user.persisted? ? current_user.propositions.order(created_at: :desc).limit(5) : []

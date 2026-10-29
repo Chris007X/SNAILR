@@ -64,6 +64,7 @@ Rails.application.routes.draw do
       post :split
       post :reponse, action: :answer
       post :fiche
+      post :ressources
     end
   end
 end

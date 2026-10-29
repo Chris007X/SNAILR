@@ -162,21 +162,21 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/\d+ %/, response.body)
   end
 
-  test "au plus cinq défis ouverts (US13)" do
+  test "plus de limite au nombre de défis ouverts : un sixième défi se crée (29 octobre)" do
     get root_path
     user = User.last
     5.times { |i| user.objectives.create!(title: "Défi #{i}", status: :in_progress) }
     user.objectives.create!(title: "Fini", status: :completed)
 
-    post objectives_path, params: { objective: { title: "Un de trop" } }
-    assert_response :unprocessable_entity
-    assert_select ".field-error", /5 défis ouverts. Terminez-en un ou changez de défi principal/
-    assert_equal 6, user.objectives.count
+    post objectives_path, params: { objective: { title: "Un sixième défi ouvert" } }
+    assert_redirected_to objective_path(Objective.last)
+    assert_equal 7, user.objectives.count
+    assert_equal 6, user.objectives.open.count
 
     get objectives_path
     assert_select "a.btn-primary", 0
-    assert_select ".objective-card", 5, "le défi terminé est dans Réalisations"
-    assert_select ".note", /changez de défi principal/
+    assert_select ".objective-card", 6, "le défi terminé est dans Réalisations"
+    assert_select ".note", { text: /défis ouverts/, count: 0 }
   end
 
   test "le mot SnailR mène à l'accueil depuis tout écran, et l'accueil réunit saisie et Mes défis (US26)" do

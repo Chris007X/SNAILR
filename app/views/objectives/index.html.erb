@@ -27,12 +27,13 @@
         <% last_done = steps.filter_map(&:done_at).max %>
         <li class="objective-card<%= " is-principal" if objective.principal? %>">
           <%= link_to objective_path(objective), class: "objective-link" do %>
+            <% if objective.principal? %><span class="objective-badge">Défi principal</span><% end %>
             <span class="objective-title"><%= objective.title %></span>
             <% if steps.any? %>
               <span class="objective-progress"><%= done_count %> sur <%= steps.size %> étapes faites</span>
               <span class="objective-track" aria-hidden="true"><span class="objective-fill" style="width: <%= (done_count * 100.0 / steps.size).round %>%"></span></span>
               <span class="objective-status">
-                <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %><%= " · principal" if objective.principal? %>
+                <%= last_done ? "Dernière étape faite le #{day_label(last_done)}" : "Aucune étape faite" %>
               </span>
               <%# Les points du défi (29 octobre) : gagnés, et encore à prendre %>
               <% if current_user.variant_b? %>
@@ -41,7 +42,7 @@
                 <span class="objective-points"><strong><%= gagnes %> points</strong> gagnés · encore <%= a_prendre %> à prendre</span>
               <% end %>
             <% else %>
-              <span class="objective-status"><%= objective.status_label %><%= " · principal" if objective.principal? %></span>
+              <span class="objective-status"><%= objective.status_label %></span>
             <% end %>
           <% end %>
           <div class="objective-buttons">
@@ -74,9 +75,5 @@
   <% end %>
 
   <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
-  <% if @open_count >= Objective::MAX_OPEN %>
-    <p class="note">Vous avez <%= Objective::MAX_OPEN %> défis ouverts. Terminez-en un ou changez de défi principal.</p>
-  <% end %>
-
   <%= render "propositions/soumettre" %>
 </div>

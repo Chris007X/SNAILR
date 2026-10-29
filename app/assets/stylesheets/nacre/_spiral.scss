@@ -24,7 +24,7 @@
   color: $ink-soft;
   margin-top: -6px;
 
-  strong { color: $indigo; }
+  strong { color: $accent; }
 }
 
 // Les actions de l'étape en cours, dans sa fenêtre
@@ -55,6 +55,11 @@
   transform: translate(-50%, -50%);
   cursor: pointer;
   z-index: 5;
+  transition: opacity 0.35s ease;
+
+  // Pendant que la spirale se dessine (29 octobre) : le point attend le trait, puis éclot
+  &.is-waiting { opacity: 0; pointer-events: none; }
+  &.is-waiting .point-ring { transform: scale(0.3); }
 
   .point-ring {
     width: 32px;
@@ -75,61 +80,30 @@
     transition: transform 0.25s ease, width 0.8s ease-out, height 0.8s ease-out,
                 background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 
+    // L'onde qui part du point en cours : un anneau vert franc et un voile clair, bien visibles sur la nacre (29 octobre)
     &::after {
       content: "";
       position: absolute;
       inset: -6px;
       border-radius: 50%;
-      border: 1px solid rgba(58, 52, 128, 0.25);
+      border: 2px solid rgba($pomme, 0.8);
+      background: rgba($pomme-clair, 0.18);
       opacity: 0;
       transition: transform 0.4s ease, opacity 0.4s ease;
     }
   }
 
-  &:hover .point-ring { transform: scale(1.15); }
-
-  // L'infobulle au survol (29 octobre) : une petite carte en relief, texte sur plusieurs lignes,
-  // au-dessus du point, alignée à gauche ou à droite près des bords, sous le point en cours
-  .point-label {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 210px;
-    padding: 8px 12px;
-    border-radius: 14px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: $ink;
-    text-align: center;
-    white-space: normal;
-    background: rgba(243, 245, 250, 0.97);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: $shadow-neu-sm, inset 0 1px 0 #FFFFFF;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-    pointer-events: none;
-    z-index: 20;
-
-    .point-label-kicker { display: block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; margin-bottom: 2px; }
-  }
-
-  &:hover { z-index: 30; }
-  &:hover .point-label { opacity: 1; }
-  &.current .point-label, &.is-top .point-label { bottom: auto; top: calc(100% + 10px); }
-  &.is-left .point-label { left: 0; transform: none; text-align: left; }
-  &.is-right .point-label { left: auto; right: 0; transform: none; text-align: right; }
+  // Pas de survol (29 octobre) : sur un téléphone il n'existe pas ; une étape se lit en touchant son point, qui ouvre sa fenêtre
+  &:active .point-ring { transform: scale(0.94); }
 
   // L'étape en cours : le point le plus grand, qui pulse pour inviter à le toucher
   &.current .point-ring {
     width: 64px;
     height: 64px;
     font-size: 1.25rem;
-    border: 2px solid $indigo;
+    border: 2px solid $accent;
     background: $lift-raised;
-    color: $indigo;
+    color: $accent;
     box-shadow: $shadow-neu-sm, inset 0 1px 0 #FFFFFF;
 
     &::after { opacity: 1; animation: pulse-ring 2.4s ease-out infinite; }
@@ -145,7 +119,7 @@
 }
 
 @keyframes pulse-ring {
-  0%   { transform: scale(1);   opacity: 0.6; }
+  0%   { transform: scale(1);   opacity: 0.85; }
   70%  { transform: scale(1.9); opacity: 0; }
   100% { transform: scale(1);   opacity: 0; }
 }
@@ -160,12 +134,12 @@
   .loading-spiral { width: 100%; height: 100%; display: block; overflow: visible; }
 
   // Mêmes couleurs que le canvas de la spirale
-  .loading-path-faint { fill: none; stroke: rgba(58, 52, 128, 0.12); stroke-width: 0.6; }
+  .loading-path-faint { fill: none; stroke: rgba($pomme-sombre, 0.12); stroke-width: 0.6; }
 
   // Le trait se trace en 10 s, la durée moyenne du découpage, puis respire jusqu'à l'arrivée de la spirale
   .loading-path {
     fill: none;
-    stroke: rgba(58, 52, 128, 0.35);
+    stroke: rgba($pomme-sombre, 0.35);
     stroke-width: 1.2;
     stroke-linecap: round;
     stroke-dasharray: 100;
@@ -184,8 +158,8 @@
     text { font-family: $font; font-size: 13px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
 
     &.is-first {
-      circle { fill: #FFFFFF; stroke: $indigo; stroke-width: 2; }
-      text { font-size: 16px; fill: $indigo; }
+      circle { fill: #FFFFFF; stroke: $accent; stroke-width: 2; }
+      text { font-size: 16px; fill: $accent; }
     }
   }
 
@@ -295,6 +269,31 @@
   .intention-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
 }
 
+// Tutos et ressources (29 octobre) : une carte en creux, un lien par ligne avec son site et sa durée
+.step-ressources { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.step-ressources .btn-ressources { width: 100%; }
+.step-ressources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  list-style: none;
+  border-radius: $radius-m;
+  background: $nacre-bg;
+  box-shadow: $inset-neu-sm;
+}
+.step-ressource {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  a { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; color: $accent; }
+  &.is-recherche a { font-weight: 600; }
+  &.is-recherche a::before { content: "🔎 "; }
+}
+.step-ressource-meta { font-size: 0.875rem; color: $ink-soft; }
+.step-ressource-vide { font-size: 1rem; color: $ink-soft; }
+
 // La fiche de l'app (29 octobre) : en creux, lignes courtes, une par élément
 // Ce que vaut une étape, dans sa fenêtre (29 octobre)
 .step-points { font-weight: 700; color: $amber; white-space: nowrap; }
@@ -312,7 +311,7 @@
 }
 .step-fiche-kicker { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $ink-soft; }
 .step-fiche-text { font-size: 1.0625rem; line-height: 1.55; color: $ink; white-space: pre-wrap; margin: 0; }
-.step-fiche-line { display: block; a { font-weight: 700; color: $indigo; } }
+.step-fiche-line { display: block; a { font-weight: 700; color: $accent; } }
 
 // Répondre à une étape dans sa fenêtre (US24)
 .answer-form {
@@ -321,7 +320,7 @@
   gap: 12px;
   margin-top: 12px;
 
-  .answer-kicker { font-size: 1rem; font-weight: 600; color: $indigo; }
+  .answer-kicker { font-size: 1rem; font-weight: 600; color: $accent; }
 
   .intention-field {
     display: flex;
@@ -358,7 +357,7 @@
       list-style: none;
       font-size: 1rem;
       font-weight: 700;
-      color: $indigo;
+      color: $accent;
       &::-webkit-details-marker { display: none; }
       &::before { content: "+ "; }
     }
@@ -369,8 +368,8 @@
   }
 
   // Après coup : le lien, le mot de l'app et la piste restent lisibles
-  .answer-lien { font-size: 1rem; color: $ink-soft; a { color: $indigo; font-weight: 600; } }
-  .answer-mot { font-size: 1.0625rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .answer-lien { font-size: 1rem; color: $ink-soft; a { color: $accent; font-weight: 600; } }
+  .answer-mot { font-size: 1.0625rem; line-height: 1.45; color: $accent; font-weight: 600; }
   .answer-piste { font-size: 1rem; line-height: 1.45; color: $ink-soft; }
 }
 
@@ -416,7 +415,7 @@
   line-height: 1.12;
   letter-spacing: -0.03em;
   max-width: 20ch;
-  background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+  background: $titre-degrade;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -443,7 +442,7 @@
     line-height: 1;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
-    background: linear-gradient(100deg, $indigo 0%, #6B63B8 60%, #8F86D6 100%);
+    background: $titre-degrade;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -474,7 +473,7 @@
   }
 
   .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
-  .spiral-closing-mot { font-size: 1.0625rem; line-height: 1.45; color: $indigo; font-weight: 600; }
+  .spiral-closing-mot { font-size: 1.0625rem; line-height: 1.45; color: $accent; font-weight: 600; }
   .spiral-closing-gain { font-family: $font-display; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: $amber; }
   .spiral-closing-recompenses {
     display: flex;
@@ -484,7 +483,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    li { padding: 6px 12px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; color: $indigo; background: $nacre-bg; box-shadow: $inset-neu-sm; }
+    li { padding: 6px 12px; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; color: $accent; background: $nacre-bg; box-shadow: $inset-neu-sm; }
   }
   .spiral-closing-prochain { font-size: 0.9375rem; color: $ink-soft; }
   .spiral-closing-piste { font-size: 0.9375rem; line-height: 1.45; color: $ink-soft; }
@@ -509,7 +508,7 @@
     border-radius: 2px;
     opacity: 0;
     background: $amber;
-    &:nth-child(3n) { background: $indigo; }
+    &:nth-child(3n) { background: $accent; }
     &:nth-child(3n + 1) { background: #FFD36E; width: 6px; height: 6px; border-radius: 50%; }
   }
   &.is-trophee.is-celebrating .spiral-confetti i {
@@ -529,23 +528,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spiral-closing.is-celebrating, .spiral-closing.is-celebrating .spiral-closing-check, .spiral-closing.is-trophee.is-celebrating .spiral-confetti i { animation: none; }
-}
-
-// L'avant-goût pendant l'attente (29 octobre) : l'étape 1 dès qu'elle arrive
-.loading-first {
-  @include glass($radius-m);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 14px 18px;
-  margin-top: 6px;
-  text-align: center;
-  animation: celebrate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-
-  .loading-first-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
-  .loading-first-title { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.35; }
-  .loading-first-sub { font-size: 0.8125rem; color: $ink-soft; }
 }
 
 // « Un coup de pouce » (29 octobre) : les aides, une par ligne, chacune avec sa phrase
@@ -580,6 +562,6 @@
   box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
 
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
-  .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $indigo; }
+  .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $accent; }
   .help-option-text { font-size: 0.9375rem; color: $ink-soft; line-height: 1.35; }
 }

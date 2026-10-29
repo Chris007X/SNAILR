@@ -5,7 +5,7 @@
 
 <%# Accueil en deux blocs (29 octobre) : 1. la question et le champ avec son bouton, 2. des idées si on n'en a pas %>
 <div class="screen home">
-  <%# Barre fine : l'icône 🌀 seule, la navigation est en pied %>
+  <%# Barre fine : le logo seul, la navigation est en pied %>
   <header class="home-bar">
     <%= render "shared/brand" %>
   </header>
@@ -37,7 +37,7 @@
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
                  aria-describedby="objective-title-error"
                  <%= "aria-invalid=true" if title_error.present? %>
-                 autocomplete="off" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" placeholder="Piano, course, écriture…"
+                 autocomplete="off" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" placeholder="Piano, course, bricolage…"
                  data-search-target="input" data-objective-form-target="input"
                  data-action="input->search#query focus->search#query keydown->search#keydown input->objective-form#count">
           <button type="button" class="mic-button" hidden
@@ -67,16 +67,19 @@
     <%= f.hidden_field :categorie, data: { search_target: "categorie" } %>
     <%= hidden_field_tag :source, "app", data: { search_target: "source" } %>
 
-    <%# 2. Des idées : les catégories sur une ligne qui défile, et l'accès à Explorer %>
+    <%# 2. Des idées : les six catégories et l'accès à Explorer, dans une carte en relief (29 octobre),
+        centrée entre « Je me lance » et la barre du bas %>
     <section class="home-ideas" aria-labelledby="home-ideas-title">
-      <div class="home-section-head">
-        <h2 class="home-section-title" id="home-ideas-title">Besoin d'une idée ?</h2>
-        <%= link_to "Tout explorer", explorer_path, class: "home-section-link" %>
-      </div>
-      <div class="chips search-categories home-chips" role="group" aria-label="Catégories">
-        <% ObjectifRecommande.categories.each do |c| %>
-          <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
-        <% end %>
+      <div class="home-ideas-card">
+        <div class="home-section-head">
+          <h2 class="home-section-title" id="home-ideas-title">Besoin d'une idée ?</h2>
+          <%= link_to "Tout explorer", explorer_path, class: "home-section-link" %>
+        </div>
+        <div class="chips search-categories home-chips" role="group" aria-label="Catégories">
+          <% ObjectifRecommande.categories.each do |c| %>
+            <button type="button" class="chip" data-action="search#category" data-slug="<%= c.slug %>" aria-pressed="false"><%= c.nom %></button>
+          <% end %>
+        </div>
       </div>
     </section>
   <% end %>

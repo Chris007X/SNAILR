@@ -146,6 +146,16 @@ class StepsController < ApplicationController
     end
   end
 
+  # Tutos et ressources (29 octobre) : de vrais liens trouvés sur le web pour cette étape, sinon des liens de recherche
+  def ressources
+    return render json: { error: "Pas de ressources pour cette étape" }, status: :unprocessable_entity unless @step.ressources_possibles?
+
+    ressources = RessourcesWeb.pour(@step)
+    Event.track(current_user, "ressources_vues", objectif_id: @step.objective_id, numero: @step.position,
+                                                 trouvees: ressources.count { |r| !r.recherche })
+    render json: { ressources: ressources.map(&:to_h) }
+  end
+
   private
 
   # Valide une étape et renvoie l'état pour l'écran : jauge, étape suivante, score en B, parent fait (US04, US11, US16)

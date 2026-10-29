@@ -18,14 +18,16 @@ export default class extends Controller {
     "timer", "timerTime", "timerHint", "startButton", "doneButton", "stopButton", "closingPoints",
     "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
     "closingGain", "closingRecompenses", "closingProchain",
-    "helpButton", "helpPanel", "fiche"
+    "helpButton", "helpPanel", "fiche", "ressources"
   ]
-  static values = { currentId: Number }
+  static values = { currentId: Number, dessin: Boolean }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
   static TIMER_KEY = "snailr_minuteur"
   static LAST_DONE_KEY = "snailr_derniere_etape_at"
+  static DESSIN_KEY = "snailr_spirale_dessinee_"
+  static DESSIN_MS = 2400
 
   connect() {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
@@ -56,6 +58,32 @@ export default class extends Controller {
     ;[this.startButtonTarget, this.doneButtonTarget, this.stopButtonTarget].forEach(b => { if (b) b.dataset.stepId = stepId })
 
     running ? this.tick(stepId) : this.clearTick()
+  }
+
+  // Tutos et ressources (29 octobre) : de vrais liens trouvés sur le web, ouverts dans un nouvel onglet
+  async showRessources(event) {
+    const button = event.currentTarget
+    const stepId = Number(button.dataset.stepId)
+    const list = this.forStep(this.ressourcesTargets, stepId)
+    if (!list) return
+    button.disabled = true
+    button.textContent = "Je cherche des tutos"
+
+    const response = await fetch(`/steps/${stepId}/ressources`, { method: "POST", headers: this.headers() })
+    const data = await response.json().catch(() => ({}))
+    const items = (response.ok && data.ressources) || []
+    list.innerHTML = items.length === 0
+      ? `<li class="step-ressource-vide">Je n'ai rien trouvé pour l'instant.</li>`
+      : items.map(r => {
+          const url = /^https?:\/\//.test(r.url) ? r.url : "#"
+          const meta = [r.site, r.duree].filter(Boolean).join(" · ")
+          return `<li class="step-ressource${r.recherche ? " is-recherche" : ""}">
+            <a href="${this.escape(url)}" target="_blank" rel="noopener">${this.escape(r.titre)}</a>
+            <span class="step-ressource-meta">${this.escape(meta)}</span>
+          </li>`
+        }).join("")
+    list.hidden = false
+    button.hidden = true
   }
 
   // La fiche de l'app (29 octobre) : écrite à la demande, une fois ; l'app dit quand elle ne peut pas
@@ -195,6 +223,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
     this.element.removeEventListener("show.bs.modal", this.onModalShow)
     this.element.removeEventListener("hidden.bs.modal", this.onModalHidden)
     const c = this.containerTarget
@@ -209,6 +238,7 @@ export default class extends Controller {
   renderSpiral() {
     const container = this.containerTarget
     container.querySelectorAll(".fib-point").forEach(el => el.remove())
+    if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
 
     const canvas = container.querySelector("#spiral-canvas")
     if (!canvas) return
@@ -225,59 +255,97 @@ export default class extends Controller {
     canvas.width = W
     canvas.height = H
 
-    const ctx = canvas.getContext("2d")
     const maxR = Math.min(W, H) * 0.47
     // La figure déborde plus à gauche (le bout, avec le grand point 1) et en haut qu'à droite et en bas :
     // le centre est décalé pour que la figure visible soit centrée dans la zone (29 octobre)
-    const cx = W / 2 + 0.2 * maxR + 16
-    const cy = H / 2 + 0.13 * maxR + 8
-    const turns = 5
-    const stepsCount = 2000
-    const rotationOffset = Math.PI
+    const geo = { W, H, maxR, cx: W / 2 + 0.2 * maxR + 16, cy: H / 2 + 0.13 * maxR + 8, turns: 5, stepsCount: 2000, rotationOffset: Math.PI }
+    const ctx = canvas.getContext("2d")
 
-    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.5)
-    grd.addColorStop(0, "rgba(255,255,255,0.35)")
-    grd.addColorStop(1, "rgba(255,255,255,0)")
-    ctx.fillStyle = grd
-    ctx.fillRect(0, 0, W, H)
-
-    const drawSpiral = (scale, opacity, lineWidth) => {
-      ctx.beginPath()
-      for (let i = 0; i <= stepsCount; i++) {
-        const t = (i / stepsCount) * turns * 2 * Math.PI
-        const r = maxR * scale * Math.exp(-0.17 * (turns * 2 * Math.PI - t))
-        const x = cx + r * Math.cos(rotationOffset - t)
-        const y = cy + r * Math.sin(rotationOffset - t)
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-      }
-      ctx.strokeStyle = `rgba(58,52,128,${opacity})`
-      ctx.lineWidth = lineWidth
-      ctx.stroke()
-    }
-
-    drawSpiral(1, 0.35, 1.2)
-    drawSpiral(0.85, 0.12, 0.6)
-
-    if (this.steps.length === 0) return
-
+    // Le trait, échantillonné du centre vers l'extérieur, et sa longueur cumulée (pour placer les points et pour le dessin)
     const pathSamples = []
-    for (let i = 0; i <= stepsCount; i++) {
-      const t = (i / stepsCount) * turns * 2 * Math.PI
-      const r = maxR * Math.exp(-0.17 * (turns * 2 * Math.PI - t))
-      pathSamples.push({ x: cx + r * Math.cos(rotationOffset - t), y: cy + r * Math.sin(rotationOffset - t) })
-    }
-
+    for (let i = 0; i <= geo.stepsCount; i++) pathSamples.push(this.spiralPoint(geo, i, 1))
     const cumLen = [0]
     for (let i = 1; i < pathSamples.length; i++) {
       const dx = pathSamples[i].x - pathSamples[i - 1].x
       const dy = pathSamples[i].y - pathSamples[i - 1].y
       cumLen.push(cumLen[i - 1] + Math.sqrt(dx * dx + dy * dy))
     }
-    const totalLen = cumLen[cumLen.length - 1]
-    const totalPoints = this.steps.length
 
-    const fractions = this.constructor.fractions(totalPoints)
-    this.steps.forEach((step, i) => {
+    const dots = this.placePoints(pathSamples, cumLen)
+
+    // Un défi tout neuf (29 octobre) : la spirale se dessine du centre vers l'extérieur, les étapes apparaissent quand le trait
+    // les atteint, l'étape 1 en dernier. Une fois par défi et par onglet, jamais si la personne réduit les animations.
+    if (this.shouldDraw()) this.animateDraw(ctx, geo, cumLen, dots)
+    else this.paintSpiral(ctx, geo, geo.stepsCount)
+  }
+
+  spiralPoint(geo, i, scale) {
+    const t = (i / geo.stepsCount) * geo.turns * 2 * Math.PI
+    const r = geo.maxR * scale * Math.exp(-0.17 * (geo.turns * 2 * Math.PI - t))
+    return { x: geo.cx + r * Math.cos(geo.rotationOffset - t), y: geo.cy + r * Math.sin(geo.rotationOffset - t) }
+  }
+
+  // Le halo et les deux traits (le principal et son écho plus fin), jusqu'à l'échantillon « upto »
+  paintSpiral(ctx, geo, upto) {
+    ctx.clearRect(0, 0, geo.W, geo.H)
+    const grd = ctx.createRadialGradient(geo.cx, geo.cy, 0, geo.cx, geo.cy, geo.W * 0.5)
+    grd.addColorStop(0, "rgba(255,255,255,0.35)")
+    grd.addColorStop(1, "rgba(255,255,255,0)")
+    ctx.fillStyle = grd
+    ctx.fillRect(0, 0, geo.W, geo.H)
+
+    ;[[1, 0.35, 1.2], [0.85, 0.12, 0.6]].forEach(([scale, opacity, lineWidth]) => {
+      ctx.beginPath()
+      for (let i = 0; i <= upto; i++) {
+        const { x, y } = this.spiralPoint(geo, i, scale)
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+      }
+      ctx.strokeStyle = `rgba(95,155,22,${opacity})`
+      ctx.lineWidth = lineWidth
+      ctx.stroke()
+    })
+  }
+
+  shouldDraw() {
+    if (!this.dessinValue || this.steps.length === 0) return false
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+    const key = this.constructor.DESSIN_KEY + (this.steps[0]?.id || "")
+    try {
+      if (sessionStorage.getItem(key)) return false
+      sessionStorage.setItem(key, "1")
+    } catch (_) {}
+    return true
+  }
+
+  // Le trait avance à vitesse visuelle constante (par longueur, pas par angle), en ralentissant à la fin
+  animateDraw(ctx, geo, cumLen, dots) {
+    const total = cumLen[cumLen.length - 1]
+    dots.forEach(d => d.classList.add("is-waiting"))
+    const start = performance.now()
+    const frame = (now) => {
+      const p = Math.min(1, (now - start) / this.constructor.DESSIN_MS)
+      const len = (1 - Math.pow(1 - p, 3)) * total
+      let lo = 0, hi = cumLen.length - 1
+      while (lo < hi - 1) {
+        const mid = Math.floor((lo + hi) / 2)
+        cumLen[mid] < len ? lo = mid : hi = mid
+      }
+      const upto = p >= 1 ? geo.stepsCount : hi
+      this.paintSpiral(ctx, geo, upto)
+      dots.forEach(d => { if (Number(d.dataset.sample) <= upto) d.classList.remove("is-waiting") })
+      if (p < 1) this.drawFrame = requestAnimationFrame(frame)
+      else this.drawFrame = null
+    }
+    this.drawFrame = requestAnimationFrame(frame)
+  }
+
+  placePoints(pathSamples, cumLen) {
+    if (this.steps.length === 0) return []
+    const container = this.containerTarget
+    const totalLen = cumLen[cumLen.length - 1]
+    const fractions = this.constructor.fractions(this.steps.length)
+
+    return this.steps.map((step, i) => {
       const target = fractions[i] * totalLen
 
       let lo = 0, hi = cumLen.length - 1
@@ -287,23 +355,22 @@ export default class extends Controller {
       }
       const { x, y } = pathSamples[hi]
 
-      // L'infobulle s'aligne sur le bord quand le point en est proche, pour ne jamais sortir de l'écran
-      const align = (x < W * 0.3 ? " is-left" : (x > W * 0.7 ? " is-right" : "")) + (y < H * 0.3 ? " is-top" : "")
+      // Pas d'infobulle au survol (29 octobre) : l'étape se lit dans sa fenêtre, en touchant le point
       const dot = document.createElement("div")
       dot.className = "fib-point"
         + (step.id === this.currentIdValue ? " current" : "")
         + (step.done ? " done" : "")
-        + align
       dot.dataset.stepId = step.id
+      dot.dataset.sample = hi
       dot.style.left = x + "px"
       dot.style.top = y + "px"
       dot.setAttribute("data-bs-toggle", "modal")
       dot.setAttribute("data-bs-target", `#stepModal-${step.id}`)
-      dot.innerHTML = `
-        <div class="point-ring">${step.position}</div>
-        <div class="point-label"><span class="point-label-kicker">Étape ${step.position}</span>${this.escape(step.title)}</div>
-      `
+      dot.setAttribute("role", "button")
+      dot.setAttribute("aria-label", `Étape ${step.position}`)
+      dot.innerHTML = `<div class="point-ring">${step.position}</div>`
       container.appendChild(dot)
+      return dot
     })
   }
 

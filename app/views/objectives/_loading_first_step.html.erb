@@ -1,8 +1,0 @@
-<%# L'avant-goût (29 octobre) : l'étape 1 dès qu'elle sort du flux de l'IA, le reste arrive derrière %>
-<p id="loading-first-step" class="loading-first"<%= " hidden" if title.blank? %> role="status" aria-live="polite">
-  <% if title.present? %>
-    <span class="loading-first-kicker">Première étape</span>
-    <span class="loading-first-title"><%= title %></span>
-    <span class="loading-first-sub">Je prépare les suivantes</span>
-  <% end %>
-</p>

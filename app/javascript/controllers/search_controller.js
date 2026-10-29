@@ -159,7 +159,7 @@ export default class extends Controller {
   partnerHtml(p) {
     if (!p) return ""
     return `<a class="search-partner soutien" href="${this.escape(p.url)}" aria-label="Soutenu par ${this.escape(p.nom)} : ${this.escape(p.cadeau || "")}, voir" title="Soutenu par ${this.escape(p.nom)}">`
-      + `<span class="partner-logo partner-logo--mini" style="--brand: ${this.escape(p.couleur || "#3A3480")}" aria-hidden="true">${this.escape(p.initiale || "")}</span>`
+      + `<span class="partner-logo partner-logo--mini" style="--brand: ${this.escape(p.couleur || "#5F9B16")}" aria-hidden="true">${this.escape(p.initiale || "")}</span>`
       + `<span class="soutien-text"><span class="soutien-kicker">Soutenu par</span><span class="soutien-nom">${this.escape(p.nom)}</span></span></a>`
   }
 

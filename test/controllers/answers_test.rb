@@ -278,4 +278,22 @@ class AnswersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert response.parsed_body["recherche"]
   end
+
+  test "tutos et ressources : proposés sur une étape à faire, jamais sur une réponse à écrire (29 octobre)" do
+    third = @objective.steps.find_by(position: 3)
+    get objective_path(@objective)
+    assert_select "#stepModal-#{third.id} .btn-ressources", "Tutos et ressources"
+    assert_select "#stepModal-#{third.id} .step-ressources-list[hidden]", 1
+    assert_select "#stepModal-#{@step.id} .btn-ressources", 0, "une étape réponse n'en a pas"
+
+    post ressources_step_path(third), headers: { "Accept" => "application/json" }
+    assert_response :success
+    ressources = response.parsed_body["ressources"]
+    assert_equal 2, ressources.size, "sans modèle dans les tests : les deux liens de recherche"
+    assert ressources.all? { |r| r["recherche"] && r["url"].start_with?("https://") }
+    assert_equal 0, Event.find_by(name: "ressources_vues").properties["trouvees"]
+
+    post ressources_step_path(@step), headers: { "Accept" => "application/json" }
+    assert_response :unprocessable_entity
+  end
 end
