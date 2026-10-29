@@ -22,7 +22,7 @@
       <div class="home-title-row">
         <%= render "shared/brand" %>
         <h1 class="screen-title" id="home-title">Quel défi aujourd'hui&nbsp;?</h1>
-        <% if has_objectives %><%= render "shared/menu" %><% end %>
+        <% if has_objectives %><%= render "shared/menu" %><% else %><span class="home-title-spacer" aria-hidden="true"></span><% end %>
       </div>
 
       <div class="home-field">
