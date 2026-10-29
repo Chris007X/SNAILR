@@ -437,11 +437,8 @@ export default class extends Controller {
     if (status) status.textContent = "En cours"
     this.setOverviewState(stepId, "en cours", "is-current")
 
-    // L'invitation et les boutons passent à l'étape suivante
-    if (step && this.hasHintTarget) {
-      this.hintPositionTarget.textContent = step.position
-      this.hintTarget.hidden = false
-    }
+    // L'invitation et les boutons passent à l'étape suivante (la ligne est refaite : un minuteur a pu l'occuper)
+    if (step) this.showHint(step)
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
     // Étape de type réponse (US24) : la fenêtre porte le formulaire, « C'est fait » devient « Passer à la suite » après deux aides
