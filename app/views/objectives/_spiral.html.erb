@@ -10,8 +10,8 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <% if parent %><p class="screen-sub">Étape <%= parent.position %> de « <%= objective.title.truncate(40) %> »</p><% end %>
       <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
+      <% if parent %><p class="screen-sub">Étape <%= parent.position %> de « <%= objective.title.truncate(40) %> »</p><% end %>
       <% if !failed && steps.any? && current.nil? %><p class="screen-sub"><%= parent ? "Étape terminée" : "Objectif terminé" %></p><% end %>
     </div>
     <%= render "shared/menu" %>
