@@ -63,12 +63,26 @@
 
 .btn-text {
   @extend %button-base;
-  padding: 0 20px;
+  min-height: 44px;
+  padding: 0 14px;
   border: none;
+  border-radius: 14px;
   background: transparent;
-  color: $ink;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: $indigo;
+  font-size: 0.9375rem;
+  text-decoration: none;
+
+  &:hover { background: rgba(58, 52, 128, 0.08); color: $indigo; }
+  &:active { box-shadow: $inset-neu-sm; transform: none; }
+}
+
+// Bouton secondaire compact : « Fermer » des fenêtres et de la liste de suggestions (29 octobre)
+.btn-compact {
+  width: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 0.9375rem;
+  border-radius: 16px;
 }
 
 .btn-row {
@@ -560,17 +574,45 @@
 
 // Explorer (US15) : une liste d'objectifs à choisir d'un geste
 .explorer-list {
-  gap: 4px;
+  gap: 0;
+
+  li { list-style: none; }
+  li + li { border-top: 1px solid rgba(138, 132, 163, 0.18); }
 
   .explorer-item {
+    @extend %button-base;
     width: 100%;
+    min-height: 48px;
+    padding: 10px 28px 10px 2px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
     justify-content: flex-start;
     text-align: left;
-    padding: 0 8px;
-    min-height: 48px;
-    text-decoration: none;
+    white-space: normal;
+    font-family: $font;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: $ink;
+    position: relative;
 
-    &:hover { background: rgba(58, 52, 128, 0.08); border-radius: 14px; }
+    // Chevron discret à droite
+    &::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid $line;
+      border-bottom: 2px solid $line;
+      transform: translateY(-50%) rotate(-45deg);
+    }
+
+    &:hover { color: $indigo; &::after { border-color: $indigo; } }
+    &:active { transform: none; }
   }
 }
 
@@ -986,15 +1028,21 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 // Explorer enrichi (29 octobre) : lignes avec points, propositions et votes
 .explorer-block { gap: 10px; }
 .explorer-row {
-  display: flex;
+  // Titre et badge sur la même ligne, le détail en dessous
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title badge" "meta meta";
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  column-gap: 10px;
+  padding: 4px 0;
 
-  form { flex: 1 1 auto; min-width: 0; }
-  .explorer-item { text-align: left; white-space: normal; width: 100%; justify-content: flex-start; }
-  .explorer-item-static { flex: 1 1 auto; min-width: 0; font-size: 1rem; color: $ink; padding: 8px 0; }
-  .explorer-meta { font-size: 0.8125rem; color: $ink-soft; white-space: nowrap; }
+  form, .explorer-item-static { grid-area: title; min-width: 0; }
+  .points-badge { grid-area: badge; }
+  .explorer-meta { grid-area: meta; font-size: 0.8125rem; color: $ink-soft; padding: 0 0 6px 2px; }
+  .explorer-item-static { font-size: 1rem; color: $ink; padding: 8px 0; }
+
+  // Le chevron seulement quand rien ne prend la droite
+  .points-badge ~ *, &:has(.points-badge) .explorer-item { padding-right: 2px; &::after { display: none; } }
 }
 .explorer-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; align-self: flex-end; }
 

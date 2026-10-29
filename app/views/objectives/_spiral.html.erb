@@ -201,7 +201,7 @@
       <p class="help-text">Pincez la spirale pour voir tout le chemin</p>
       <div class="help-actions">
         <button type="button" class="btn-secondary" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
-        <button type="button" class="btn-text bubble-close" data-action="spiral#closeBubble">Fermer</button>
+        <button type="button" class="btn-secondary btn-compact bubble-close" data-action="spiral#closeBubble">Fermer</button>
       </div>
     </div>
     <button type="button" class="btn-text btn-outline" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
@@ -234,7 +234,7 @@
             <% unless parent %>
               <%= link_to "Changer l'ordre", ordre_objective_path(objective), class: "btn-secondary", style: "margin-right: auto" %>
             <% end %>
-            <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
+            <button type="button" class="btn-secondary btn-compact" data-bs-dismiss="modal">Fermer</button>
           </div>
         </div>
       </div>
@@ -285,7 +285,7 @@
               <div class="modal-actions-slot" data-step-id="<%= step.id %>"></div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn-text" data-bs-dismiss="modal">Fermer</button>
+              <button type="button" class="btn-secondary btn-compact" data-bs-dismiss="modal">Fermer</button>
             </div>
           </div>
         </div>
