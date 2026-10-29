@@ -22,7 +22,7 @@
   <% if failed %>
     <div class="spiral-failed" role="alert">
       <% if parent %>
-        <p class="spiral-failed-text">Je n'ai pas réussi à redécouper cette étape. Essayez-la telle quelle, ou « Trop gros ».</p>
+        <p class="spiral-failed-text">Je n'ai pas réussi à redécouper cette étape. Essayez-la telle quelle, ou « + simple ».</p>
         <%= link_to "Retour à la spirale", objective_path(objective), class: "btn-primary" %>
       <% else %>
         <p class="spiral-failed-text">Je n'ai pas réussi à découper cet objectif. Essayez de le formuler autrement.</p>
@@ -90,7 +90,7 @@
           <button type="button" class="btn-secondary btn-shrink"
                   data-spiral-target="shrinkButton"
                   data-action="spiral#shrink"
-                  data-step-id="<%= current&.id %>">Trop gros</button>
+                  data-step-id="<%= current&.id %>" aria-label="Plus simple : une étape plus petite" title="Une étape plus petite">+ simple</button>
           <button type="button" class="btn-secondary btn-postpone"
                   data-spiral-target="postponeButton"
                   data-action="spiral#togglePostpone"

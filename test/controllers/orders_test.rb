@@ -37,7 +37,7 @@ class OrdersTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".card-title", "Cette étape fait 45 minutes. On la coupe en deux ?"
-    assert_select "form[action=?] button", shrink_step_path(@steps[2]), text: "Trop gros"
+    assert_select "form[action=?] button", shrink_step_path(@steps[2]), text: "+ simple"
 
     # Remonter l'étape 2 : plus de message
     patch ordre_objective_path(@objective, step_id: @steps[1].id, direction: "up")
