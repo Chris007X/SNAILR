@@ -7,12 +7,13 @@ class ExplorerTest < ActionDispatch::IntegrationTest
   setup do
     get root_path
     @user = User.last
+    @user.update!(majeur: true)
     @mine = @user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
 
-    other = User.create!(anonymous_token: SecureRandom.uuid, email: "autre@exemple.fr")
+    other = User.create!(anonymous_token: SecureRandom.uuid, email: "autre@exemple.fr", majeur: true)
     other.objectives.create!(title: "Courir un semi-marathon", status: :in_progress, partage: true, categorie: "bouger")
     other.objectives.create!(title: "Objectif gardé pour soi", status: :in_progress, partage: false)
-    minor = User.create!(anonymous_token: SecureRandom.uuid, mineur: true)
+    minor = User.create!(anonymous_token: SecureRandom.uuid, majeur: false)
     minor.objectives.create!(title: "Objectif d'une personne mineure", status: :in_progress, partage: true)
   end
 
@@ -26,7 +27,7 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     get objectives_path
     assert_select ".btn-share[aria-pressed=true]", "Partagé · ne plus partager"
 
-    @user.update!(mineur: true)
+    @user.update!(majeur: false)
     get objectives_path
     assert_select ".btn-share", 0
     patch toggle_share_objective_path(@mine)

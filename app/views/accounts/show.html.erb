@@ -22,12 +22,12 @@
           <span>Version <%= variant %><%= " : points et badges" if variant == "B" %></span>
         </label>
       <% end %>
-      <p class="card-text">La version B n'est pas proposée aux personnes mineures : si la case ci-dessous est cochée, c'est la version A qui est servie.</p>
+      <p class="card-text">La version B est réservée aux personnes de 18 ans ou plus : tant que la case ci-dessous n'est pas cochée, c'est la version A qui est servie.</p>
     </fieldset>
 
     <label class="choice">
-      <%= f.check_box :mineur %>
-      <span>J'ai moins de 18 ans</span>
+      <%= f.check_box :majeur %>
+      <span>J'ai 18 ans ou plus</span>
     </label>
 
     <%# Offres partenaires (US17) : accord explicite, jamais pour une personne mineure, aucune offre tant qu'aucun partenaire n'est signé %>

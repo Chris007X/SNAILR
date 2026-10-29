@@ -95,7 +95,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "en version B, « C'est fait » rapporte des points, un palier et un badge" do
-    User.last.update!(variante: "B")
+    User.last.update!(variante: "B", majeur: true)
     @objective.make_principal!
 
     complete(@steps[0])
@@ -113,7 +113,7 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "une personne mineure ne gagne jamais de points, même réglée en B" do
-    User.last.update!(variante: "B", mineur: true)
+    User.last.update!(variante: "B", majeur: false)
 
     complete(@steps[0])
 

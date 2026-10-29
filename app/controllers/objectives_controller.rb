@@ -11,7 +11,7 @@ class ObjectivesController < ApplicationController
 
   # « Partager mon objectif, anonymement » (US15), jamais pour une personne mineure
   def toggle_share
-    return redirect_to objectives_path, alert: "Le partage n'est pas proposé aux personnes mineures" if current_user.mineur?
+    return redirect_to objectives_path, alert: "Le partage est réservé aux personnes de 18 ans ou plus (case dans Compte)" if current_user.mineur?
 
     @objective.update!(partage: !@objective.partage)
     redirect_to objectives_path, notice: @objective.partage ? "« #{@objective.title.truncate(40)} » est partagé, anonymement" : "« #{@objective.title.truncate(40)} » n'est plus partagé"

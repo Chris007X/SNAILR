@@ -41,6 +41,11 @@ class User < ApplicationRecord
     anonymous_token.present?
   end
 
+  # Sans la case « J'ai 18 ans ou plus » cochée dans Compte, la personne est traitée comme mineure.
+  def mineur?
+    !majeur?
+  end
+
   # La version réellement servie : jamais B pour une personne mineure (US12).
   def variant
     mineur? ? "A" : variante

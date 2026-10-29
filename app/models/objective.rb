@@ -27,7 +27,7 @@ class Objective < ApplicationRecord
 
   # Objectifs partagés par d'autres personnes (US15) : intitulé seul, jamais ceux d'une personne mineure
   def self.shared_titles(except_user: nil)
-    scope = where(partage: true).joins(:user).where(users: { mineur: false })
+    scope = where(partage: true).joins(:user).where(users: { majeur: true })
     scope = scope.where.not(user_id: except_user.id) if except_user
     scope.order(:title).pluck(:title, :categorie).uniq { |title, _| title.downcase }
   end

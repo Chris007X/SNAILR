@@ -5,6 +5,7 @@ class OffresTest < ActionDispatch::IntegrationTest
   setup do
     get root_path
     @user = User.last
+    @user.update!(majeur: true)
     @objective = @user.objectives.create!(title: "Reprendre le sport en douceur", status: :in_progress, categorie: "bouger")
     @objective.make_principal!
     @objective.steps.create!(position: 1, title: "Marcher dix minutes")
@@ -24,7 +25,7 @@ class OffresTest < ActionDispatch::IntegrationTest
     @user.update!(total_xp: 40)
     assert_equal ["Librairie", "Club du coin"], Offre.pour(@objective, @user).map(&:partenaire)
 
-    @user.update!(mineur: true)
+    @user.update!(majeur: false)
     assert_empty Offre.pour(@objective, @user)
   end
 
@@ -32,11 +33,11 @@ class OffresTest < ActionDispatch::IntegrationTest
     get compte_path
     assert_select "input[name='user[offres_ok]'][type=checkbox]"
 
-    patch compte_path, params: { user: { variante: "B", mineur: "0", offres_ok: "1" } }
+    patch compte_path, params: { user: { variante: "B", majeur: "1", offres_ok: "1" } }
     assert @user.reload.offres_ok
 
-    patch compte_path, params: { user: { variante: "B", mineur: "1", offres_ok: "1" } }
-    assert_not @user.reload.offres_ok, "cocher mineur retire l'accord"
+    patch compte_path, params: { user: { variante: "B", majeur: "0", offres_ok: "1" } }
+    assert_not @user.reload.offres_ok, "décocher 18 ans ou plus retire l'accord"
     get compte_path
     assert_select "input[name='user[offres_ok]']", 0
   end
