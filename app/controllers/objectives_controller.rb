@@ -1,5 +1,5 @@
 class ObjectivesController < ApplicationController
-  before_action :set_objective, only: %i[show make_principal toggle_share destroy]
+  before_action :set_objective, only: %i[show toggle_share destroy]
 
   # Supprimer un défi (demande du 29 octobre) : ses étapes et ses réponses partent avec lui, les événements restent
   def destroy
@@ -67,7 +67,10 @@ class ObjectivesController < ApplicationController
   # « Mes défis » (US13) : le principal en premier, puis du plus récent au plus ancien.
   def index
     # Les défis en cours seulement (29 octobre) : les terminés vivent dans Réalisations
-    @objectives = current_user.objectives.where.not(status: :completed).order(principal: :desc, created_at: :desc).includes(:top_steps)
+    # Le principal en haut, puis l'ordre choisi (les défis jamais déplacés d'abord, du plus récent au plus ancien)
+    @objectives = current_user.objectives.where.not(status: :completed)
+                              .order(principal: :desc).order(Arel.sql("objectives.rang IS NOT NULL, objectives.rang, objectives.created_at DESC"))
+                              .includes(:top_steps)
     @termines_count = current_user.objectives.completed.count
     # Proposer un défi (29 octobre, simplifié) vit ici, replié ; les votes se font dans Explorer
     @categories = ObjectifRecommande.categories
@@ -81,11 +84,20 @@ class ObjectivesController < ApplicationController
   end
 
   # Changement de principal en un clic (US13).
-  def make_principal
-    @objective.make_principal!
-    Event.track(current_user, "objectif_principal_change",
-                objectif_id: @objective.id, objectifs_ouverts: current_user.objectives.open.count)
-    redirect_to objectives_path, notice: "« #{@objective.title.truncate(40)} » est votre défi principal"
+  # L'ordre de Mes défis (29 octobre), choisi par appui long et glisser : gardé, et le défi du haut devient le principal
+  def ordonner
+    ids = Array(params[:ids]).map(&:to_i)
+    defis = current_user.objectives.where(id: ids).index_by(&:id)
+    ordre = ids.filter_map { |id| defis[id] }
+    Objective.transaction { ordre.each_with_index { |o, i| o.update_columns(rang: i + 1) } }
+
+    premier = ordre.first
+    if premier&.open? && !premier.principal?
+      premier.make_principal!
+      Event.track(current_user, "objectif_principal_change",
+                  objectif_id: premier.id, objectifs_ouverts: current_user.objectives.open.count, par: "ordre")
+    end
+    head :no_content
   end
 
   private

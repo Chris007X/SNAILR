@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_220000) do
     t.boolean "partage", default: false, null: false
     t.boolean "principal", default: false, null: false
     t.integer "progress", default: 0
+    t.integer "rang"
     t.string "status", default: "in_creation"
     t.datetime "termine_at"
     t.string "title"

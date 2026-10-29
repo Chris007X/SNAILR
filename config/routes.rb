@@ -39,8 +39,9 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
   resources :objectives, only: [:new, :create, :index, :show, :destroy] do
+    # L'ordre de Mes défis, par appui long et glisser (29 octobre)
+    collection { patch :ordonner }
     member do
-      patch :make_principal
       patch :toggle_share
       # Ordre des étapes (US23)
       get :ordre, to: "orders#show"

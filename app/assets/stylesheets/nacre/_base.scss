@@ -77,6 +77,14 @@ a { color: $ink; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  // Le titre de page reste en haut quand l'écran défile (29 octobre) : il reprend le haut de l'écran et son fond,
+  // qui s'efface vers le bas pour que le contenu passe dessous sans trait
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: calc(-20px - env(safe-area-inset-top)) -24px 0;
+  padding: calc(20px + env(safe-area-inset-top)) 24px 14px;
+  background: linear-gradient(180deg, #F0F2F7 0%, #EEF0F6 78%, rgba(238, 240, 246, 0) 100%);
 
   // L'icône 🌀 et le nom de l'écran sur une seule ligne, le reste (titre de l'objectif) en dessous
   > div {
@@ -135,6 +143,18 @@ a { color: $ink; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 // Barre d'onglets en pied (29 octobre) : pastille arrondie en relief, flottante, le « + » au centre
+// Le fond de la barre du bas (29 octobre) : du haut de la barre jusqu'au bas de l'écran, le contenu qui défile passe
+// dessous sans se voir ; il s'efface vers le haut pour ne pas faire de trait
+.tabbar-fond {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  height: calc(118px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(234, 237, 244, 0) 0%, #EAEDF4 22px, #E9ECF3 100%);
+}
+
 .tabbar {
   position: fixed;
   left: 14px;
@@ -291,12 +311,15 @@ a { color: $ink; }
     main { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100%; }
     main > .screen { flex: 1 0 auto; }
     .screen { padding-top: 60px; }
+    // Dans le cadre, l'en-tête fixe passe sous l'encoche : il en reprend la hauteur
+    .screen-header { margin-top: -60px; padding-top: 60px; }
     // Dans le cadre, la barre d'onglets commence à 108 px du bas de l'écran
     .home { min-height: 0; padding-bottom: 108px; }
   }
 
   // Le téléphone est le repère des éléments fixes (il est transformé) : la barre reste en bas pendant que l'écran défile
   .device .tabbar { left: 26px; right: 26px; bottom: 42px; }
+  .device .tabbar-fond { left: 12px; right: 12px; bottom: 12px; height: 124px; border-radius: 0 0 44px 44px; }
   // Les fenêtres restent dans l'écran arrondi, jamais sur le bezel ; le voile est dans le téléphone, pas sur la page
   .device .modal {
     inset: 12px;

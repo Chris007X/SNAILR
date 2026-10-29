@@ -20,12 +20,16 @@
       <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
     <% end %>
   <% else %>
-    <ul class="list objective-list">
+    <% if @objectives.size > 1 %>
+      <p class="objective-list-hint">Appui long sur une carte, ou glissez-la à la souris, pour la déplacer. Celle du haut est votre défi principal.</p>
+    <% end %>
+    <%# L'ordre se choisit par appui long et glisser (29 octobre) %>
+    <ul class="list objective-list" data-controller="sortable" data-sortable-url-value="<%= ordonner_objectives_path %>">
       <% @objectives.each do |objective| %>
         <% steps = objective.top_steps %>
         <% done_count = steps.count(&:done) %>
         <% last_done = steps.filter_map(&:done_at).max %>
-        <li class="objective-card<%= " is-principal" if objective.principal? %>">
+        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>">
           <%= link_to objective_path(objective), class: "objective-link" do %>
             <% if objective.principal? %><span class="objective-badge">Défi principal</span><% end %>
             <span class="objective-title"><%= objective.title %></span>
@@ -61,9 +65,6 @@
               </svg>
               <span class="share-feedback" data-share-target="feedback" role="status" aria-live="polite"></span>
             </button>
-            <% if !objective.principal? && objective.open? %>
-              <%= button_to "Rendre principal", make_principal_objective_path(objective), method: :patch, class: "btn-small" %>
-            <% end %>
             <%# « Proposer dans Explorer » retiré le 29 octobre : le partage passe par l'icône, Explorer vit du catalogue et des votes %>
             <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
                           form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },

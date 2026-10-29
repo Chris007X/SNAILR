@@ -113,32 +113,42 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, User.last.objectives.principal.count
   end
 
-  test "« Mes défis » liste les défis, le principal en premier, et change de principal en un clic (US13)" do
+  test "« Mes défis » : le principal en haut, l'ordre se choisit par appui long, et la carte du haut devient le principal (29 octobre)" do
     get root_path
     user = User.last
     older = user.objectives.create!(title: "Courir", status: :in_progress, created_at: 2.days.ago)
     newer = user.objectives.create!(title: "Apprendre le piano", status: :in_progress)
+    third = user.objectives.create!(title: "Écrire un poème", status: :in_progress, created_at: 1.day.ago)
     older.make_principal!
 
     get objectives_path
     assert_response :success
     assert_select ".screen-kicker", "Mes défis"
-    assert_select ".objective-card", 2
-    assert_select ".objective-card:first-child.is-principal .objective-title", "Courir"
-    assert_select ".objective-card:first-child form button", { text: "Rendre principal", count: 0 }
-    assert_select ".objective-card:last-child form button", "Rendre principal"
+    assert_select ".objective-list[data-controller=sortable][data-sortable-url-value=?]", ordonner_objectives_path
+    assert_select ".objective-list-hint", /Appui long sur une carte/
+    assert_equal ["Courir", "Apprendre le piano", "Écrire un poème"], css_select(".objective-card .objective-title").map(&:text)
+    assert_select ".objective-card:first-child .objective-badge", "Défi principal"
+    assert_select "form button", { text: "Rendre principal", count: 0 }, "plus de bouton : l'ordre suffit"
     assert_select "a.btn-primary", { text: "Nouveau défi", count: 0 }, "le + de la barre suffit"
-    assert_select "a", { text: "Retour à la spirale", count: 0 }, "un défi ouvre sa spirale"
     assert_select "#soumettre", 1, "soumettre un défi vit ici"
 
-    patch make_principal_objective_path(newer)
-    assert_redirected_to objectives_path
-    assert newer.reload.principal
+    patch ordonner_objectives_path, params: { ids: [third.id, older.id, newer.id] }
+    assert_response :no_content
+    assert third.reload.principal, "la carte du haut devient le principal"
     assert_not older.reload.principal
-    assert_equal 2, Event.find_by(name: "objectif_principal_change").properties["objectifs_ouverts"]
+    assert_equal [1, 2, 3], [third, older, newer].map { |o| o.reload.rang }
+    assert_equal "ordre", Event.find_by(name: "objectif_principal_change").properties["par"]
 
+    get objectives_path
+    assert_equal ["Écrire un poème", "Courir", "Apprendre le piano"], css_select(".objective-card .objective-title").map(&:text)
     get root_path
-    assert_redirected_to objective_path(newer)
+    assert_redirected_to objective_path(third)
+
+    # Les défis d'une autre personne sont ignorés
+    autre = User.create!(anonymous_token: SecureRandom.uuid).objectives.create!(title: "Pas à moi", status: :in_progress)
+    patch ordonner_objectives_path, params: { ids: [autre.id, newer.id] }
+    assert_nil autre.reload.rang
+    assert newer.reload.principal
   end
 
   test "« Mes défis » montre l'avancée en texte et en jauge, et la date de la dernière étape (US14)" do

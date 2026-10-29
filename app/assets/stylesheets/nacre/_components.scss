@@ -544,6 +544,21 @@
 }
 
 // Carte d'objectif (Mes objectifs)
+// L'ordre des défis par appui long (29 octobre) : la carte se soulève, sa place reste marquée en creux
+.objective-list-hint { font-size: 0.875rem; color: $ink-soft; margin-top: -6px; }
+.objective-list .objective-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  // À la souris, la carte s'attrape
+  @media (hover: hover) and (pointer: fine) { cursor: grab; &.is-dragging { cursor: grabbing; } }
+
+  &.is-lifted { transform: scale(1.03); box-shadow: 18px 18px 40px rgba(141, 148, 182, 0.55), -12px -12px 28px #FFFFFF; }
+  &.is-ghost { opacity: 0.35; box-shadow: $inset-neu; }
+  &.is-dragging { opacity: 0.95; }
+}
+
 .objective-card {
   @include glass($radius-card);
   padding: 16px 20px;
@@ -799,13 +814,14 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       border-radius: 50%;
       border: none;
       background: transparent;
-      color: $ink;
+      // Plus discret (29 octobre) : le micro en transparence, pleinement visible quand il enregistre
+      color: rgba(31, 27, 51, 0.38);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
 
-      &:hover { background: rgba($pomme-sombre, 0.08); }
+      &:hover { background: rgba($pomme-sombre, 0.08); color: rgba(31, 27, 51, 0.6); }
       &.is-recording { background: $amber; color: #FFFFFF; }
     }
 
