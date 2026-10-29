@@ -42,7 +42,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
   test "au retour, la racine ouvre la spirale de l'objectif principal en cours" do
     get root_path
     assert_response :success
-    assert_select ".screen-title", "Quel défi aujourd'hui ?"
+    assert_select ".screen-title", "Quel défi aujourd'hui\u00a0?"
 
     objective = User.last.objectives.create!(title: "Apprendre le piano", status: :in_progress)
     objective.make_principal!
@@ -149,7 +149,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
 
     get accueil_path
     assert_response :success
-    assert_select ".screen-title", "Quel défi aujourd'hui ?"
+    assert_select ".screen-title", "Quel défi aujourd'hui\u00a0?"
     assert_select "a.btn-secondary[href=?]", objectives_path, { text: "Mes objectifs", count: 0 }, "Mes objectifs passe par le menu"
     assert_select ".menu-item[href=?]", accueil_path, text: "Nouvel objectif"
 
@@ -168,7 +168,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#objective-search[role=combobox][aria-controls=search-results]"
     assert_select "label[for=objective-search]", "Mon objectif, en une phrase"
     assert_select ".search-categories .chip", 6
-    assert_select ".search-empty[hidden]", /Aucun objectif trouvé\. Écrivez le vôtre/
+    assert_select ".search-empty[hidden]", /Aucune idée trouvée/
 
     get recherche_path(q: "sport"), headers: { "Accept" => "application/json" }
     assert_response :success

@@ -48,7 +48,7 @@ class ExplorerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name=source][value=utilisateurs]", objectives_path
 
     get accueil_path
-    assert_select "a[href=?]", explorer_path, text: /Explorer/
+    assert_select "a[href=?]", explorer_path, text: "Tout explorer"
 
     get recherche_path(q: "semi"), headers: { "Accept" => "application/json" }
     shared = response.parsed_body["objectifs"].find { |o| o["texte"] == "Courir un semi-marathon" }

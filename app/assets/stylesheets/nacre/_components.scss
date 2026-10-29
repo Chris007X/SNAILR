@@ -577,3 +577,120 @@ fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600; color: $ink-soft; }
 
 .notice { font-size: 1rem; font-weight: 600; color: $indigo; }
+
+
+// Accueil (29 octobre) : trois blocs, une hiérarchie claire
+.home {
+  gap: 28px;
+
+  .home-form { display: flex; flex-direction: column; gap: 28px; }
+
+  .home-hero { display: flex; flex-direction: column; gap: 18px; margin-top: 12px; }
+
+  .home-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .search-box { position: relative; }
+    .search-input {
+      @include glass($radius-l);
+      width: 100%;
+      min-height: 60px;
+      padding: 0 64px 0 20px;
+      font-family: $font;
+      font-size: 1.125rem;
+      color: $ink;
+      -webkit-appearance: none;
+      appearance: none;
+
+      &::placeholder { color: rgba(75, 71, 99, 0.55); }
+      &::-webkit-search-cancel-button { -webkit-appearance: none; }
+    }
+
+    .mic-button {
+      position: absolute;
+      right: 8px;
+      top: 30px;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: $ink;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      &:hover { background: rgba(58, 52, 128, 0.08); }
+      &.is-recording { background: $amber; color: #FFFFFF; }
+    }
+
+    // Les suggestions flottent sous le champ, par-dessus la suite de la page
+    .search-results {
+      @include glass($radius-card);
+      box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 30;
+      list-style: none;
+      margin: 0;
+      padding: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .search-option {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      color: $ink;
+      cursor: pointer;
+
+      &:hover, &.is-active { background: rgba(58, 52, 128, 0.08); }
+      &--categorie .search-option-label { font-weight: 600; }
+      .search-option-meta { font-size: 0.875rem; color: $ink-soft; flex-shrink: 0; }
+    }
+
+    .search-empty { text-align: left; }
+  }
+
+  .home-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .home-section-title { font-size: 1rem; font-weight: 600; color: $ink-soft; margin: 0 0 10px; }
+  .home-section-head .home-section-title { margin: 0; }
+  .home-section-link { font-size: 0.9375rem; font-weight: 600; color: $indigo; text-decoration: none; }
+
+  // Les six catégories en grille régulière de trois colonnes : alignées, sans ligne qui déborde
+  .home-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+
+    .chip { width: 100%; padding: 0 8px; font-size: 0.9375rem; }
+  }
+
+  .home-resume-card {
+    text-decoration: none;
+    gap: 10px;
+
+    .gauge-track { height: 10px; }
+    .home-resume-cta { font-size: 0.9375rem; font-weight: 600; color: $indigo; align-self: flex-end; }
+    &:hover { background: rgba(255, 255, 255, 0.78); }
+  }
+}
