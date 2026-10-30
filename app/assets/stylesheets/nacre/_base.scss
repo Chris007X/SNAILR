@@ -13,7 +13,9 @@ html { background: $nacre-bg; }
 
 body {
   margin: 0;
+  // La hauteur visible du téléphone, barre d'adresse comprise ou non (dvh) ; vh pour les navigateurs anciens
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: $font;
   font-size: 1rem;
   line-height: 1.5;
@@ -82,6 +84,9 @@ html { font-size: clamp(16px, 4.25vw, 19px); }
 
 // Colonne d'écran : pleine largeur sur téléphone, centrée et bornée sur un grand téléphone ou une tablette en hauteur
 .screen {
+  // Toute la largeur, 600 px au plus : dans le cadre, le parent est une colonne flex, et « margin: auto » seul
+  // réduisait l'écran à la largeur de son contenu (un défi au titre court se retrouvait avec une spirale minuscule)
+  width: 100%;
   max-width: 600px;
   margin: 0 auto;
   padding: calc(20px + env(safe-area-inset-top)) var(--gouttiere) calc(124px + env(safe-area-inset-bottom)); // place pour la barre d'onglets
@@ -108,6 +113,7 @@ html { font-size: clamp(16px, 4.25vw, 19px); }
   // Sur un téléphone, le fond visible est le dégradé seul (le fond de la page couvre les halos)
   background: $fond-degrade;
   background-size: 100vw 100vh;
+  background-size: 100vw 100dvh; // calé sur la hauteur visible, comme la page
   background-position: 0 0;
   background-attachment: fixed;
   transition: box-shadow 0.2s ease;
@@ -294,7 +300,9 @@ html.avec-cadre {
 
   body {
     min-height: 100vh;
+    min-height: 100dvh;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;

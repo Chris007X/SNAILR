@@ -50,7 +50,7 @@ class ApplicationController < ActionController::Base
     current_user.update(variante: wanted)
   end
 
-  # Le mode nuit (30 octobre) : choisi dans Compte, clair par défaut ; « ?theme=nuit » ou « ?theme=clair » dans l'adresse
+  # Le mode nuit (30 octobre) : par défaut, le thème clair se choisit dans Compte ; « ?theme=nuit » ou « ?theme=clair » dans l'adresse
   # le règle aussi, pour tester ou présenter.
   def apply_theme_ui
     voulu = params[:theme].to_s.downcase

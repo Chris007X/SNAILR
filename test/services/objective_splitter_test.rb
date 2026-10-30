@@ -41,7 +41,7 @@ class ObjectiveSplitterTest < ActiveSupport::TestCase
     assert result.success?
     assert_equal 1, result.attempts
     assert_equal 5, result.steps.size
-    assert_equal({ position: 1, title: "Placer la main droite sur do-ré-mi et les jouer dix fois", duration_min: 15, kind: "action", champs: nil }, result.steps.first)
+    assert_equal({ position: 1, title: "Placer la main droite sur do-ré-mi et les jouer dix fois", duration_min: 15, kind: "action", champs: nil, mot_cle: nil }, result.steps.first)
   end
 
   test "les barrières markdown et un tableau nu sont acceptés" do

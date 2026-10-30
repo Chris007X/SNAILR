@@ -18,3 +18,14 @@ namespace :catalogue do
     puts "#{sans} étapes encore sans questions dans #{CatalogueDecoupe::PATH}"
   end
 end
+
+namespace :catalogue do
+  desc "Écrit les mots-clés de l'aperçu du parcours pour les étapes du catalogue qui n'en ont pas (CONCURRENCY=3, FORCE=1 pour tout refaire)"
+  task mots_cles: :environment do
+    CatalogueDecoupe.mots_cles!(concurrency: ENV.fetch("CONCURRENCY", "3").to_i, force: ENV["FORCE"] == "1") do |titre, mots|
+      puts "#{mots ? "ok " : "KO "} #{titre}#{mots ? " : #{mots.sort.map(&:last).join(" · ")}" : ""}"
+    end
+    sans = CatalogueDecoupe.entries.sum { |_, e| e["etapes"].count { |et| et["mot_cle"].blank? } }
+    puts "#{sans} étapes encore sans mot-clé dans #{CatalogueDecoupe::PATH}"
+  end
+end

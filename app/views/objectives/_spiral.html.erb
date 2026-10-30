@@ -6,6 +6,8 @@
   <% done_count = steps.count(&:done) %>
   <% failed = parent ? parent.substeps_status == "failed" : objective.failed? %>
   <% level = parent ? "Sous-étape" : "Étape" %>
+  <%# L'horloge du tracé (30 octobre) : la même pour l'attente du découpage et la spirale qui la remplace %>
+  <% cle_trace = parent ? "etape-#{parent.id}" : "defi-#{objective.id}" %>
   <%# Le soutien d'une marque (29 octobre, modèle défis soutenus) : sur le défi lui-même, jamais pour une personne mineure %>
   <% soutien = (parent.nil? && !objective.user.mineur?) ? MarquePartenaire.pour_defi(objective.title) : nil %>
 
@@ -44,54 +46,85 @@
       <% end %>
     </div>
   <% elsif steps.empty? %>
-    <%# Attente du découpage : la spirale de l'écran suivant se trace du centre vers l'extérieur pendant toute l'attente,
-        ses étapes apparaissent quand le trait les atteint, et une phrase dit ce qui se passe %>
-    <% main = loading_spiral %>
-    <% inner = loading_spiral(scale: 0.85) %>
-    <div class="spiral-loading" data-controller="loading" data-loading-sub-value="<%= parent.present? %>">
-      <div class="spiral-stage">
-        <svg class="loading-spiral" viewBox="0 0 <%= ApplicationHelper::SPIRAL_BOX %> <%= ApplicationHelper::SPIRAL_BOX %>" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <path class="loading-path-faint" d="<%= inner[:path] %>" />
-          <path class="loading-path" pathLength="100" d="<%= main[:path] %>" />
-          <% main[:dots].reverse_each do |dot| %>
-            <g class="loading-dot<%= " is-first" if dot[:position] == 1 %>" style="animation-delay: <%= (dot[:frac] * 10).round(2) %>s">
-              <circle cx="<%= dot[:x] %>" cy="<%= dot[:y] %>" r="<%= dot[:position] == 1 ? 26 : 16 %>" />
-              <text x="<%= dot[:x] %>" y="<%= dot[:y] %>" dy="0.35em"><%= dot[:position] %></text>
-            </g>
-          <% end %>
-        </svg>
+    <%# Attente du découpage : la spirale de l'écran suivant, dessinée par le même code (30 octobre), se trace du centre vers
+        l'extérieur ; ses cinq étapes éclosent quand le trait les atteint. Pas de phrases (30 octobre) : ce sont les étapes qui
+        disent que ça avance. Quand les étapes arrivent, la spirale finie reprend le trait au même point, rien ne repart de zéro. %>
+    <% en_attente = (1..5).map { |position| { id: -position, position: position } } %>
+    <div class="spiral-loading" data-controller="loading">
+      <div class="spiral-attente" data-controller="spiral" data-spiral-attente-value="true" data-spiral-current-id-value="-1" data-spiral-cle-value="<%= cle_trace %>">
+        <div class="spiral-stage">
+          <div id="spiral-container" data-spiral-target="container" data-steps="<%= en_attente.to_json %>">
+            <canvas id="spiral-canvas" aria-hidden="true"></canvas>
+          </div>
+        </div>
       </div>
-      <p class="loading-text" role="status" aria-live="polite" data-loading-target="text"><%= parent ? "Je redécoupe cette étape" : "Je cherche votre première étape" %></p>
-      <p class="loading-sub" aria-hidden="true">Une dizaine de secondes</p>
+      <%# Pour les lecteurs d'écran seulement ; la phrase visible ne sert que si c'est anormalement long %>
+      <p class="visually-hidden" role="status"><%= parent ? "Je redécoupe cette étape" : "Je prépare vos étapes" %></p>
+      <p class="loading-text" role="status" aria-live="polite" data-loading-target="text" hidden></p>
     </div>
   <% else %>
   <% progress = (done_count * 100.0 / steps.size).round %>
   <% steps_json = steps.map { |s|
        { id: s.id, position: s.position, title: s.title, done: s.done, meta: step_meta(s), kind: s.kind, duration: s.duration_min.to_i,
-         aides: s.aides_count, essais: s.reponses.count,
+         aides: s.aides_count, essais: s.reponses.count, mot_cle: s.mot_cle_affiche,
          info: [(s.postponed? ? "Reviendra #{slot_label(s.postponed_until)}" : nil), s.intention&.place].compact.join(" · ") }
      }.to_json %>
 
   <%# Un défi tout neuf (29 octobre) : la spirale se dessine à son arrivée, qu'elle vienne du catalogue ou de l'IA %>
   <% dessin = parent.nil? && done_count.zero? && objective.created_at > 2.minutes.ago %>
-  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>" data-spiral-dessin-value="<%= dessin %>">
+  <%# L'aperçu du parcours (30 octobre, premier test utilisateur) : à la première visite d'un défi pas encore commencé,
+      les étapes s'allument de 1 à 5 avec leur mot-clé, l'arrivée s'affiche, puis le parcours revient au 1 %>
+  <% apercu = parent.nil? && done_count.zero? && current.present? %>
+  <div class="spiral-wrap" data-controller="spiral" data-spiral-current-id-value="<%= current&.id %>" data-spiral-dessin-value="<%= dessin %>" data-spiral-apercu-value="<%= apercu %>" data-spiral-cle-value="<%= cle_trace %>">
 
     <div class="spiral-stage">
       <div id="spiral-container" data-spiral-target="container" data-steps="<%= steps_json %>">
         <canvas id="spiral-canvas" aria-hidden="true"></canvas>
       </div>
+      <% unless parent %>
+        <%# « Revoir l'animation » (30 octobre) : la spirale se retrace, puis les étapes s'allument de 1 à 5 et l'arrivée s'affiche %>
+        <button type="button" class="btn-round spiral-rejouer" data-action="spiral#rejouer" aria-label="Revoir l'animation du chemin" title="Revoir l'animation du chemin">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <%# L'arrivée de l'aperçu : la finalité du défi, après l'étape 5 %>
+        <div class="spiral-arrivee" data-spiral-target="arrivee" role="status" hidden>
+          <span class="spiral-arrivee-emoji" aria-hidden="true"><%= objective.trophee_emoji %></span>
+          <span class="spiral-arrivee-kicker">Arrivée</span>
+          <span class="spiral-arrivee-titre"><%= objective.title %></span>
+          <span class="spiral-arrivee-meta"><%= steps.size %> étapes · <%= duree_label(steps.sum { |s| s.duration_min.to_i }) %></span>
+        </div>
+      <% end %>
     </div>
 
     <%# La ligne sous la spirale ne sert plus qu'au minuteur d'une étape (30 octobre : plus d'invitation « Touchez l'étape… ») %>
     <p class="spiral-hint" data-spiral-target="hint" hidden></p>
 
-    <%# Le compteur sous la jauge, centré (30 octobre) %>
-    <div class="gauge gauge--sous">
-      <div class="gauge-track" aria-hidden="true">
-        <span class="gauge-fill" data-spiral-target="fill" style="width: <%= progress %>%"></span>
+    <%# Sous la spirale : la jauge et son compteur centré (30 octobre). Pendant l'animation, la jauge s'efface et, à sa place,
+        juste au-dessus de « Voir tout le chemin », la légende de l'aperçu : « Étape 2 · Mon rythme », une étape à la fois %>
+    <div class="spiral-sous">
+      <% unless parent %>
+        <p class="spiral-legende" data-spiral-target="legende" aria-live="polite" hidden></p>
+      <% end %>
+      <div class="gauge gauge--sous">
+        <div class="gauge-track" aria-hidden="true">
+          <span class="gauge-fill" data-spiral-target="fill" style="width: <%= progress %>%"></span>
+        </div>
+        <span class="gauge-label progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
       </div>
-      <span class="gauge-label progress-label" data-spiral-target="label"><%= done_count %> sur <%= steps.size %> étapes</span>
     </div>
+
+    <% if apercu %>
+      <%# La fin de l'aperçu : on revient au 1, qui pulse en vert, et l'on propose de commencer, sans y obliger %>
+      <div class="card apercu-depart" data-spiral-target="depart" hidden>
+        <p class="card-title">Prêt pour l'étape 1 ?</p>
+        <p class="card-text"><%= current.title %></p>
+        <% if step_meta(current).present? %><p class="list-meta"><%= step_meta(current) %></p><% end %>
+        <div class="apercu-depart-actions">
+          <button type="button" class="btn-primary" data-action="spiral#commencer">Je commence</button>
+          <button type="button" class="btn-secondary" data-action="spiral#openOverview" data-bs-toggle="modal" data-bs-target="#overviewModal">Voir tout le chemin</button>
+        </div>
+      </div>
+    <% end %>
 
     <%# Les actions de l'étape en cours : parquées ici, déplacées dans la fenêtre de l'étape quand elle s'ouvre.
         Chaque étape se finit par son compte rendu (29 octobre) ; « Passer à la suite » n'arrive qu'après deux aides, et ne vaut que pour une étape. %>
@@ -232,6 +265,9 @@
     <%# Intention d'implémentation (US21) %>
     <form class="intention-form" data-spiral-target="intentionForm" data-action="submit->spiral#saveIntention" hidden>
       <p class="intention-title">Où et quand ferez-vous la suivante ?</p>
+      <%# « Maintenant » (30 octobre) : la réponse la plus courte ouvre tout de suite la fenêtre de l'étape suivante %>
+      <button type="button" class="btn-primary intention-maintenant" data-action="spiral#maintenant">Maintenant, c'est parti</button>
+      <p class="intention-ou">ou choisissez un lieu et un moment</p>
       <div class="intention-fields">
         <label class="intention-field"><span>Lieu</span><input type="text" name="place" maxlength="80" autocomplete="off" data-spiral-target="intentionPlace"></label>
         <label class="intention-field"><span>Moment</span><input type="datetime-local" name="at" data-spiral-target="intentionAt"></label>
@@ -239,7 +275,7 @@
       <p class="feedback" role="status" data-spiral-target="intentionFeedback" hidden></p>
       <div class="intention-actions">
         <button type="button" class="btn-text" data-action="spiral#skipIntention">Plus tard</button>
-        <button type="submit" class="btn-primary btn-save" style="width: auto">Enregistrer</button>
+        <button type="submit" class="btn-secondary btn-save" style="width: auto">Enregistrer</button>
       </div>
     </form>
 

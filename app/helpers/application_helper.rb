@@ -92,6 +92,15 @@ module ApplicationHelper
     KIND_LABELS[kind.to_s]
   end
 
+  # « 45 min », « 1 h 15 », « 2 h » : une durée totale, en mots (30 octobre, aperçu du parcours)
+  def duree_label(minutes)
+    minutes = minutes.to_i
+    return "#{minutes} min" if minutes < 60
+
+    heures, reste = minutes.divmod(60)
+    reste.zero? ? "#{heures} h" : "#{heures} h #{reste.to_s.rjust(2, "0")}"
+  end
+
   # « Action · 15 min », ou « Pause » seule quand il n'y a pas de durée
   def step_meta(step)
     [kind_label(step.kind), (step.duration_min.to_i.positive? ? "#{step.duration_min} min" : nil)].compact.join(" · ")
