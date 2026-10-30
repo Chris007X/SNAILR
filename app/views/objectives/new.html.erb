@@ -37,7 +37,7 @@
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
                  aria-describedby="objective-title-error"
                  <%= "aria-invalid=true" if title_error.present? %>
-                 autocomplete="off" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" placeholder="Piano, course, bricolage…"
+                 autocomplete="off" maxlength="<%= Objective::TITLE_MAX_LENGTH %>" placeholder="Piano, fitness, bricolage…"
                  data-search-target="input" data-objective-form-target="input"
                  data-action="input->search#query focus->search#query keydown->search#keydown input->objective-form#count">
           <button type="button" class="mic-button" hidden
