@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -296,10 +296,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.string "email"
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
+    t.datetime "inscrit_at"
     t.string "last_name"
     t.datetime "last_relance_at"
     t.bigint "last_relance_step_id"
     t.boolean "majeur", default: false, null: false
+    t.boolean "nouvelles_ok", default: false, null: false
+    t.datetime "nouvelles_ok_at"
     t.boolean "offres_ok", default: false, null: false
     t.datetime "onboarded_at"
     t.boolean "relance_active", default: false, null: false
@@ -309,6 +312,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_120000) do
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
+    t.string "source_inscription"
     t.string "theme_ui"
     t.integer "total_xp", default: 0
     t.datetime "updated_at", null: false

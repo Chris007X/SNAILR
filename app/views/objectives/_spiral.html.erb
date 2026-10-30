@@ -243,18 +243,17 @@
       </div>
     </form>
 
-    <%# Compte léger (US09) : l'e-mail est demandé après la première étape faite, jamais avant %>
-    <% if !parent && objective.user.email.blank? %>
-      <form class="card email-invite" data-spiral-target="emailInvite" data-action="submit->spiral#saveEmail"<%= " hidden" if done_count.zero? %>>
-        <p class="card-title">Retrouver votre chemin ailleurs ?</p>
-        <p class="card-text">Laissez votre e-mail, vous recevrez un lien pour rouvrir votre spirale sur un autre appareil. Sans mot de passe.</p>
-        <label class="intention-field"><span>Votre e-mail</span><input type="email" name="email" autocomplete="email" inputmode="email" data-spiral-target="emailInput"></label>
-        <p class="feedback" role="status" data-spiral-target="emailFeedback" hidden></p>
+    <%# Le compte (US09, 30 octobre) : après une première étape faite, jamais avant, l'invitation à créer son compte ;
+        il garde la spirale et la fait suivre d'un appareil à l'autre %>
+    <% if !parent && objective.user.anonymous? %>
+      <div class="card email-invite" data-spiral-target="emailInvite"<%= " hidden" if done_count.zero? %>>
+        <p class="card-title">Gardez votre chemin</p>
+        <p class="card-text">Créez votre compte : votre spirale vous suit sur tous vos appareils, et rien ne se perd.</p>
         <div class="intention-actions">
           <button type="button" class="btn-text" data-action="spiral#skipEmail">Plus tard</button>
-          <button type="submit" class="btn-primary" style="width: auto">Me relancer</button>
+          <%= link_to "Créer mon compte", new_user_registration_path(depuis: "spirale"), class: "btn-primary", style: "width: auto" %>
         </div>
-      </form>
+      </div>
     <% end %>
 
     <%# Vue d'ensemble (US08) : bulle une seule fois, bouton toujours disponible, pincement équivalent %>

@@ -1,104 +1,57 @@
-<h2>Inscription</h2>
+<% content_for :title, "Créer mon compte · SnailR" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= f.error_notification %>
+<%# L'inscription (30 octobre) : le visiteur devient un compte et garde tout son chemin. Trois champs, un accord facultatif. %>
+<div class="screen compte-auth">
+  <header class="screen-header">
+    <div>
+      <%= render "shared/brand" %>
+      <%= titre_de_page "Créer mon compte" %>
+    </div>
+    <%= render "shared/back", path: compte_path, label: "Retour" %>
+  </header>
 
-  <div class="form-inputs">
-    <%= f.input :email,
-                required: true,
-                autofocus: true,
-                input_html: { autocomplete: "email" }%>
-    <%= f.input :first_name,
-                required: true,
-                autofocus: true,
-                input_html: { autocomplete: "first name" }%>
-    <%= f.input :last_name,
-                required: true,
-                autofocus: true,
-                input_html: { autocomplete: "last name" }%>
-    <%= f.input :display_name,
-                required: true,
-                autofocus: true,
-                input_html: { autocomplete: "display name" }%>
-    <%= f.input :password,
-                required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
-  </div>
+  <p class="auth-intro">Votre chemin vous suit sur tous vos appareils. Vos défis en cours sont gardés.</p>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Inscription" %>
-  </div>
-<% end %>
+  <%= form_with model: resource, scope: :user, url: user_registration_path, class: "card auth-card", data: { turbo: false } do |f| %>
+    <%= hidden_field_tag :depuis, @source %>
 
-<div class="auth-page">
-  <div class="auth-container">
-
-    <%= link_to root_path, class: "auth-back" do %>
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-      </svg>
-      Retour
+    <% if resource.errors.any? %>
+      <div class="field-error" role="alert">
+        <ul class="auth-errors">
+          <% resource.errors.full_messages.uniq.each do |message| %><li><%= message %></li><% end %>
+        </ul>
+        <% if resource.errors.of_kind?(:email, :taken) %>
+          <p><%= link_to "Se connecter avec cet e-mail", new_user_session_path %></p>
+        <% end %>
+      </div>
     <% end %>
 
-    <div class="auth-brand">
-      <div class="auth-brand-wordmark">Snail<span>-R</span></div>
-      <p class="auth-brand-sub">Maîtrisez votre temps</p>
-    </div>
+    <label class="auth-field">
+      <span>Prénom</span>
+      <%= f.text_field :first_name, autocomplete: "given-name", required: true, maxlength: 60 %>
+    </label>
+    <label class="auth-field">
+      <span>E-mail</span>
+      <%= f.email_field :email, autocomplete: "email", inputmode: "email", required: true %>
+    </label>
+    <label class="auth-field">
+      <span>Mot de passe</span>
+      <%= f.password_field :password, autocomplete: "new-password", required: true, minlength: Devise.password_length.min %>
+      <span class="auth-hint"><%= Devise.password_length.min %> caractères au moins</span>
+    </label>
 
-    <div class="auth-card">
-      <h1 class="auth-title">Créez votre compte.</h1>
-      <p class="auth-subtitle">Commencez à maîtriser votre temps dès aujourd'hui.</p>
+    <%# L'accord pour les nouvelles par e-mail : facultatif, non coché, daté en base (nouvelles_ok_at) %>
+    <label class="setting">
+      <span class="setting-text">
+        <span class="setting-title">Recevoir des nouvelles</span>
+        <span class="setting-hint">Les nouveautés de SnailR et des idées de défis, par e-mail. Désinscription à tout moment.</span>
+      </span>
+      <%= f.check_box :nouvelles_ok, class: "switch", role: "switch" %>
+    </label>
 
-      <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-        <%= f.error_notification %>
+    <%= f.button "Créer mon compte", type: :submit, class: "btn-primary" %>
+    <p class="note">Ce que nous gardons et pourquoi : <%= link_to "vos données", compte_path(anchor: "donnees-title") %>.</p>
+  <% end %>
 
-        <div class="auth-fields">
-          <div class="auth-field-row">
-            <%= f.input :first_name,
-                        required: true,
-                        label: "Prénom",
-                        input_html: { autocomplete: "given-name", class: "auth-input", placeholder: "Jeanne" },
-                        wrapper_html: { class: "auth-field" } %>
-
-            <%= f.input :last_name,
-                        required: true,
-                        label: "Nom",
-                        input_html: { autocomplete: "family-name", class: "auth-input", placeholder: "Dupont" },
-                        wrapper_html: { class: "auth-field" } %>
-          </div>
-
-          <%= f.input :email,
-                      required: true,
-                      label: "Email",
-                      input_html: { autocomplete: "email", class: "auth-input", placeholder: "vous@exemple.com" },
-                      wrapper_html: { class: "auth-field" } %>
-
-          <%= f.input :password,
-                      required: true,
-                      label: "Mot de passe",
-                      hint: ("#{@minimum_password_length} caractères minimum" if @minimum_password_length),
-                      input_html: { autocomplete: "new-password", class: "auth-input", placeholder: "••••••••" },
-                      wrapper_html: { class: "auth-field" } %>
-
-          <%= f.input :password_confirmation,
-                      required: true,
-                      label: "Confirmer le mot de passe",
-                      input_html: { autocomplete: "new-password", class: "auth-input", placeholder: "••••••••" },
-                      wrapper_html: { class: "auth-field" } %>
-        </div>
-
-        <%= f.button :submit, "Commencer", class: "btn-auth btn-auth-primary" %>
-      <% end %>
-    </div>
-
-    <div class="auth-footer-links">
-      <span class="auth-footer-text">Vous avez déjà un compte ?</span>
-      <%= link_to "Connexion", new_session_path(resource_name), class: "auth-link auth-link-emphasis" %>
-    </div>
-
-  </div>
+  <p class="auth-switch">Déjà un compte ? <%= link_to "Se connecter", new_user_session_path %></p>
 </div>
