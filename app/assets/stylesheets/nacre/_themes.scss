@@ -1,0 +1,113 @@
+// Les deux thèmes (30 octobre) : « clair », la nacre d'origine, par défaut, et « nuit », fond noir mat et texte blanc,
+// choisi dans Compte (users.theme_ui). Le layout pose la classe theme-nuit sur <html>.
+// Le thème clair garde exactement les valeurs d'avant le test.
+
+:root {
+  --nacre-bg: #EDEFF5;
+  --surface: #F2F4F9;
+  --ink: #1F1B33;
+  --ink-soft: #4B4763;
+  --accent: #3F6E0A;
+  --line: #8A8D96;
+
+  // Le relief : ombre en bas à droite, lumière en haut à gauche, contour fin
+  --neu-dark: rgba(141, 148, 182, 0.42);
+  --neu-light: rgba(255, 255, 255, 0.8);
+  --contour: rgba(141, 148, 182, 0.1);
+  --contour-ombre: rgba(141, 148, 182, 0.2);
+  --creux-sombre: rgba(141, 148, 182, 0.32);
+  --creux-clair: rgba(255, 255, 255, 0.9);
+  --ombre-popup: rgba(141, 148, 182, 0.5);
+  // Les ombres et lueurs écrites dans les composants passent par ces deux teintes (color-mix)
+  --ombre: rgb(141, 148, 182);
+  --lumiere: #FFFFFF;
+
+  // Les surfaces
+  --relief-haut: #FAFBFE;
+  --reflet: #FFFFFF;
+  --verre: rgba(247, 248, 252, 0.92);
+  --verre-bord: rgba(255, 255, 255, 0.7);
+  --opaque: #FFFFFF;
+  --creux-fond: #E4E7EF;
+  --fond-degrade: linear-gradient(200deg, #F1F3F8 0%, #EDEFF5 60%, #E8ECF4 100%);
+  --barre-fond: rgba(243, 245, 250, 0.92);
+  // Les fenêtres et listes posées par-dessus la page, et le voile derrière les fenêtres
+  --fenetre: rgba(255, 255, 255, 0.92);
+  --fenetre-forte: rgba(255, 255, 255, 0.96);
+  --voile: #3F6E0A;
+  --voile-opacite: 0.3;
+  --voile-cadre: rgba(95, 155, 22, 0.3);
+  --separateur: rgb(138, 132, 163);
+  --barre-degrade: linear-gradient(180deg, rgba(234, 237, 244, 0) 0%, #EAEDF4 22px, #E9ECF3 100%);
+  --carte-idees: linear-gradient(145deg, #F5F7FB 0%, #E9ECF3 100%);
+  --puce: linear-gradient(145deg, #F8F9FC 0%, #ECEFF5 100%);
+  --puce-survol: linear-gradient(145deg, #FBFCFE 0%, #EEF1F6 100%);
+  --puce-active: #E7EAF2;
+  // Autour du téléphone dessiné, sur grand écran
+  --cadre-fond: #D7DAE4;
+  --cadre-degrade: radial-gradient(circle at 30% 20%, #E6E8F0 0%, #D3D6E1 60%, #C9CDDA 100%);
+
+  // Le trait et le halo de la spirale, lus par spiral_controller.js
+  --spirale-trait: 95, 155, 22;
+  --spirale-halo: rgba(255, 255, 255, 0.35);
+}
+
+// Nuit : un noir mat, pas un noir pur ; du blanc pour le texte ; un vert pomme plus clair pour rester lisible
+html.theme-nuit {
+  color-scheme: dark;
+
+  // Bootstrap applique ses propres couleurs de texte et de fond (cartes, fenêtres) : elles suivent le thème
+  --bs-body-color: #F4F4F6;
+  --bs-body-color-rgb: 244, 244, 246;
+  --bs-body-bg: #121214;
+  --bs-body-bg-rgb: 18, 18, 20;
+  --bs-emphasis-color: #FFFFFF;
+  --bs-emphasis-color-rgb: 255, 255, 255;
+  --bs-secondary-color: rgba(244, 244, 246, 0.75);
+  --bs-heading-color: inherit;
+  --bs-border-color: #2C2C32;
+  --bs-link-color: #A6D65A;
+  --bs-link-color-rgb: 166, 214, 90;
+
+  --nacre-bg: #121214;
+  --surface: #1C1C20;
+  --ink: #F4F4F6;
+  --ink-soft: #B9B9C4;
+  --accent: #A6D65A;
+  --line: #7C7C87;
+
+  --neu-dark: rgba(0, 0, 0, 0.55);
+  --neu-light: rgba(255, 255, 255, 0.035);
+  --contour: rgba(255, 255, 255, 0.07);
+  --contour-ombre: rgba(0, 0, 0, 0.45);
+  --creux-sombre: rgba(0, 0, 0, 0.6);
+  --creux-clair: rgba(255, 255, 255, 0.05);
+  --ombre-popup: rgba(0, 0, 0, 0.65);
+  --ombre: #000000;
+  --lumiere: rgba(255, 255, 255, 0.08);
+
+  --relief-haut: #26262B;
+  --reflet: rgba(255, 255, 255, 0.07);
+  --verre: rgba(30, 30, 34, 0.95);
+  --verre-bord: rgba(255, 255, 255, 0.07);
+  --opaque: #1F1F23;
+  --creux-fond: #0B0B0D;
+  --fond-degrade: linear-gradient(200deg, #161618 0%, #121214 60%, #0E0E10 100%);
+  --barre-fond: rgba(26, 26, 30, 0.94);
+  --fenetre: rgba(31, 31, 35, 0.98);
+  --fenetre-forte: rgba(31, 31, 35, 0.99);
+  --voile: #000000;
+  --voile-opacite: 0.6;
+  --voile-cadre: rgba(0, 0, 0, 0.6);
+  --separateur: rgb(185, 185, 196);
+  --barre-degrade: linear-gradient(180deg, rgba(14, 14, 16, 0) 0%, #0F0F11 22px, #0E0E10 100%);
+  --carte-idees: linear-gradient(145deg, #222227 0%, #18181C 100%);
+  --puce: linear-gradient(145deg, #26262B 0%, #1B1B1F 100%);
+  --puce-survol: linear-gradient(145deg, #2C2C32 0%, #202025 100%);
+  --puce-active: #141417;
+  --cadre-fond: #0A0A0B;
+  --cadre-degrade: radial-gradient(circle at 30% 20%, #26262B 0%, #141416 60%, #0A0A0B 100%);
+
+  --spirale-trait: 166, 214, 90;
+  --spirale-halo: rgba(255, 255, 255, 0.04);
+}

@@ -80,4 +80,67 @@ module Indicators
   def self.compute
     QUERIES.transform_values { |sql| ActiveRecord::Base.connection.select_value(sql) }
   end
+
+  # Le mode nuit (30 octobre) : les mêmes indicateurs, thème clair (par défaut) contre mode nuit choisi (users.theme_ui)
+  PERSONNES_THEME = <<~SQL.freeze
+    select count(*) from users where coalesce(theme_ui, 'clair') = :theme
+  SQL
+
+  RETOUR_7_JOURS_THEME = <<~SQL.freeze
+    with premiere as (
+      select e.user_id, min(e.created_at) as j0
+      from events e
+      join users u on u.id = e.user_id
+      where e.name = 'session_ouverte' and coalesce(u.theme_ui, 'clair') = :theme
+      group by e.user_id
+    )
+    select
+      count(*) filter (where exists (
+        select 1 from events e
+        where e.user_id = p.user_id
+          and e.name = 'session_ouverte'
+          and e.created_at between p.j0 + interval '5 days' and p.j0 + interval '9 days'
+      ))::float / nullif(count(*), 0) as valeur
+    from premiere p
+    where p.j0 <= now() - interval '9 days'
+  SQL
+
+  TAUX_ETAPES_TERMINEES_THEME = <<~SQL.freeze
+    with en_cours as (
+      select s.done_at,
+        case when s.position = 1 then o.created_at
+             else lag(s.done_at) over (partition by s.objective_id order by s.position)
+        end as depuis
+      from steps s
+      join objectives o on o.id = s.objective_id
+      join users u on u.id = o.user_id
+      where s.parent_id is null and coalesce(u.theme_ui, 'clair') = :theme
+    )
+    select count(*) filter (where done_at is not null)::float / nullif(count(*), 0) as valeur
+    from en_cours
+    where depuis is not null and depuis <= now() - interval '7 days'
+  SQL
+
+  DUREE_MEDIANE_SESSION_THEME = <<~SQL.freeze
+    select percentile_cont(0.5) within group (order by (e.properties->>'duree_s')::int) as valeur
+    from events e
+    join users u on u.id = e.user_id
+    where e.name = 'session_fermee' and (e.properties->>'duree_s')::int > 5 and coalesce(u.theme_ui, 'clair') = :theme
+  SQL
+
+  QUERIES_THEME = {
+    "Personnes" => PERSONNES_THEME,
+    "Retour à 7 jours" => RETOUR_7_JOURS_THEME,
+    "Taux d'étapes terminées" => TAUX_ETAPES_TERMINEES_THEME,
+    "Durée médiane de session (s)" => DUREE_MEDIANE_SESSION_THEME
+  }.freeze
+
+  # { "clair" => { "Personnes" => 12, ... }, "nuit" => { ... } }
+  def self.par_theme
+    User::THEMES_UI.index_with do |theme|
+      QUERIES_THEME.transform_values do |sql|
+        ActiveRecord::Base.connection.select_value(ActiveRecord::Base.sanitize_sql_array([sql, { theme: theme }]))
+      end
+    end
+  end
 end

@@ -293,7 +293,11 @@ export default class extends Controller {
   paintSpiral(ctx, geo, upto) {
     ctx.clearRect(0, 0, geo.W, geo.H)
     const grd = ctx.createRadialGradient(geo.cx, geo.cy, 0, geo.cx, geo.cy, geo.W * 0.5)
-    grd.addColorStop(0, "rgba(255,255,255,0.35)")
+    // Le halo et le trait suivent le thème, clair ou nuit (mode nuit, 30 octobre) : variables CSS de _themes.scss
+    const theme = getComputedStyle(document.documentElement)
+    const halo = theme.getPropertyValue("--spirale-halo").trim() || "rgba(255,255,255,0.35)"
+    const trait = theme.getPropertyValue("--spirale-trait").trim() || "95, 155, 22"
+    grd.addColorStop(0, halo)
     grd.addColorStop(1, "rgba(255,255,255,0)")
     ctx.fillStyle = grd
     ctx.fillRect(0, 0, geo.W, geo.H)
@@ -304,7 +308,7 @@ export default class extends Controller {
         const { x, y } = this.spiralPoint(geo, i, scale)
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
       }
-      ctx.strokeStyle = `rgba(95,155,22,${opacity})`
+      ctx.strokeStyle = `rgba(${trait}, ${opacity})`
       ctx.lineWidth = lineWidth
       ctx.stroke()
     })

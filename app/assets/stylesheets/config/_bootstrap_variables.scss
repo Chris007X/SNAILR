@@ -3,13 +3,13 @@ $body-font: $font;
 $headers-font: $font;
 $font-family-sans-serif: $font;
 $headings-font-family:   $font;
-$body-bg:                $nacre-bg;
-$body-color:             $ink;
+$body-bg:                #EDEFF5; // valeurs fixes : Bootstrap calcule des couleurs avec, une variable CSS ne passe pas (30 octobre)
+$body-color:             #1F1B33;
 $font-size-base:         1rem;
 
-$primary:    $accent;
+$primary:    #3F6E0A;
 $success:    $amber;
-$info:       $line;
+$info:       #8A8D96;
 $danger:     $amber;
 $warning:    $amber;
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr">
+<%# Le mode nuit, choisi dans Compte (30 octobre) : « theme-nuit » sur <html>, fond noir mat et texte blanc %>
+<html lang="fr"<%= ' class="theme-nuit"'.html_safe if theme_nuit? %>>
   <head>
     <title><%= content_for(:title) || "SnailR" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -11,7 +12,7 @@
 
     <%= yield :head %>
 
-    <meta name="theme-color" content="#F7F4EF">
+    <meta name="theme-color" content="<%= theme_nuit? ? "#121214" : "#F7F4EF" %>">
     <meta name="apple-mobile-web-app-title" content="SnailR">
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
@@ -29,6 +30,7 @@
   </head>
 
 <body data-controller="session"
+      data-theme-ui="<%= theme_nuit? ? "nuit" : "clair" %>"
       data-session-id-value="<%= tracking_session[:id] %>"
       data-session-started-at-value="<%= tracking_session[:started_at] %>"
       data-session-url-value="<%= events_path %>">
@@ -39,6 +41,8 @@
       L'échelle du téléphone dessiné : il tient dans la hauteur de la fenêtre %>
   <script>
     (function () {
+      // Le thème suit la personne d'une page à l'autre, y compris quand Turbo garde la même balise <html>
+      document.documentElement.classList.toggle("theme-nuit", document.body.dataset.themeUi === "nuit");
       var choix = new URLSearchParams(window.location.search).get("cadre");
       try {
         if (choix === "1") localStorage.removeItem("snailr_cadre");
