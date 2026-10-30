@@ -1,4 +1,4 @@
-<% content_for :title, "#{truncate(@objective.title, length: 40)} · SnailR" %>
+<% content_for :title, "#{@objective.title.truncate(40)} · SnailR" %>
 
 <%= turbo_stream_from @objective %>
 

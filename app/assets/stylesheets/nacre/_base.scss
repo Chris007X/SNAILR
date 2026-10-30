@@ -71,11 +71,20 @@ a { color: $ink; }
   }
 }
 
-// Colonne d'écran : 390 px dans la maquette, pleine largeur sur téléphone
+// L'app prend toute sa place sur un téléphone (30 octobre, retour d'un Pixel 10) : le texte grandit avec la largeur de l'écran
+// (16 px jusqu'à 376 px de large, 17,5 px sur 412 px, 19 px au plus, atteint sur un Pixel réglé à 487 px)
+// et la gouttière se resserre, de 24 px à 12-16 px,
+// comme dans les fenêtres, qui s'inséraient déjà bien. Tout ce qui est en rem suit.
+// Depuis le 30 octobre, à toute largeur : sur ordinateur aussi, l'app s'adapte à la fenêtre et à l'inspecteur.
+// Le cadre de téléphone, facultatif, garde 16 px.
+html { font-size: clamp(16px, 4.25vw, 19px); }
+:root { --gouttiere: clamp(12px, 3.4vw, 16px); }
+
+// Colonne d'écran : pleine largeur sur téléphone, centrée et bornée sur un grand téléphone ou une tablette en hauteur
 .screen {
-  max-width: 430px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 24px calc(124px + env(safe-area-inset-bottom)); // place pour la barre d'onglets
+  padding: calc(20px + env(safe-area-inset-top)) var(--gouttiere) calc(124px + env(safe-area-inset-bottom)); // place pour la barre d'onglets
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -94,8 +103,8 @@ a { color: $ink; }
   z-index: 30;
   // Le bandeau couvre aussi l'espace de 18 px sous le titre (marge basse négative de même taille) : la carte du dessus
   // et son ombre disparaissent entièrement, sans liseré, et rien ne bouge dans la page
-  margin: calc(-20px - env(safe-area-inset-top)) -24px -18px;
-  padding: calc(20px + env(safe-area-inset-top)) 24px 30px;
+  margin: calc(-20px - env(safe-area-inset-top)) calc(-1 * var(--gouttiere)) -18px;
+  padding: calc(20px + env(safe-area-inset-top)) var(--gouttiere) 30px;
   // Sur un téléphone, le fond visible est le dégradé seul (le fond de la page couvre les halos)
   background: $fond-degrade;
   background-size: 100vw 100vh;
@@ -205,7 +214,7 @@ a { color: $ink; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 402px;
+  max-width: 600px; // la largeur de la colonne (30 octobre) : plus de vide sur les côtés d'un grand téléphone
   margin: 0 auto;
   gap: 4px;
   padding: 10px 12px;
@@ -275,10 +284,13 @@ a { color: $ink; }
   }
 }
 
-// Sur un grand écran, l'app se présente dans le cadre d'un smartphone, comme un prototype (29 octobre).
-// Sur un téléphone, rien ne change : pas de cadre.
+// Le cadre d'un smartphone, comme un prototype (29 octobre). Facultatif depuis le 30 octobre : par défaut, l'app
+// s'adapte à la fenêtre ; « ?cadre=1 » dans l'adresse l'affiche sur un grand écran (retenu par le navigateur),
+// « ?cadre=0 » le retire. Sur un téléphone, jamais de cadre.
 @media (min-width: 760px) {
-  html { background: #D7DAE4; }
+html.avec-cadre {
+  background: #D7DAE4;
+  font-size: 16px; // l'écran dessiné est celui d'un téléphone de 390 px
 
   body {
     min-height: 100vh;
@@ -325,7 +337,9 @@ a { color: $ink; }
   }
 
   // L'écran : il défile tout seul, et devient le repère des éléments fixes (barre d'onglets, fenêtres)
+  // Sa gouttière est celle d'un téléphone de 390 px (30 octobre)
   .device-screen {
+    --gouttiere: 14px;
     position: relative;
     width: 100%;
     height: 100%;
@@ -374,4 +388,5 @@ a { color: $ink; }
   // Une fenêtre ouverte passe devant la barre du bas (30 octobre) : elle vit dans le contenu, empilé sous la barre ; sans ça
   // son bas, et le bouton « Envoyer ma réponse », se cachaient derrière
   body.modal-open .device-screen main { z-index: 41; }
+}
 }
