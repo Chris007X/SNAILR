@@ -23,9 +23,9 @@
 
     <%# 1. La question, le champ (écrire, chercher, dicter) et le bouton, d'un seul tenant %>
     <section class="home-hero" aria-labelledby="home-title">
-      <%# Le titre est le cœur de l'écran : « Quel défi » en maigre, « aujourd'hui ? » en gras dégradé %>
+      <%# Le titre est le cœur de l'écran : « Quel défi » en maigre, le mot « défi » en rose (30 octobre), « aujourd'hui ? » en gras dégradé %>
       <h1 class="home-title" id="home-title">
-        <span class="home-title-light">Quel défi</span>
+        <span class="home-title-light">Quel <span class="home-title-rose">défi</span></span>
         <span class="home-title-strong">aujourd'hui&nbsp;?</span>
       </h1>
 
@@ -52,8 +52,16 @@
           <%# Le × dans le champ ferme la liste et oublie la catégorie choisie %>
           <%= render "shared/close", extra_class: "search-clear", label: "Fermer les suggestions",
                      attrs: { hidden: true, data: { search_target: "clear", action: "search#dismiss" } } %>
-          <%# Les suggestions s'ouvrent par-dessus la page, sous le champ, sans rien pousser %>
-          <ul id="search-results" class="search-results" role="listbox" aria-label="Suggestions" data-search-target="results" hidden></ul>
+          <%# Les suggestions s'ouvrent par-dessus la page, sous le champ, sans rien pousser ; le tri en haut (30 octobre) :
+              trois tris, aucun par défaut (l'ordre suggéré) ; toucher le tri actif le retire %>
+          <div class="search-panel" data-search-target="panel" hidden>
+            <div class="search-sort" role="group" aria-label="Trier les défis proposés" data-search-target="sort" hidden>
+              <% [["courts", "+ courts"], ["longs", "+ longs"], ["soutenus", "Soutenus"]].each do |cle, nom| %>
+                <button type="button" class="search-sort-option" data-tri="<%= cle %>" aria-pressed="false" data-action="search#trier"><%= nom %></button>
+              <% end %>
+            </div>
+            <ul id="search-results" class="search-results" role="listbox" aria-label="Suggestions" data-search-target="results"></ul>
+          </div>
         </div>
         <p id="objective-title-error" class="field-error" role="alert"
            data-objective-form-target="error"<%= " hidden" if title_error.blank? %>><%= title_error %></p>

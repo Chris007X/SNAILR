@@ -20,7 +20,10 @@ export default class extends Controller {
       chosenClass: "is-lifted",
       dragClass: "is-dragging",
       onChoose: () => { if (navigator.vibrate) navigator.vibrate(12) },
+      // Le calage du défilement sur les cartes gênerait le glisser : il est suspendu le temps du déplacement
+      onStart: () => document.documentElement.classList.add("is-sorting"),
       onEnd: (event) => {
+        document.documentElement.classList.remove("is-sorting")
         // Le lâcher ne doit pas ouvrir le défi
         this.justDragged = true
         setTimeout(() => { this.justDragged = false }, 0)

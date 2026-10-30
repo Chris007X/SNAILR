@@ -125,12 +125,12 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".screen-kicker", "Mes défis"
     assert_select ".objective-list[data-controller=sortable][data-sortable-url-value=?]", ordonner_objectives_path
-    assert_select ".objective-list-hint", /Appui long sur une carte/
+    assert_select ".objective-list-hint", 0, "pas de phrase d'aide : le geste se découvre"
     assert_equal ["Courir", "Apprendre le piano", "Écrire un poème"], css_select(".objective-card .objective-title").map(&:text)
     assert_select ".objective-card:first-child .objective-badge", "Défi principal"
     assert_select "form button", { text: "Rendre principal", count: 0 }, "plus de bouton : l'ordre suffit"
     assert_select "a.btn-primary", { text: "Nouveau défi", count: 0 }, "le + de la barre suffit"
-    assert_select "#soumettre", 1, "soumettre un défi vit ici"
+    assert_select "#soumettre", 0, "plus de « Proposer un défi » (30 octobre)"
 
     patch ordonner_objectives_path, params: { ids: [third.id, older.id, newer.id] }
     assert_response :no_content
@@ -251,8 +251,11 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     gone.steps.create!(position: 1, title: "Jouer la gamme de do")
 
     get objectives_path
-    assert_select "form[action=?] button", objective_path(gone), text: "Supprimer"
+    # Supprimer reste possible, mais rangé dans le petit menu « ⋯ » de la carte (30 octobre)
+    assert_select ".objective-card details.objective-more[data-controller=menu] summary.objective-more-toggle[aria-label=?]", "Plus d'options pour « Apprendre le piano »"
+    assert_select "details.objective-more form[action=?] button.objective-more-item", objective_path(gone), text: "Supprimer ce défi"
     assert_select "form[action=?][data-turbo-confirm]", objective_path(gone)
+    assert_select ".btn-delete", 0, "plus de grand bouton Supprimer"
 
     delete objective_path(gone)
     assert_redirected_to objectives_path

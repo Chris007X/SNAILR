@@ -4,7 +4,7 @@
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Ordre des étapes</p>
+      <%= titre_de_page "Ordre des étapes" %>
       <p class="screen-sub"><%= @objective.title %></p>
     </div>
     <%= render "shared/back", path: objective_path(@objective), label: "Retour" %>

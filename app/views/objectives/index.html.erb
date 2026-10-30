@@ -1,10 +1,11 @@
 <% content_for :title, "Mes défis · SnailR" %>
 
-<div class="screen objectives-page">
+<%# Le défilement se cale sur les cartes ; un espace en fin de page fait tomber la dernière position sur une carte (30 octobre) %>
+<div class="screen objectives-page" data-controller="calage">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Mes défis</p>
+      <%= titre_de_page "Mes défis" %>
     </div>
   </header>
 
@@ -15,21 +16,18 @@
   <%# Les défis en cours (29 octobre) ; les défis terminés sont dans Réalisations %>
   <% if @objectives.empty? %>
     <% if @termines_count.positive? %>
-      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
+      <p class="note">Aucun défi en cours. Vos <%= @termines_count > 1 ? "#{@termines_count} défis terminés sont" : "défi terminé est" %> dans <%= link_to "Mes réalisations", realisations_path %>. Le « + » en bas pour en lancer un autre.</p>
     <% else %>
       <p class="note">Aucun défi pour l'instant. Le « + » en bas pour en lancer un.</p>
     <% end %>
   <% else %>
-    <% if @objectives.size > 1 %>
-      <p class="objective-list-hint">Appui long sur une carte, ou glissez-la à la souris, pour la déplacer. Celle du haut est votre défi principal.</p>
-    <% end %>
     <%# L'ordre se choisit par appui long et glisser (29 octobre) %>
     <ul class="list objective-list" data-controller="sortable" data-sortable-url-value="<%= ordonner_objectives_path %>">
       <% @objectives.each do |objective| %>
         <% steps = objective.top_steps %>
         <% done_count = steps.count(&:done) %>
         <% last_done = steps.filter_map(&:done_at).max %>
-        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>">
+        <li class="objective-card<%= " is-principal" if objective.principal? %>" data-objective-id="<%= objective.id %>" data-calage-target="carte">
           <%= link_to objective_path(objective), class: "objective-link" do %>
             <% if objective.principal? %><span class="objective-badge">Défi principal</span><% end %>
             <span class="objective-title"><%= objective.title %></span>
@@ -65,10 +63,17 @@
               </svg>
               <span class="share-feedback" data-share-target="feedback" role="status" aria-live="polite"></span>
             </button>
-            <%# « Proposer dans Explorer » retiré le 29 octobre : le partage passe par l'icône, Explorer vit du catalogue et des votes %>
-            <%= button_to "Supprimer", objective_path(objective), method: :delete, class: "btn-small btn-delete",
-                          form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
-                          aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
+            <%# Supprimer (30 octobre) : possible, mais rangé dans un petit menu « ⋯ » ; ce n'est ni l'action importante ni celle qu'on souhaite %>
+            <details class="objective-more" data-controller="menu">
+              <summary class="objective-more-toggle" aria-label="Plus d'options pour « <%= objective.title.truncate(40) %> »" title="Plus d'options">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </summary>
+              <div class="objective-more-menu">
+                <%= button_to "Supprimer ce défi", objective_path(objective), method: :delete, class: "objective-more-item",
+                              form: { data: { turbo_confirm: "Supprimer « #{objective.title.truncate(40)} » et ses étapes ? Cette action est définitive." } },
+                              aria: { label: "Supprimer le défi #{objective.title.truncate(40)}" } %>
+              </div>
+            </details>
           </div>
         </li>
       <% end %>
@@ -76,5 +81,5 @@
   <% end %>
 
   <%# Pas de « Nouveau défi » ni de « Retour à la spirale » ici : le « + » est en bas, et un défi ouvre sa spirale %>
-  <%= render "propositions/soumettre" %>
+  <div class="calage-espace" data-calage-target="espace" aria-hidden="true"></div>
 </div>

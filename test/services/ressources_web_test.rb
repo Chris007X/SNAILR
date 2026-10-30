@@ -35,47 +35,69 @@ class RessourcesWebTest < ActiveSupport::TestCase
     LienLecteur::Page.new(code: code, content_type: type, body: body, location: location)
   end
 
-  test "les sources de la recherche sont suivies jusqu'à la vraie page, qui donne son titre et sa durée" do
-    redirections = %w[a b a c d].map { |id| "https://vertexaisearch.cloud.google.com/grounding-api-redirect/#{id}" }
-    reseau = lambda do |uri|
-      case uri.host
-      when "vertexaisearch.cloud.google.com"
-        id = uri.path.split("/").last
-        id == "d" ? page(code: 404) : page(code: 302, location: "https://www.youtube.com/watch?v=#{id}")
-      when "www.youtube.com"
-        id = CGI.unescape(uri.query.to_s)[/v=(\w+)/, 1]
-        page(type: "application/json", body: { title: "Accord de Mi mineur (#{id})", duration: 245 }.to_json)
-      end
+  # Un faux réseau : les redirections de la recherche mènent à des vidéos YouTube et à un article ; « d » est cassée
+  RESEAU = lambda do |uri|
+    videos = {
+      "a" => { title: "L'accord de Mi mineur, facile et indispensable", author_name: "MyGuitare", duration: 245 },
+      "b" => { title: "Accord de Mi mineur : facile et indispensable !", author_name: "MyGuitare" },
+      "c" => { title: "Guitare débutant : les accords faciles (Mi mineur)", author_name: "imusic-school" }
+    }
+    page = ->(code: 200, body: "", type: "text/html", location: nil) { LienLecteur::Page.new(code: code, content_type: type, body: body, location: location) }
+    case uri.host
+    when "vertexaisearch.cloud.google.com"
+      id = uri.path.split("/").last
+      cible = { "a" => "https://www.youtube.com/watch?v=a", "b" => "https://www.youtube.com/watch?v=b", "c" => "https://youtu.be/c",
+                "g" => "https://guitalaya.com/comment-jouer-mi-mineur/" }[id]
+      cible ? page.call(code: 302, location: cible) : page.call(code: 404)
+    when "www.youtube.com"
+      cible = CGI.unescape(uri.query.to_s)
+      id = cible[/v=(\w+)/, 1] || cible[%r{youtu\.be/(\w+)}, 1]
+      page.call(type: "application/json", body: videos.fetch(id).to_json)
+    when "guitalaya.com"
+      page.call(body: "<title>Comment jouer l'accord de Mi mineur à la guitare</title><meta name='author' content='Guitalaya'>")
     end
-    chat = FakeGroundedChat.new(redirections)
+  end
 
-    ressources = LienLecteur.avec(reseau) { RessourcesWeb.new(@step, factory: -> { chat }).call }
+  def redirections(*ids)
+    ids.map { |id| "https://vertexaisearch.cloud.google.com/grounding-api-redirect/#{id}" }
+  end
+
+  test "trois ressources, toujours différentes : d'autres sites d'abord, jamais la même chaîne ni le même sujet (30 octobre)" do
+    chat = FakeGroundedChat.new(redirections("a", "b", "a", "c", "g", "d"))
+    ressources = LienLecteur.avec(RESEAU) { RessourcesWeb.new(@step, factory: -> { chat }).call }
 
     assert_equal({ tools: [{ google_search: {} }] }, chat.params, "la recherche Google est demandée")
     assert_match "Étape : Former l'accord de Mi mineur", chat.asked.first
-    trouvees = ressources.reject(&:recherche)
-    assert_equal 3, trouvees.size, "trois au plus, sans doublon, sans la redirection cassée"
-    assert_equal %w[https://www.youtube.com/watch?v=a https://www.youtube.com/watch?v=b https://www.youtube.com/watch?v=c], trouvees.map(&:url)
-    assert_equal "Accord de Mi mineur (a)", trouvees.first.titre
-    assert_equal "youtube.com", trouvees.first.site
-    assert_equal "4 min 05", trouvees.first.duree
-    assert_equal ["Chercher une vidéo sur YouTube"], ressources.select(&:recherche).map(&:titre), "un lien de recherche en plus"
+    assert_match "variées", chat.asked.first
+    assert_equal 3, ressources.size
+    assert ressources.none?(&:recherche), "trois trouvées : pas de recherche en plus"
+    assert_equal ["https://www.youtube.com/watch?v=a", "https://guitalaya.com/comment-jouer-mi-mineur/", "https://youtu.be/c"], ressources.map(&:url),
+                 "la vidéo a, puis un autre site, puis une vidéo d'une autre chaîne ; b est écartée (même chaîne, même sujet)"
+    assert_equal "L'accord de Mi mineur, facile et indispensable", ressources.first.titre
+    assert_equal "youtube.com", ressources.first.site
+    assert_equal "4 min 05", ressources.first.duree
+    assert_equal "youtube.com", ressources.last.site, "youtu.be compte comme YouTube"
   end
 
-  test "sans modèle, sans source ou en cas de panne : des liens de recherche avec les mots de l'étape" do
-    ressources = RessourcesWeb.new(@step).call
-    assert ressources.all?(&:recherche)
-    assert_equal "https://www.youtube.com/results?search_query=Former+l%27accord+de+Mi+mineur+sur+le+manche+de+votre+guitare", ressources.first.url
-    assert_match %r{\Ahttps://www\.google\.com/search\?q=Former}, ressources.last.url
+  test "s'il en manque, des recherches de trois sortes complètent : toujours trois" do
+    une = LienLecteur.avec(RESEAU) { RessourcesWeb.new(@step, factory: -> { FakeGroundedChat.new(redirections("a", "b", "d")) }).call }
+    assert_equal 3, une.size
+    assert_equal ["https://www.youtube.com/watch?v=a"], une.reject(&:recherche).map(&:url), "b, même chaîne que a, est écartée"
+    assert_equal ["Chercher une vidéo sur YouTube", "Chercher un article sur le web"], une.select(&:recherche).map(&:titre)
 
-    assert RessourcesWeb.new(@step, factory: -> { FakeGroundedChat.new([]) }).call.all?(&:recherche)
-    panne = -> { raise "réseau" }
-    assert_equal 2, RessourcesWeb.new(@step, factory: panne).call.size
+    aucune = RessourcesWeb.new(@step).call
+    assert_equal ["Chercher une vidéo sur YouTube", "Chercher un article sur le web", "Chercher des images et des schémas"], aucune.map(&:titre)
+    assert_equal "https://www.youtube.com/results?search_query=Former+l%27accord+de+Mi+mineur+sur+le+manche+de+votre+guitare", aucune.first.url
+    assert_match %r{\Ahttps://www\.google\.com/search\?tbm=isch&q=Former}, aucune.last.url
+
+    assert_equal 3, RessourcesWeb.new(@step, factory: -> { FakeGroundedChat.new([]) }).call.size
+    assert_equal 3, RessourcesWeb.new(@step, factory: -> { raise "réseau" }).call.size
   end
 
-  test "une adresse écrite par le modèle hors de la recherche n'est jamais gardée telle quelle si elle n'est pas web" do
+  test "une adresse qui n'est pas une page web n'est jamais gardée" do
     chat = FakeGroundedChat.new(["javascript:alert(1)", "ftp://exemple.fr/x"])
-    ressources = LienLecteur.avec(->(_uri) { page(code: 404) }) { RessourcesWeb.new(@step, factory: -> { chat }).call }
+    ressources = LienLecteur.avec(->(_uri) { LienLecteur::Page.new(code: 404, content_type: "", body: "") }) { RessourcesWeb.new(@step, factory: -> { chat }).call }
+    assert_equal 3, ressources.size
     assert ressources.all?(&:recherche)
   end
 end

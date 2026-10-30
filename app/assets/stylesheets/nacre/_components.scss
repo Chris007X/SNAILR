@@ -544,8 +544,19 @@
 }
 
 // Carte d'objectif (Mes objectifs)
+// Mes défis (30 octobre) : le défilement se cale sur les cartes ; au lâcher, la carte la plus proche vient se placer
+// entière juste sous le titre de page, jamais coupée. Le calage s'arrête pendant qu'on déplace une carte.
+html:has(.objectives-page) { scroll-snap-type: y mandatory; }
+.objectives-page .objective-card {
+  scroll-snap-align: start;
+  // La hauteur du bandeau du titre, mesurée par calage_controller (repli : la hauteur sur un téléphone)
+  scroll-margin-top: var(--marge-calage, calc(104px + env(safe-area-inset-top)));
+}
+html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !important; }
+// L'espace de fin (calage_controller) : sans hauteur, il n'ajoute pas l'écart entre blocs
+.calage-espace { margin-top: -18px; flex-shrink: 0; }
+
 // L'ordre des défis par appui long (29 octobre) : la carte se soulève, sa place reste marquée en creux
-.objective-list-hint { font-size: 0.875rem; color: $ink-soft; margin-top: -6px; }
 .objective-list .objective-card {
   -webkit-user-select: none;
   user-select: none;
@@ -554,7 +565,7 @@
   // À la souris, la carte s'attrape
   @media (hover: hover) and (pointer: fine) { cursor: grab; &.is-dragging { cursor: grabbing; } }
 
-  &.is-lifted { transform: scale(1.03); box-shadow: 18px 18px 40px rgba(141, 148, 182, 0.55), -12px -12px 28px #FFFFFF; }
+  &.is-lifted { transform: scale(1.03); box-shadow: 18px 18px 40px rgba(141, 148, 182, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.85), $neu-contour; }
   &.is-ghost { opacity: 0.35; box-shadow: $inset-neu; }
   &.is-dragging { opacity: 0.95; }
 }
@@ -600,7 +611,75 @@
   .objective-fill { @extend %jauge-remplissage; }
 
   form { flex-shrink: 0; }
-  .objective-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+  // Les actions de la carte (30 octobre) : discrètes, de petites icônes sans relief ; partager à gauche, « ⋯ » à droite
+  .objective-buttons { display: flex; align-items: center; gap: 6px; margin: -4px -8px -6px; }
+  .objective-buttons .btn-icon {
+    width: 44px;
+    min-height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: $ink-soft;
+
+    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+  }
+
+  .objective-more {
+    position: relative;
+    margin-left: auto;
+
+    &[open] .objective-more-toggle { background: rgba(141, 148, 182, 0.14); color: $ink; }
+  }
+
+  .objective-more-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $ink-soft;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+  }
+
+  // Le menu s'ouvre au-dessus du bouton, aligné à droite
+  .objective-more-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    z-index: 20;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: $radius-m;
+    background: #FFFFFF; // opaque : rien de la carte ne se lit au travers
+    box-shadow: $shadow-popup;
+
+    form { display: block; }
+  }
+
+  .objective-more-item {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    font-family: $font;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: $ink-soft;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+  }
   .btn-share[aria-pressed="true"] { background: $accent; border-color: $accent; color: #FFFFFF; }
   .btn-icon { position: relative; width: 48px; padding: 0; justify-content: center; }
   .share-feedback {
@@ -620,8 +699,6 @@
 
     &:empty { display: none; }
   }
-  .btn-delete { color: $ink-soft; }
-  .btn-delete:hover { background: rgba(240, 38, 138, 0.1); color: $amber; }
   .btn-small {
     @extend %button-base;
     @include glass(24px);
@@ -725,7 +802,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     padding: 18px 16px 20px;
     border-radius: 28px;
     background: linear-gradient(145deg, #F5F7FB 0%, #E9ECF3 100%);
-    box-shadow: 18px 18px 38px rgba(141, 148, 182, 0.45), -14px -14px 30px #FFFFFF,
+    box-shadow: 18px 18px 38px rgba(141, 148, 182, 0.45), -6px -6px 18px rgba(255, 255, 255, 0.85), $neu-contour,
                 inset 2px 2px 0 rgba(255, 255, 255, 0.8), inset -2px -3px 0 rgba(141, 148, 182, 0.14);
   }
 
@@ -767,6 +844,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       color: $ink-soft;
       letter-spacing: -0.01em;
     }
+
+    // Le mot « défi » dans le rose vif de l'app, celui des jauges et des étapes faites (30 octobre).
+    // 3,4:1 sur le fond : assez pour un titre de cette taille
+    .home-title-rose { color: $amber; }
 
     .home-title-strong {
       font-size: 2.875rem;
@@ -825,8 +906,8 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       &.is-recording { background: $amber; color: #FFFFFF; }
     }
 
-    // Les suggestions flottent sous le champ, par-dessus la suite de la page
-    .search-results {
+    // Les suggestions flottent sous le champ, par-dessus la suite de la page ; le tri en haut, la liste défile dessous (30 octobre)
+    .search-panel {
       @include glass($radius-card);
       box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
       background: rgba(255, 255, 255, 0.96);
@@ -835,10 +916,45 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       right: 0;
       top: calc(100% + 8px);
       z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px;
+    }
+
+    // Tous les tris visibles d'un coup : ils passent à la ligne plutôt que de défiler
+    .search-sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 2px 2px 8px;
+      border-bottom: 1px solid rgba(141, 148, 182, 0.2);
+
+      &[hidden] { display: none; }
+    }
+
+    .search-sort-option {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(141, 148, 182, 0.28);
+      background: transparent;
+      font-family: $font;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: $ink-soft;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &.is-active { color: #FFFFFF; border-color: transparent; background: $lift-primary; box-shadow: 2px 2px 6px rgba($pomme-sombre, 0.3); text-shadow: 0 1px 1px rgba(30, 60, 0, 0.3); }
+      &[hidden] { display: none; }
+    }
+
+    .search-results {
       list-style: none;
       margin: 0;
-      padding: 8px;
-      max-height: 320px;
+      padding: 0;
+      max-height: 300px;
       overflow: auto;
     }
 
@@ -1126,7 +1242,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
 }
 
-// Explorer enrichi (29 octobre) : lignes avec points, propositions et votes
+// Explorer enrichi (29 octobre) : des lignes avec leur détail
 .explorer-block { gap: 10px; }
 .explorer-row {
   // Titre et badge sur la même ligne, le détail en dessous
@@ -1165,45 +1281,6 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
 
   &--best { background: $lift-primary; box-shadow: 2px 2px 6px rgba($pomme-sombre, 0.35); }
   &--soft { color: $amber; background: $nacre-bg; box-shadow: $inset-neu-sm; }
-}
-
-.proposition-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
-.proposition-fields { display: flex; gap: 10px; }
-.proposition-fields .intention-field { flex: 1 1 0; min-width: 0; }
-.proposition-fields { align-items: flex-end; }
-.proposition-submit { width: auto; flex: 0 0 auto; }
-.propositions-miennes { gap: 4px; margin-top: 4px; }
-.propositions-miennes .list-title { color: $ink; font-weight: 600; }
-.propositions { gap: 10px; margin-top: 6px; }
-.proposition {
-  @include glass($radius-m);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 16px;
-}
-.proposition-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.proposition-text .list-title { color: $ink; font-weight: 600; }
-
-// Le bouton de vote : flèche et compte, en relief ; enfoncé en indigo quand on a voté
-.vote-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 14px;
-  font-family: $font;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: $accent;
-  cursor: pointer;
-  background: $lift-raised;
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
-
-  &:active { box-shadow: $inset-neu-sm; }
-  &.is-voted { color: #FFFFFF; background: $lift-primary; box-shadow: $inset-neu-sm, inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 }
 
 // Explorer : chaque bloc est un volet dépliable (29 octobre), fermé par défaut, titre et chevron en résumé

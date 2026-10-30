@@ -16,7 +16,8 @@ class RealisationsTest < ActionDispatch::IntegrationTest
 
     get realisations_path
     assert_response :success
-    assert_select ".tabbar-item.is-active[href=?]", realisations_path
+    assert_select ".screen-kicker", "Mes réalisations"
+    assert_select ".tabbar-item.is-active[href=?] .tabbar-label", realisations_path, { text: "Réalisations" }, "l'onglet garde son nom court"
     assert_select ".trophee--vide .card-title", /premier trophée/
     assert_select ".trophee--vide a[href=?]", objectives_path, text: "Mes défis"
     assert_select ".trophee .card-title", { text: "Apprendre le piano", count: 0 }, "un défi en cours n'est pas une réalisation"
@@ -58,7 +59,7 @@ class RealisationsTest < ActionDispatch::IntegrationTest
     @user.objectives.create!(title: "Fini", status: :completed)
     get objectives_path
     assert_select ".objective-card", 0
-    assert_select ".note a[href=?]", realisations_path, text: "Réalisations"
+    assert_select ".note a[href=?]", realisations_path, text: "Mes réalisations"
 
     @user.update!(majeur: false)
     get realisations_path

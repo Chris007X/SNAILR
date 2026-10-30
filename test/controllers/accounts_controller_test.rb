@@ -60,7 +60,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     passer_bienvenue(majeur: false)
     get compte_path
     assert_response :success
-    assert_select ".screen-kicker", "Compte"
+    assert_select ".screen-kicker", "Mon compte"
     assert_select "input[name='user[variante]']", 0, "plus d'interrupteur A/B"
 
     patch compte_path, params: { user: { majeur: "1" } }

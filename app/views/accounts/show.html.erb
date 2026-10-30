@@ -1,11 +1,12 @@
-<% content_for :title, "Compte · SnailR" %>
+<% content_for :title, "Mon compte · SnailR" %>
 
 <%# Compte (mise en page du 29 octobre) : les réglages en lignes avec interrupteur, la relance, puis ce qui part chez le fournisseur %>
 <div class="screen account-page">
   <header class="screen-header">
     <div>
       <%= render "shared/brand" %>
-      <p class="screen-kicker">Compte</p>
+      <%# « Mon » comme « Mes défis » (30 octobre) ; l'onglet reste « Compte » %>
+      <%= titre_de_page "Mon compte" %>
     </div>
   </header>
 

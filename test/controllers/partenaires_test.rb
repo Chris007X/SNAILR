@@ -25,6 +25,25 @@ class PartenairesTest < ActionDispatch::IntegrationTest
     assert_nil espagnol["partenaire"], "un défi non soutenu n'a pas de marque"
   end
 
+  test "pour le tri de l'accueil, chaque défi proposé donne sa durée totale ; trois tris : + courts, + longs, Soutenus (30 octobre)" do
+    etapes = (1..5).map { |i| { "numero" => i, "type" => "action", "intitule" => "Étape #{i}", "duree_min" => i * 10 } }
+    CatalogueDecoupe.avec({ "apprendre le piano" => { "titre" => "Apprendre le piano", "categorie" => "apprendre", "etapes" => etapes } }) do
+      get recherche_path(q: "piano"), headers: { "Accept" => "application/json" }
+    end
+    piano = response.parsed_body["objectifs"].find { |o| o["texte"] == "Apprendre le piano" }
+    assert_equal 150, piano["duree_min"], "10 + 20 + 30 + 40 + 50 minutes"
+    assert_not piano.key?("choisis"), "plus de compte des choix"
+
+    get recherche_path(q: "espagnol"), headers: { "Accept" => "application/json" }
+    assert_nil response.parsed_body["objectifs"].first["duree_min"], "pas pré-découpé (catalogue désactivé dans les tests) : durée inconnue"
+
+    passer_bienvenue(majeur: true)
+    get accueil_path
+    assert_equal ["+ courts", "+ longs", "Soutenus"], css_select(".search-panel[hidden] .search-sort[hidden] .search-sort-option").map(&:text)
+    assert_select ".search-sort-option[data-tri=soutenus]", "Soutenus"
+    assert_select ".search-sort-option", { text: "Suggérés", count: 0 }
+  end
+
   test "la page d'une marque montre ses défis soutenus, l'état de chacun, le cadeau débloqué quand l'un est terminé" do
     get partenaire_path("foulee")
     assert_redirected_to accueil_path, "mineur : renvoyé à l'accueil"
