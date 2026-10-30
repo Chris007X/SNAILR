@@ -1,4 +1,5 @@
-<%# Bouton rond × (29 octobre) : la seule façon de fermer une fenêtre, une bulle ou la liste de suggestions %>
-<%= tag.button type: "button", class: "btn-round #{local_assigns[:extra_class]}".strip, aria: { label: local_assigns[:label] || "Fermer" }, title: local_assigns[:label] || "Fermer", **(local_assigns[:attrs] || {}) do %>
+<%# Bouton rond × (29 octobre) : la seule façon de fermer une fenêtre, une bulle ou la liste de suggestions ;
+    type « submit » quand il envoie un formulaire, comme la croix du soutien d'une marque (30 octobre) %>
+<%= tag.button type: local_assigns[:type] || "button", class: "btn-round #{local_assigns[:extra_class]}".strip, aria: { label: local_assigns[:label] || "Fermer" }, title: local_assigns[:label] || "Fermer", **(local_assigns[:attrs] || {}) do %>
   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
 <% end %>

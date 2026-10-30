@@ -43,6 +43,8 @@ Rails.application.routes.draw do
     collection { patch :ordonner }
     member do
       patch :toggle_share
+      # La petite croix du soutien d'une marque, au-dessus de la spirale (30 octobre)
+      patch :fermer_soutien
       # Ordre des étapes (US23)
       get :ordre, to: "orders#show"
       patch :ordre, to: "orders#update"

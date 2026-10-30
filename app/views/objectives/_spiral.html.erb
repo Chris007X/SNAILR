@@ -14,11 +14,17 @@
     <div class="home-bar"><%= render "shared/brand" %></div>
     <p class="spiral-kicker"><%= parent ? "Étape #{parent.position} de « #{objective.title.truncate(40)} »" : (objective.principal? ? "Mon défi principal" : "Mon défi") %></p>
     <h1 class="objective-heading"><%= parent ? parent.title : objective.title %></h1>
-    <% if soutien %>
-      <%= link_to partenaire_path(soutien), class: "spiral-soutien" do %>
-        <span class="partner-logo partner-logo--mini" style="--brand: <%= soutien.couleur %>" aria-hidden="true"><%= soutien.initiale %></span>
-        <span>Soutenu par <strong><%= soutien.nom %></strong> · <%= soutien.cadeau? ? "un cadeau" : soutien.valeur %> à la fin</span>
-      <% end %>
+    <%# Le soutien se ferme d'une petite croix en haut à droite (30 octobre) : il ne revient plus sur ce défi %>
+    <% if soutien && !objective.soutien_ferme? %>
+      <div class="spiral-soutien-bloc" id="spiral-soutien">
+        <%= link_to partenaire_path(soutien), class: "spiral-soutien" do %>
+          <%= render "partenaires/logo", marque: soutien, size: "mini" %>
+          <span>Soutenu par <strong><%= soutien.nom %></strong> · <%= soutien.cadeau? ? "un cadeau" : soutien.valeur %> à la fin</span>
+        <% end %>
+        <%= form_with url: fermer_soutien_objective_path(objective), method: :patch, class: "spiral-soutien-fermer-form" do %>
+          <%= render "shared/close", type: "submit", extra_class: "spiral-soutien-fermer", label: "Fermer le soutien de #{soutien.nom}" %>
+        <% end %>
+      </div>
     <% end %>
     <% if !failed && steps.any? && current.nil? %><p class="spiral-done"><%= parent ? "Étape terminée" : "Défi terminé" %></p><% end %>
   </header>
@@ -76,12 +82,11 @@
       </div>
     </div>
 
-    <%# L'invitation : toucher le point de l'étape en cours ouvre sa fenêtre, où se trouvent toutes les actions (29 octobre) %>
-    <p class="spiral-hint" data-spiral-target="hint"<%= " hidden" unless current %>>
-      Touchez l'étape <strong data-spiral-target="hintPosition"><%= current&.position %></strong> pour <%= done_count.zero? ? "commencer" : "continuer" %>
-    </p>
+    <%# La ligne sous la spirale ne sert plus qu'au minuteur d'une étape (30 octobre : plus d'invitation « Touchez l'étape… ») %>
+    <p class="spiral-hint" data-spiral-target="hint" hidden></p>
 
-    <div class="gauge">
+    <%# Le compteur sous la jauge, centré (30 octobre) %>
+    <div class="gauge gauge--sous">
       <div class="gauge-track" aria-hidden="true">
         <span class="gauge-fill" data-spiral-target="fill" style="width: <%= progress %>%"></span>
       </div>

@@ -402,6 +402,16 @@
   .gauge-label { font-size: 1rem; font-weight: 600; color: $ink; white-space: nowrap; }
 }
 
+// Sur la spirale (30 octobre) : « 1 sur 5 étapes » sous la jauge, centré, la jauge sur toute la largeur
+.gauge--sous {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+
+  .gauge-track { flex: none; }
+  .gauge-label { align-self: center; }
+}
+
 // Cartes en verre
 .card {
   @include glass($radius-card);
@@ -1356,7 +1366,7 @@ details.explorer-block {
 // Phrase d'accroche des pages partenaires (29 octobre)
 .partner-intro { font-size: 1.0625rem; font-weight: 600; color: $ink; line-height: 1.45; }
 
-// Logo d'une marque (29 octobre) : initiale sur la couleur de la marque, en relief
+// Logo d'une marque (29 octobre) : pictogramme imaginaire (30 octobre) ou initiale, sur la couleur de la marque, en relief
 .partner-logo {
   --brand: #{$accent};
   display: inline-flex;
@@ -1374,6 +1384,9 @@ details.explorer-block {
   box-shadow: 6px 6px 14px color-mix(in srgb, var(--brand) 35%, transparent), -4px -4px 12px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 
   &--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
+
+  // Le pictogramme de la marque (30 octobre) : un peu plus de la moitié de la tuile, en blanc
+  svg { display: block; width: 58%; height: 58%; }
 }
 
 // Liste déroulante des marques
@@ -1486,8 +1499,7 @@ details.explorer-block {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 2px;
-  padding: 6px 12px 6px 6px;
+  padding: 6px 20px 6px 6px; // à droite, la place de la petite croix posée sur l'angle (30 octobre)
   border-radius: 999px;
   font-size: 0.875rem;
   color: $ink-soft;
@@ -1497,6 +1509,32 @@ details.explorer-block {
 
   strong { color: $ink; }
   &:active { box-shadow: $inset-neu-sm; }
+}
+
+// Le bandeau du soutien et sa petite croix (30 octobre) : la croix se pose sur l'angle haut droit de la pastille,
+// un peu en dehors, pour ne jamais couvrir le texte
+.spiral-soutien-bloc {
+  position: relative;
+  display: inline-flex;
+  margin-top: 8px;
+}
+
+.spiral-soutien-fermer-form {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  margin: 0;
+}
+
+.btn-round.spiral-soutien-fermer {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+
+  svg { width: 12px; height: 12px; }
+  // Une zone de toucher un peu plus large, vers le haut et la droite seulement : la pastille reste un lien
+  &::before { content: ""; position: absolute; inset: -8px -8px 0 0; }
 }
 
 .progress-card { align-items: center; text-align: center; gap: 4px; }

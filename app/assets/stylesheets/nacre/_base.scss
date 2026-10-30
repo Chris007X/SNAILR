@@ -371,4 +371,7 @@ a { color: $ink; }
   .device .modal-dialog { margin: 16px; max-width: none; }
   .device .modal-dialog-centered { min-height: calc(100% - 32px); }
   .modal-backdrop { display: none; }
+  // Une fenêtre ouverte passe devant la barre du bas (30 octobre) : elle vit dans le contenu, empilé sous la barre ; sans ça
+  // son bas, et le bouton « Envoyer ma réponse », se cachaient derrière
+  body.modal-open .device-screen main { z-index: 41; }
 }
