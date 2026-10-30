@@ -2,7 +2,7 @@
     Même rendu que partnerHtml dans search_controller.js. %>
 <%= link_to partenaire_path(marque), class: "search-partner soutien",
             aria: { label: "Soutenu par #{marque.nom} : #{marque.intitule}, voir" }, title: "Soutenu par #{marque.nom}" do %>
-  <span class="partner-logo partner-logo--mini" style="--brand: <%= marque.couleur %>" aria-hidden="true"><%= marque.initiale %></span>
+  <%= render "partenaires/logo", marque: marque, size: "mini" %>
   <span class="soutien-text">
     <span class="soutien-kicker">Soutenu par</span>
     <span class="soutien-nom"><%= marque.nom %></span>

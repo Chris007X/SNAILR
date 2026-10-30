@@ -137,7 +137,7 @@ export default class extends Controller {
     const stepId = Number(event.currentTarget.dataset.stepId)
     this.setTimerStart(stepId, null)
     this.refreshActions(stepId)
-    this.showHint(this.step(stepId))
+    this.hideHint()
   }
 
   tick(stepId) {
@@ -152,7 +152,10 @@ export default class extends Controller {
       const text = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
       this.timerTimeTarget.textContent = text
       this.timerHintTarget.textContent = left > 0 ? "Ça tourne. Revenez quand c'est fait." : "Le temps est passé, et alors ? Finissez tranquillement."
-      if (this.hasHintTarget) this.hintTarget.innerHTML = `Étape <strong data-spiral-target="hintPosition">${step.position}</strong> en cours · ${text}`
+      if (this.hasHintTarget) {
+        this.hintTarget.innerHTML = `Étape <strong data-spiral-target="hintPosition">${step.position}</strong> en cours · ${text}`
+        this.hintTarget.hidden = false
+      }
     }
     render()
     this.timerInterval = setInterval(render, 1000)
@@ -179,10 +182,11 @@ export default class extends Controller {
     try { return Date.now() - Number(localStorage.getItem(this.constructor.LAST_DONE_KEY) || 0) < 10 * 60 * 1000 } catch (_) { return false }
   }
 
-  showHint(step) {
-    if (!this.hasHintTarget || !step) return
-    this.hintTarget.innerHTML = `Touchez l'étape <strong data-spiral-target="hintPosition">${step.position}</strong> pour ${this.steps.some(s => s.done) ? "continuer" : "commencer"}`
-    this.hintTarget.hidden = false
+  // Plus d'invitation « Touchez l'étape… » (30 octobre) : la ligne sous la spirale se vide et se cache, le minuteur seul l'occupe
+  hideHint() {
+    if (!this.hasHintTarget) return
+    this.hintTarget.textContent = ""
+    this.hintTarget.hidden = true
   }
 
   // --- Compte léger (US09) : l'e-mail après la première étape faite, jamais avant
@@ -623,8 +627,8 @@ export default class extends Controller {
     if (status) status.textContent = "En cours"
     this.setOverviewState(stepId, "en cours", "is-current")
 
-    // L'invitation et les boutons passent à l'étape suivante (la ligne est refaite : un minuteur a pu l'occuper)
-    if (step) this.showHint(step)
+    // Les boutons passent à l'étape suivante ; la ligne du minuteur se vide
+    this.hideHint()
     ;[this.completeButtonTarget, this.shrinkButtonTarget, this.postponeButtonTarget].forEach(b => { b.dataset.stepId = stepId })
 
     // Les questions de l'étape (29 octobre) attendent « C'est fait » ; une étape réponse ou déjà entamée les montre tout de suite.

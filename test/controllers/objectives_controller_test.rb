@@ -295,4 +295,36 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert objective.user.anonymous?
     assert_redirected_to objective_path(objective)
   end
+
+  # La petite croix du soutien (30 octobre) : le bandeau se ferme pour ce défi, la fermeture est comptée une fois
+  test "le soutien d'une marque au-dessus de la spirale se ferme d'une croix et ne revient plus sur ce défi" do
+    passer_bienvenue(majeur: true)
+    objective = User.last.objectives.create!(title: "Courir 5 kilomètres sans m'arrêter", status: :in_progress)
+    objective.steps.create!(position: 1, title: "Marcher dix minutes d'un bon pas")
+
+    get objective_path(objective)
+    assert_select "#spiral-soutien a.spiral-soutien", /Soutenu par\s+Foulée/
+    assert_select "#spiral-soutien form[action=?] button[type=submit][aria-label=?]",
+                  fermer_soutien_objective_path(objective), "Fermer le soutien de Foulée"
+
+    patch fermer_soutien_objective_path(objective), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_response :success
+    assert_includes response.body, 'action="remove"'
+    assert_includes response.body, 'target="spiral-soutien"'
+    assert objective.reload.soutien_ferme?
+    assert_equal({ "objectif_id" => objective.id, "marque" => "foulee" }, Event.find_by(name: "soutien_ferme").properties)
+
+    # Sans JavaScript, le formulaire ramène à la spirale ; fermer deux fois ne compte qu'une fois
+    patch fermer_soutien_objective_path(objective)
+    assert_redirected_to objective_path(objective)
+    assert_equal 1, Event.where(name: "soutien_ferme").count
+
+    get objective_path(objective)
+    assert_select ".spiral-soutien", 0
+
+    other = User.create!(anonymous_token: SecureRandom.uuid).objectives.create!(title: "Courir 5 kilomètres sans m'arrêter")
+    patch fermer_soutien_objective_path(other)
+    assert_response :not_found
+    assert_not other.reload.soutien_ferme?
+  end
 end

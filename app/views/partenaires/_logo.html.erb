@@ -1,2 +1,3 @@
-<%# Logo d'une marque (29 octobre) : son initiale sur sa couleur, en relief. Taille : "small" ou rien. %>
-<span class="partner-logo<%= " partner-logo--small" if local_assigns[:size] == "small" %>" style="--brand: <%= marque.couleur %>" aria-hidden="true"><%= marque.initiale %></span>
+<%# Logo d'une marque : sa tuile de couleur en relief, avec son pictogramme imaginaire (30 octobre), son initiale à défaut.
+    Taille : "small", "mini" ou rien. %>
+<span class="partner-logo<%= " partner-logo--#{local_assigns[:size]}" if local_assigns[:size].present? %>" style="--brand: <%= marque.couleur %>" aria-hidden="true"><%= marque.picto_svg&.html_safe || marque.initiale %></span>

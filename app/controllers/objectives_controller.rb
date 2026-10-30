@@ -1,5 +1,5 @@
 class ObjectivesController < ApplicationController
-  before_action :set_objective, only: %i[show toggle_share destroy]
+  before_action :set_objective, only: %i[show toggle_share fermer_soutien destroy]
 
   # Supprimer un défi (demande du 29 octobre) : ses étapes et ses réponses partent avec lui, les événements restent
   def destroy
@@ -15,6 +15,20 @@ class ObjectivesController < ApplicationController
 
     @objective.update!(partage: !@objective.partage)
     redirect_to objectives_path, notice: @objective.partage ? "« #{@objective.title.truncate(40)} » est partagé, anonymement" : "« #{@objective.title.truncate(40)} » n'est plus partagé"
+  end
+
+  # La petite croix du soutien d'une marque, au-dessus de la spirale (30 octobre) : le bandeau ne revient plus sur ce défi.
+  # Le cadeau reste dû à la fin, et la marque reste dans l'onglet des défis soutenus.
+  def fermer_soutien
+    unless @objective.soutien_ferme?
+      @objective.update!(soutien_ferme: true)
+      Event.track(current_user, "soutien_ferme", objectif_id: @objective.id, marque: MarquePartenaire.pour_defi(@objective.title)&.slug)
+    end
+
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.remove("spiral-soutien") }
+      format.html { redirect_to objective_path(@objective) }
+    end
   end
 
   before_action :bienvenue_first, only: [:home, :new]
