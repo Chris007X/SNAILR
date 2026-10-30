@@ -45,7 +45,7 @@ Je peux préparer, vérifier et corriger le dépôt. Je ne peux pas créer vos c
 | --- | --- | --- |
 | `DATABASE_URL` | Postgres, fournie par Render (ou Neon) | Oui |
 | `SECRET_KEY_BASE` | Générée par Render | Oui |
-| `SOLID_QUEUE_IN_PUMA` | Tâches de fond dans le processus web | Oui sans worker |
+| `SOLID_QUEUE_IN_PUMA` | Tâches de fond dans le processus web : actives par défaut en production depuis le 30 octobre, `0` les retire quand un worker séparé s'en charge | Non |
 | `APP_HOST` | Adresse publique pour les liens | Oui |
 | `GEMINI_API_KEY` | Découpage, « + simple », sous-étapes, aide aux réponses | Oui |
 | `RESEND_API_KEY` | Envoi des e-mails (SMTP Resend) | Pour les e-mails |
