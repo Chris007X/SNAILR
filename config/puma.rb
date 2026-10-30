@@ -34,6 +34,12 @@ port ENV.fetch("PORT", 3000)
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
+# Un seul processus (WEB_CONCURRENCY=1 sur Render) : Puma en mode simple, pas en « cluster » d'un seul worker (30 octobre).
+# En cluster, le processus maître ne charge pas l'app, et les tâches de fond y plantaient au démarrage
+# (« uninitialized constant SolidQueue »). Au-delà d'un processus, le cluster charge l'app d'abord, et tout va bien.
+nombre_workers = ENV.fetch("WEB_CONCURRENCY", "0").to_i
+workers(nombre_workers > 1 ? nombre_workers : 0)
+
 # Les tâches de fond (découpage d'un défi libre, relances) tournent dans Puma. En production, par défaut depuis le
 # 30 octobre : sans elles, un défi libre attendait son découpage sans fin quand la variable manquait sur Render.
 # SOLID_QUEUE_IN_PUMA=1 les lance ailleurs ; SOLID_QUEUE_IN_PUMA=0 les retire, quand un worker séparé (bin/jobs) s'en charge.
