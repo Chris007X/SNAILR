@@ -34,10 +34,18 @@
       data-session-url-value="<%= events_path %>">
   <%= link_to "Aller au contenu principal", "#main-content", class: "visually-hidden-focusable" %>
 
-  <%# Sur un grand écran, l'app se présente dans le cadre d'un smartphone (29 octobre) ; sur un téléphone, le cadre n'apparaît pas %>
-  <%# L'échelle du téléphone dessiné sur grand écran : il tient dans la hauteur de la fenêtre %>
+  <%# Le cadre est facultatif (30 octobre) : « ?cadre=1 » l'affiche sur grand écran, « ?cadre=0 » le retire ; le choix est retenu.
+      L'échelle du téléphone dessiné : il tient dans la hauteur de la fenêtre %>
   <script>
     (function () {
+      var choix = new URLSearchParams(window.location.search).get("cadre");
+      try {
+        if (choix === "1") localStorage.setItem("snailr_cadre", "1");
+        if (choix === "0") localStorage.removeItem("snailr_cadre");
+        document.documentElement.classList.toggle("avec-cadre", localStorage.getItem("snailr_cadre") === "1");
+      } catch (e) {
+        document.documentElement.classList.toggle("avec-cadre", choix === "1");
+      }
       var fit = function () {
         var s = Math.min(1, (window.innerHeight - 40) / 868, (window.innerWidth - 40) / 414);
         document.documentElement.style.setProperty("--device-scale", s.toFixed(3));

@@ -61,9 +61,10 @@
   &.is-waiting { opacity: 0; pointer-events: none; }
   &.is-waiting .point-ring { transform: scale(0.3); }
 
+  // Les points grandissent avec le texte sur un téléphone (30 octobre) : 32 px à 16 px de texte, 35 px sur un Pixel 10
   .point-ring {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.8);
     display: flex;
@@ -98,8 +99,8 @@
 
   // L'étape en cours : le point le plus grand, qui pulse pour inviter à le toucher
   &.current .point-ring {
-    width: 64px;
-    height: 64px;
+    width: 4rem;
+    height: 4rem;
     font-size: 1.25rem;
     border: 2px solid $accent;
     background: $lift-raised;

@@ -626,6 +626,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
   .objective-buttons .btn-icon {
     width: 44px;
     min-height: 44px;
+    padding: 0; // sans quoi le rembourrage des petits boutons réduisait l'icône de partage à 12 px (30 octobre)
     border: none;
     border-radius: 50%;
     background: transparent;
@@ -1472,7 +1473,8 @@ details.explorer-block {
 
   .welcome-logo { font-size: 2.5rem; line-height: 1; margin-bottom: 4px; }
   .welcome-title { margin-bottom: 4px; }
-  .welcome-spiral { width: 220px; height: 220px; svg { width: 100%; height: 100%; overflow: visible; } }
+  // La spirale de l'entrée grandit avec l'écran (30 octobre)
+  .welcome-spiral { width: clamp(220px, 62vw, 320px); height: clamp(220px, 62vw, 320px); svg { width: 100%; height: 100%; overflow: visible; } }
   .welcome-path { fill: none; stroke: rgba($pomme-sombre, 0.35); stroke-width: 1.4; stroke-linecap: round; }
   .welcome-dot {
     circle { fill: $surface; stroke: $line; stroke-width: 1.5; }
@@ -1483,9 +1485,9 @@ details.explorer-block {
   .welcome-why { max-width: 32ch; }
   .welcome-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: $ink-soft; font-size: 1rem;
     li::before { content: "·"; margin-right: 8px; color: $accent; font-weight: 700; } }
-  .welcome-answers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; form { width: 100%; } }
+  .welcome-answers { display: flex; flex-direction: column; gap: 12px; width: 100%; form { width: 100%; } }
   .welcome-step { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; margin-top: 6px; }
-  .btn-primary, .btn-secondary { width: 100%; max-width: 360px; }
+  .btn-primary, .btn-secondary { width: 100%; }
 }
 
 // Modèle « défis soutenus » (29 octobre, soir)
