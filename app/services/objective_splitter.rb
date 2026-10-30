@@ -26,8 +26,10 @@ class ObjectiveSplitter
     Chaque étape qui n'est pas de type reponse porte "questions" : trois questions ouvertes, courtes (10 à 90 caractères), en vouvoyant,
     que l'application posera quand la personne dira l'avoir faite, pour qu'elle raconte : ce qu'elle a fait précisément (un nom, un titre,
     un lieu), combien de temps ou combien de fois, et ce qu'elle en pense ou en retient. Propres à l'étape, jamais génériques.
+    Chaque étape porte aussi "mot_cle" : deux ou trois mots, 20 caractères au plus, qui la résument pour un aperçu du parcours
+    (par exemple « Appli de piano », « 3 raisons », « 20 phrases », « 1 min d'oral », « Quiz des notes »).
     Chaque intitulé fait entre 8 et 120 caractères. Réponds en français, quelle que soit la langue de l'objectif.
-    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","duree_min":15,"questions":["…","…","…"]}, {"numero":2,"type":"reponse","intitule":"…","duree_min":10,"champs":["…","…"]}, …]}.
+    Réponds uniquement en JSON : {"etapes":[{"numero":1,"type":"action","intitule":"…","mot_cle":"…","duree_min":15,"questions":["…","…","…"]}, {"numero":2,"type":"reponse","intitule":"…","mot_cle":"…","duree_min":10,"champs":["…","…"]}, …]}.
     Pas de texte avant ni après. Ton neutre, aucun jugement, aucun point d'exclamation.
   PROMPT
 
@@ -99,7 +101,9 @@ class ObjectiveSplitter
         title: step["intitule"].to_s.squish,
         duration_min: step["duree_min"],
         kind: kind,
-        champs: (champs.any? ? champs : nil)
+        champs: (champs.any? ? champs : nil),
+        # Le mot-clé de l'aperçu (30 octobre) : gardé s'il a la bonne longueur, sinon l'étape le tirera de son intitulé
+        mot_cle: step["mot_cle"].to_s.squish.then { |m| Step::MOT_CLE_LONGUEUR.cover?(m.length) ? m : nil }
       }
     end
   rescue JSON::ParserError

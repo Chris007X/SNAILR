@@ -12,6 +12,7 @@ defis:
       - Quelle application avez-vous installée ?
       - Combien de minutes a duré le téléchargement ?
       - Qu'avez-vous pensé de sa prise en main ?
+      mot_cle: Appli de piano
     - numero: 2
       type: reponse
       intitule: Lister trois raisons personnelles de vouloir apprendre le piano
@@ -20,6 +21,7 @@ defis:
       - Raison 1
       - Raison 2
       - Raison 3
+      mot_cle: 3 raisons
     - numero: 3
       type: lecture
       intitule: Lire une fiche explicative sur la disposition des notes sur un clavier
@@ -28,6 +30,7 @@ defis:
       - Quel était le titre de la fiche lue ?
       - Combien de minutes avez-vous lues ?
       - Que retenez-vous de cette lecture ?
+      mot_cle: Disposition notes
     - numero: 4
       type: defi
       intitule: Placer correctement les sept notes de la gamme majeure sur le clavier virtuel
@@ -36,6 +39,7 @@ defis:
       - Sur quel clavier avez-vous placé ces notes ?
       - Combien de fois avez-vous essayé ?
       - Qu'avez-vous pensé de cet exercice ?
+      mot_cle: Gamme majeure
     - numero: 5
       type: reponse
       intitule: Nommer deux morceaux simples que vous souhaitez jouer en premier
@@ -43,6 +47,7 @@ defis:
       champs:
       - Morceau 1
       - Morceau 2
+      mot_cle: 2 morceaux simples
   apprendre a coder un petit site:
     titre: Apprendre à coder un petit site
     categorie: apprendre
@@ -55,6 +60,7 @@ defis:
       - Dans quel dossier votre fichier index.html est-il enregistré ?
       - Combien de minutes avez-vous mises pour créer ce fichier ?
       - Qu'avez-vous ressenti en créant ce premier fichier ?
+      mot_cle: Fichier index.html
     - numero: 2
       type: reponse
       intitule: Lister trois informations à afficher sur la page web
@@ -63,6 +69,7 @@ defis:
       - Information 1
       - Information 2
       - Information 3
+      mot_cle: Liste de 3 infos
     - numero: 3
       type: lecture
       intitule: Lire un guide court expliquant la structure d'un document HTML
@@ -71,6 +78,7 @@ defis:
       - Quel est le titre exact du guide HTML que vous avez lu ?
       - Pendant combien de minutes avez-vous lu ce guide ?
       - Quelle notion principale retenez-vous de cette lecture ?
+      mot_cle: Guide de base HTML
     - numero: 4
       type: defi
       intitule: Rédiger le code d'un titre et d'un paragraphe dans le fichier
@@ -79,6 +87,7 @@ defis:
       - Quel texte précis avez-vous écrit pour votre titre ?
       - Combien de lignes de code avez-vous éditées en tout ?
       - Qu'avez-vous pensé de la rédaction de ces premières balises ?
+      mot_cle: Code titre et texte
     - numero: 5
       type: preuve
       intitule: Capturer une image du rendu de la page dans le navigateur
@@ -87,6 +96,7 @@ defis:
       - Quel navigateur avez-vous utilisé pour cette capture ?
       - Combien de tentatives ont été utiles pour revoir la page ?
       - Que pensez-vous du résultat visuel de votre page ?
+      mot_cle: Capture du rendu
   apprendre a dessiner un visage:
     titre: Apprendre à dessiner un visage
     categorie: apprendre
@@ -99,6 +109,7 @@ defis:
       - Où et sur quel type de feuille avez-vous tracé cet ovale ?
       - Combien de lignes de repère avez-vous dessinées sur le papier ?
       - Que retenez-vous de cette première mise en page ?
+      mot_cle: Forme et proportions
     - numero: 2
       type: reponse
       intitule: Lister trois éléments du visage à travailler en priorité
@@ -107,6 +118,7 @@ defis:
       - Premier élément
       - Deuxième élément
       - Troisième élément
+      mot_cle: 3 éléments clés
     - numero: 3
       type: lecture
       intitule: Lire un guide synthétique sur les proportions anatomiques d'un visage humain
@@ -115,6 +127,7 @@ defis:
       - Quel est le titre du guide d'anatomie que vous avez lu ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Quelle règle de proportion vous a le plus marquée ?
+      mot_cle: Guide d'anatomie
     - numero: 4
       type: defi
       intitule: Réaliser le croquis d'un visage complet en moins de dix minutes sans effacer
@@ -123,6 +136,7 @@ defis:
       - Quel lieu avez-vous choisi pour réaliser ce chrono ?
       - En combien de minutes avez-vous bouclé ce croquis sans gomme ?
       - Que pensez-vous du résultat obtenu dans ce délai ?
+      mot_cle: Croquis en 10 min
     - numero: 5
       type: preuve
       intitule: Prendre en photo votre dessin final de visage pour valider votre progression
@@ -131,6 +145,7 @@ defis:
       - Quel appareil ou application avez-vous utilisé pour la photo ?
       - Combien de clichés avez-vous pris avant d'être satisfait ?
       - Quel regard portez-vous sur votre évolution visuelle ?
+      mot_cle: Photo du dessin
   apprendre a jongler avec trois balles:
     titre: Apprendre à jongler avec trois balles
     categorie: apprendre
@@ -143,6 +158,7 @@ defis:
       - Quelles paires de chaussettes avez-vous choisies ?
       - Combien de temps a pris cette fabrication ?
       - Que pensez-vous de la prise en main obtenue ?
+      mot_cle: Balles en chaussettes
     - numero: 2
       type: reponse
       intitule: Noter deux principes clés pour maintenir une hauteur de lancer constante
@@ -150,6 +166,7 @@ defis:
       champs:
       - Principe 1
       - Principe 2
+      mot_cle: 2 principes clés
     - numero: 3
       type: defi
       intitule: Réussir vingt lancers fluides d'une seule balle d'une main à l'autre
@@ -158,6 +175,7 @@ defis:
       - Dans quel endroit précis avez-vous réalisé ces lancers ?
       - En combien de tentatives avez-vous atteint les vingt lancers ?
       - Quel enseignement tirez-vous de cet exercice ?
+      mot_cle: 20 lancers fluides
     - numero: 4
       type: lecture
       intitule: Lire les consignes de synchronisation pour le croisement de deux balles
@@ -166,6 +184,7 @@ defis:
       - Quel est le titre du guide ou du site consulté ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Qu'avez-vous retenu sur le moment clé du croisement ?
+      mot_cle: Consignes croisement
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo réalisant une séquence complète de trois lancers réussis avec trois balles
@@ -174,6 +193,7 @@ defis:
       - Dans quel lieu avez-vous filmé votre séquence réussie ?
       - Combien de prises ont été nécessaires pour réussir ?
       - Quel est votre avis sur votre geste sur la vidéo ?
+      mot_cle: Vidéo 3 lancers
   apprendre a jouer trois accords de guitare:
     titre: Apprendre à jouer trois accords de guitare
     categorie: apprendre
@@ -186,6 +206,7 @@ defis:
       - Quel accord précis avez-vous formé sur le manche de votre guitare ?
       - Combien de minutes avez-vous gardé vos doigts sur ces cases ?
       - Que retenez-vous de la position de vos doigts sur les cordes ?
+      mot_cle: Accord Mi mineur
     - numero: 2
       type: reponse
       intitule: Lister les trois accords faciles que vous souhaitez maîtriser
@@ -194,6 +215,7 @@ defis:
       - Premier accord
       - Deuxième accord
       - Troisième accord
+      mot_cle: Liste des accords
     - numero: 3
       type: defi
       intitule: Enchaîner le passage entre deux accords pendant deux minutes
@@ -202,6 +224,7 @@ defis:
       - Quels sont les deux accords précis que vous avez enchaînés ?
       - Combien de fois avez-vous pu alterner ces accords en deux minutes ?
       - Que pensez-vous de la fluidité de votre passage d'un accord à l'autre ?
+      mot_cle: Changement 2 min
     - numero: 4
       type: lecture
       intitule: Lire un document explicatif sur la position du pouce et des doigts
@@ -210,6 +233,7 @@ defis:
       - Quel document ou guide sur la position du pouce avez-vous consulté ?
       - Combien de temps avez-vous consacré à la lecture de ce support ?
       - Que retenez-vous d'essentiel sur le placement de votre pouce ?
+      mot_cle: Position des doigts
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo en jouant la chaîne des trois accords appris
@@ -218,6 +242,7 @@ defis:
       - Où avez-vous enregistré la vidéo de votre enchaînement d'accords ?
       - Combien de fois avez-vous filmé votre séquence avant de la valider ?
       - Que pensez-vous de votre rendu visuel et sonore sur la vidéo ?
+      mot_cle: Vidéo 3 accords
   apprendre a taper au clavier sans regarder:
     titre: Apprendre à taper au clavier sans regarder
     categorie: apprendre
@@ -230,6 +255,7 @@ defis:
       - Quel est le modèle précis de votre clavier ?
       - Pendant combien de minutes avez-vous gardé vos index posés ?
       - Quelles sensations avez-vous ressenties sous vos doigts ?
+      mot_cle: Repères F et J
     - numero: 2
       type: reponse
       intitule: Lister trois habitudes à éliminer pour ne plus regarder le clavier.
@@ -238,6 +264,7 @@ defis:
       - Habitude 1
       - Habitude 2
       - Habitude 3
+      mot_cle: 3 habitudes
     - numero: 3
       type: defi
       intitule: Taper une phrase entière de dix mots sans regarder ses mains une seule fois.
@@ -246,6 +273,7 @@ defis:
       - Quelle phrase exacte avez-vous saisie ?
       - Combien de tentatives vous a-t-il fallu pour réussir ?
       - Qu'avez-vous pensé de cette expérience sans regarder ?
+      mot_cle: Phrase de 10 mots
     - numero: 4
       type: lecture
       intitule: Lire un guide récapitulatif sur l'attribution de chaque touche à un doigt précis.
@@ -254,6 +282,7 @@ defis:
       - Quel est le titre ou l'auteur du guide lu ?
       - Combien de temps a duré cette lecture ?
       - Quelle attribution doigt-touche vous a le plus surpris ?
+      mot_cle: Doigts et touches
     - numero: 5
       type: preuve
       intitule: Importer une capture d'écran validant un exercice de frappe à l'aveugle réussi.
@@ -262,6 +291,7 @@ defis:
       - Dans quel outil ou logiciel avez-vous fait cet exercice ?
       - Quel score ou pourcentage de précision avez-vous obtenu ?
       - Que retenez-vous de vos progrès sur ce test ?
+      mot_cle: Preuve d'exercice
   comprendre comment marche mon budget:
     titre: Comprendre comment marche mon budget
     categorie: apprendre
@@ -274,6 +304,7 @@ defis:
       - Quel est le nom de votre banque ?
       - Combien de temps a pris le téléchargement ?
       - Que retenez-vous de l'accès à ce document ?
+      mot_cle: Relevé bancaire
     - numero: 2
       type: reponse
       intitule: Indiquer vos trois principaux postes de dépenses fixes mensuelles
@@ -282,6 +313,7 @@ defis:
       - Dépense fixe 1
       - Dépense fixe 2
       - Dépense fixe 3
+      mot_cle: Trois dépenses fixes
     - numero: 3
       type: lecture
       intitule: Lire un guide synthétique expliquant la méthode budgétaire du 50/30/20
@@ -290,12 +322,14 @@ defis:
       - Quel est le titre exact de ce guide ?
       - Combien de minutes a duré cette lecture ?
       - Qu'en pensez-vous pour votre gestion ?
+      mot_cle: Guide 50/30/20
     - numero: 4
       type: reponse
       intitule: Renseigner le montant total de vos revenus nets mensuels
       duree_min: 5
       champs:
       - Revenu net total
+      mot_cle: Revenus nets
     - numero: 5
       type: defi
       intitule: Catégoriser l'ensemble de vos dépenses quotidiennes pendant sept jours
@@ -304,6 +338,7 @@ defis:
       - Où avez-vous noté ces achats quotidiens ?
       - Combien de dépenses avez-vous répertoriées ?
       - Que retenez-vous de cette semaine de suivi ?
+      mot_cle: Dépenses de 7 jours
   lire un livre par mois:
     titre: Lire un livre par mois
     categorie: apprendre
@@ -316,6 +351,7 @@ defis:
       - Quel livre de votre bibliothèque avez-vous choisi ?
       - Combien de temps avez-vous mis à vous décider ?
       - Pourquoi ce titre a-t-il retenu votre attention ?
+      mot_cle: Livre de sa pile
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires quotidiens pour la lecture.
@@ -324,6 +360,7 @@ defis:
       - Créneau 1
       - Créneau 2
       - Créneau 3
+      mot_cle: Trois créneaux
     - numero: 3
       type: lecture
       intitule: Lire au moins dix pages du livre sélectionné chaque jour.
@@ -332,6 +369,7 @@ defis:
       - Quels chapitres ou passages avez-vous lus ?
       - Combien de minutes avez-vous lu aujourd'hui ?
       - Qu'avez-vous pensé de votre lecture du jour ?
+      mot_cle: Dix pages par jour
     - numero: 4
       type: defi
       intitule: Terminer la lecture du premier livre avant la fin du mois.
@@ -340,6 +378,7 @@ defis:
       - Quel est le titre du livre que vous avez terminé ?
       - En combien de jours êtes-vous venu à bout du livre ?
       - Que retenez-vous de cette première lecture achevée ?
+      mot_cle: Finir en un mois
     - numero: 5
       type: reponse
       intitule: Renseigner le titre et l'auteur du livre du mois suivant.
@@ -347,6 +386,7 @@ defis:
       champs:
       - Titre du livre
       - Auteur
+      mot_cle: Choix du suivant
   lire une partition simple:
     titre: Lire une partition simple
     categorie: apprendre
@@ -359,6 +399,7 @@ defis:
       - Quel livre ou site avez-vous consulté ?
       - Combien de minutes avez-vous observées ?
       - Qu'avez-vous retenu sur les repères ?
+      mot_cle: Notes sur portée
     - numero: 2
       type: reponse
       intitule: Nommer les trois premières notes situées sur les lignes de la portée en clé de sol.
@@ -367,6 +408,7 @@ defis:
       - Première ligne
       - Deuxième ligne
       - Troisième ligne
+      mot_cle: Trois notes lignes
     - numero: 3
       type: lecture
       intitule: Lire un guide synthétique sur la valeur des figures de notes principales.
@@ -375,6 +417,7 @@ defis:
       - Quel est le titre de ce guide ?
       - Combien de fois l'avez-vous relu ?
       - Quelle figure vous semble la plus claire ?
+      mot_cle: Guide des valeurs
     - numero: 4
       type: defi
       intitule: Déchiffrer les notes de la première mesure d'une partition simple sans aide.
@@ -383,6 +426,7 @@ defis:
       - Quel est le nom du morceau déchiffré ?
       - Combien de minutes avez-vous cherché ?
       - Qu'avez-vous pensé de cette expérience ?
+      mot_cle: Lecture mesure 1
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo où vous lisez à voix haute les notes et le rythme d'une partition.
@@ -391,6 +435,7 @@ defis:
       - Où avez-vous filmé votre vidéo ?
       - Combien de prises avez-vous tournées ?
       - Quel est votre avis sur votre résultat ?
+      mot_cle: Vidéo notes rythme
   maitriser les reglages de mon telephone:
     titre: Maîtriser les réglages de mon téléphone
     categorie: apprendre
@@ -403,6 +448,7 @@ defis:
       - Quelle application avez-vous configurée dans ce menu ?
       - Combien de temps avez-vous passé à explorer ces menus ?
       - Que retenez-vous de cette exploration des notifications ?
+      mot_cle: Menu notifications
     - numero: 2
       type: reponse
       intitule: Lister trois fonctionnalités découvertes dans les réglages du téléphone
@@ -411,6 +457,7 @@ defis:
       - Fonctionnalité 1
       - Fonctionnalité 2
       - Fonctionnalité 3
+      mot_cle: 3 fonctions vues
     - numero: 3
       type: lecture
       intitule: Lire un guide en ligne sur l'organisation de l'écran d'accueil
@@ -419,6 +466,7 @@ defis:
       - Quel est le nom du guide que vous avez consulté en ligne ?
       - Combien de temps avez-vous mis pour lire cet article ?
       - Quelle astuce d'organisation allez-vous conserver ?
+      mot_cle: Guide écran d'accueil
     - numero: 4
       type: defi
       intitule: Configurer le mode ne pas déranger pour les heures de sommeil
@@ -427,6 +475,7 @@ defis:
       - Quelles heures de début et de fin avez-vous réglées ?
       - Combien de nuits d'essai avez-vous programmées ?
       - Quel est votre avis sur ce premier test du mode sommeil ?
+      mot_cle: Mode sommeil actif
     - numero: 5
       type: preuve
       intitule: Capturer l'écran du menu de stockage après nettoyage
@@ -435,6 +484,7 @@ defis:
       - Dans quel dossier votre capture d'écran est-elle rangée ?
       - Combien de mégaoctets avez-vous réussi à libérer ?
       - Que pensez-vous du volume d'espace ainsi récupéré ?
+      mot_cle: Capture stockage
   parler espagnol en voyage:
     titre: Parler espagnol en voyage
     categorie: apprendre
@@ -447,6 +497,7 @@ defis:
       - Quelle application d'espagnol avez-vous choisie ?
       - Combien de minutes l'avez-vous explorée ?
       - Que pensez-vous de sa prise en main ?
+      mot_cle: Appli espagnol
     - numero: 2
       type: reponse
       intitule: Lister trois situations de voyage où utiliser l'espagnol sera indispensable.
@@ -455,6 +506,7 @@ defis:
       - Situation 1
       - Situation 2
       - Situation 3
+      mot_cle: 3 situations
     - numero: 3
       type: lecture
       intitule: Lire une fiche de vocabulaire contenant les vingt phrases clés pour commander au restaurant.
@@ -463,6 +515,7 @@ defis:
       - Dans quel lieu avez-vous lu cette fiche ?
       - Combien de fois avez-vous relu les phrases ?
       - Quelle expression retenez-vous en priorité ?
+      mot_cle: 20 phrases resto
     - numero: 4
       type: defi
       intitule: Enregistrer un audio de une minute en espagnol pour se présenter brièvement.
@@ -471,6 +524,7 @@ defis:
       - Quel titre donnez-vous à cet enregistrement ?
       - Combien de prises avez-vous dues faire ?
       - Que retenez-vous de votre prononciation ?
+      mot_cle: 1 min d'audio
     - numero: 5
       type: quiz
       intitule: Répondre à un questionnaire de dix questions sur les expressions courantes en espagnol.
@@ -479,6 +533,7 @@ defis:
       - Quel score précis avez-vous obtenu ?
       - Combien de temps avez-vous mis à répondre ?
       - Que pensez-vous de votre niveau actuel ?
+      mot_cle: Quiz expressions
   savoir faire les premiers secours:
     titre: Savoir faire les premiers secours
     categorie: apprendre
@@ -491,6 +546,7 @@ defis:
       - Quel produit ou matériel avez-vous remplacé dans votre trousse ?
       - Combien de temps avez-vous mis pour tout vérifier ?
       - Que retenez-vous de l'état de votre trousse de secours ?
+      mot_cle: Trousse maison
     - numero: 2
       type: reponse
       intitule: Lister trois numéros d'urgence essentiels à connaître
@@ -499,6 +555,7 @@ defis:
       - Numéro d'urgence médicale
       - Numéro des pompiers
       - Numéro d'urgence européen
+      mot_cle: 3 numéros clé
     - numero: 3
       type: lecture
       intitule: Lire la fiche pratique sur la position latérale de sécurité
@@ -507,6 +564,7 @@ defis:
       - Quel point clé de la fiche sur la PLS avez-vous retenu ?
       - Combien de minutes a duré cette lecture ?
       - Que pensez-vous de la clarté des gestes décrits ?
+      mot_cle: Fiche PLS
     - numero: 4
       type: quiz
       intitule: Répondre à un quiz en ligne sur les étapes du massage cardiaque
@@ -515,6 +573,7 @@ defis:
       - Sur quel site ou application avez-vous passé ce quiz ?
       - Combien de questions comportait ce quiz sur le massage ?
       - Que retenez-vous de vos résultats à ce test ?
+      mot_cle: Quiz massage
     - numero: 5
       type: action
       intitule: Réserver une session de formation au PSC1 auprès d'un organisme agréé
@@ -523,6 +582,7 @@ defis:
       - Aupres de quel organisme agréé avez-vous réservé ?
       - Pour combien d'heures de formation vous êtes-vous inscrit ?
       - Que pensez-vous du créneau et du lieu choisis ?
+      mot_cle: Inscr. PSC1
   aller au travail a velo une fois par semaine:
     titre: Aller au travail à vélo une fois par semaine
     categorie: bouger
@@ -535,6 +595,7 @@ defis:
       - Quel équipement avez-vous contrôlé sur votre vélo ?
       - Combien de temps avez-vous consacré à cette révision ?
       - Que retenez-vous de cette vérification technique ?
+      mot_cle: Révision du vélo
     - numero: 2
       type: reponse
       intitule: Lister l'itinéraire choisi et le temps de trajet estimé
@@ -542,6 +603,7 @@ defis:
       champs:
       - Itinéraire retenu
       - Temps de trajet estimé
+      mot_cle: Choix du trajet
     - numero: 3
       type: action
       intitule: Préparer sa tenue et son sac de travail la veille du trajet
@@ -550,6 +612,7 @@ defis:
       - Quels vêtements et affaires avez-vous rassemblés ?
       - Combien de minutes a pris cette préparation le soir ?
       - Quel est votre avis sur ce rituel de la veille ?
+      mot_cle: Préparer ses affaires
     - numero: 4
       type: defi
       intitule: Réaliser son premier aller-retour au travail à vélo
@@ -558,6 +621,7 @@ defis:
       - Quel itinéraire précis avez-vous emprunté pour ce trajet ?
       - Combien de minutes a duré cet aller-retour à vélo ?
       - Que retenez-vous de cette première expérience à vélo ?
+      mot_cle: Premier trajet
     - numero: 5
       type: reponse
       intitule: Analyser le déroulement du trajet et définir les ajustements
@@ -565,6 +629,7 @@ defis:
       champs:
       - Points à améliorer
       - Jour fixé pour la semaine suivante
+      mot_cle: Bilan et ajustements
   courir 5 kilometres sans m'arreter:
     titre: Courir 5 kilomètres sans m'arrêter
     categorie: bouger
@@ -577,6 +642,7 @@ defis:
       - Où avez-vous réalisé ces étirements dynamiques ?
       - Combien de minutes a duré cette séance de salon ?
       - Quel bienfait en retirez-vous pour vos muscles ?
+      mot_cle: Étirements salon
     - numero: 2
       type: reponse
       intitule: Indiquer votre niveau actuel et votre objectif hebdomadaire
@@ -584,6 +650,7 @@ defis:
       champs:
       - Niveau actuel
       - Objectif de séances par semaine
+      mot_cle: Niveau et objectif
     - numero: 3
       type: lecture
       intitule: Lire un article explicatif sur la gestion du souffle durant la course
@@ -592,6 +659,7 @@ defis:
       - Quel est le titre précis de cet article lu ?
       - Combien de temps avez-vous dédié à cette lecture ?
       - Quelle astuce retenez-vous pour votre souffle ?
+      mot_cle: Gestion du souffle
     - numero: 4
       type: defi
       intitule: Courir une distance de deux kilomètres d'affilée à allure modérée
@@ -600,6 +668,7 @@ defis:
       - Dans quel parc ou lieu avez-vous couru ?
       - Combien de minutes avez-vous mis pour ces 2 km ?
       - Comment évaluez-vous votre niveau de fatigue ?
+      mot_cle: Course de 2 km
     - numero: 5
       type: preuve
       intitule: Téléverser le récapitulatif de la course de cinq kilomètres depuis une application
@@ -608,6 +677,7 @@ defis:
       - Quelle application de course avez-vous utilisée ?
       - Combien de minutes affiche votre chrono final ?
       - Que retenez-vous de cette réussite globale ?
+      mot_cle: Envoi du bilan 5 km
   danser quinze minutes par jour:
     titre: Danser quinze minutes par jour
     categorie: bouger
@@ -620,6 +690,7 @@ defis:
       - Quel morceau ou artiste avez-vous écouté pour danser ?
       - Pendant combien de chansons avez-vous dansé aujourd'hui ?
       - Quelles sensations retenez-vous de ce moment en musique ?
+      mot_cle: Musique préférée
     - numero: 2
       type: reponse
       intitule: Identifier trois créneaux horaires favorables pour votre session quotidienne
@@ -628,6 +699,7 @@ defis:
       - Option 1
       - Option 2
       - Option 3
+      mot_cle: Trois créneaux
     - numero: 3
       type: lecture
       intitule: Lire un guide court sur les bienfaits d'une pratique quotidienne du mouvement
@@ -636,6 +708,7 @@ defis:
       - Quel est le titre du guide sur le mouvement que vous avez lu ?
       - Combien de pages ou de minutes cette lecture a-t-elle duré ?
       - Quel bienfait cité dans ce texte vous a le plus marqué ?
+      mot_cle: Guide bienfaits
     - numero: 4
       type: defi
       intitule: Réaliser une session de danse de quinze minutes sans interrompre le rythme
@@ -644,6 +717,7 @@ defis:
       - Dans quel endroit précis avez-vous dansé sans vous arrêter ?
       - Combien de minutes d'affilée avez-vous tenu le rythme ?
       - Que retenez-vous de cet effort continu de quinze minutes ?
+      mot_cle: Danse continue
     - numero: 5
       type: preuve
       intitule: Envoyer une photo de votre espace de danse prêt pour la session du lendemain
@@ -652,6 +726,7 @@ defis:
       - Quel endroit de votre logement avez-vous photographié ?
       - Combien de minutes vous a pris la préparation de cet espace ?
       - Que pensez-vous de cet aménagement pour demain ?
+      mot_cle: Photo de l'espace
   faire dix minutes d'etirements chaque matin:
     titre: Faire dix minutes d'étirements chaque matin
     categorie: bouger
@@ -664,6 +739,7 @@ defis:
       - Où avez-vous aménagé cet espace dans votre logement ?
       - Combien de minutes vous a pris ce rangement ?
       - En quoi cet endroit est-il adapté à vos séances ?
+      mot_cle: Espace au sol
     - numero: 2
       type: reponse
       intitule: Lister trois étirements simples adaptés au réveil
@@ -672,6 +748,7 @@ defis:
       - Premier étirement
       - Deuxième étirement
       - Troisième étirement
+      mot_cle: 3 étirements réveil
     - numero: 3
       type: defi
       intitule: Effectuer dix minutes d'étirements dès le réveil
@@ -680,6 +757,7 @@ defis:
       - Quels étirements précis avez-vous réalisés ce matin ?
       - Combien de minutes a duré votre séance au réveil ?
       - Quelles sensations physiques en retirez-vous ?
+      mot_cle: 10 min le matin
     - numero: 4
       type: preuve
       intitule: Prendre une photo de son espace d'étirement installé
@@ -688,6 +766,7 @@ defis:
       - Quel endroit précis voit-on sur votre photo ?
       - Combien de clichés avez-vous pris avant de choisir ?
       - Que pensez-vous du rendu de cet espace en image ?
+      mot_cle: Photo de l'espace
     - numero: 5
       type: lecture
       intitule: Lire un court article sur les bienfaits des étirements
@@ -696,6 +775,7 @@ defis:
       - Quel est le titre exact de l'article que vous avez lu ?
       - Combien de minutes a duré cette lecture ?
       - Quelle information importante en retenez-vous ?
+      mot_cle: Article bienfaits
   faire dix pompes d'affilee:
     titre: Faire dix pompes d'affilée
     categorie: bouger
@@ -708,6 +788,7 @@ defis:
       - Où avez-vous fait vos pompes et sur quel support ?
       - Combien de pompes avez-vous pu réaliser ?
       - Quelle sensation retenez-vous de cette évaluation ?
+      mot_cle: Test du maximum
     - numero: 2
       type: reponse
       intitule: Indiquer son résultat initial et sa fréquence d'entraînement visée
@@ -715,6 +796,7 @@ defis:
       champs:
       - Nombre actuel de pompes
       - Jours d'entraînement par semaine
+      mot_cle: Bilan et fréquence
     - numero: 3
       type: lecture
       intitule: Lire une fiche explicative sur la posture correcte pendant la pompe
@@ -723,6 +805,7 @@ defis:
       - Quel guide sur la posture de la pompe avez-vous lu ?
       - Combien de minutes avez-vous pris pour cette étude ?
       - Quel conseil retenez-vous pour votre posture ?
+      mot_cle: Fiche de posture
     - numero: 4
       type: defi
       intitule: Effectuer trois séries de cinq pompes adaptées durant la journée
@@ -731,6 +814,7 @@ defis:
       - Dans quels lieux avez-vous fait vos trois séries ?
       - Combien de secondes a duré chaque série de pompes ?
       - Quel enseignement tirez-vous de cette journée ?
+      mot_cle: Trois séries adaptées
     - numero: 5
       type: preuve
       intitule: Filmer une série de dix pompes d'affilée pour valider la réussite
@@ -739,6 +823,7 @@ defis:
       - Dans quel endroit précis avez-vous filmé votre vidéo ?
       - En combien de secondes avez-vous fait ces dix pompes ?
       - Que pensez-vous de votre technique sur cette vidéo ?
+      mot_cle: Vidéo de validation
   marcher 10 000 pas par jour pendant un mois:
     titre: Marcher 10 000 pas par jour pendant un mois
     categorie: bouger
@@ -751,6 +836,7 @@ defis:
       - Quelle application avez-vous choisie ?
       - Combien de temps a pris l'installation ?
       - Qu'avez-vous pensé de sa prise en main ?
+      mot_cle: Appli podomètre
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires quotidiens propices à la marche
@@ -759,6 +845,7 @@ defis:
       - Créneau du matin
       - Créneau du midi
       - Créneau du soir
+      mot_cle: 3 créneaux de marche
     - numero: 3
       type: defi
       intitule: Atteindre l'objectif de 10 000 pas pendant trois jours d'affilée
@@ -767,6 +854,7 @@ defis:
       - Dans quels lieux avez-vous marché ces jours-là ?
       - Combien de minutes de marche cela a-t-il représenté ?
       - Que retenez-vous de cette première série réussie ?
+      mot_cle: 10k pas sur 3 jours
     - numero: 4
       type: preuve
       intitule: Transmettre une capture d'écran du bilan hebdomadaire affichant la moyenne de pas
@@ -775,6 +863,7 @@ defis:
       - Quel est le nom de l'onglet de votre bilan ?
       - Combien de pas affiche votre moyenne hebdomadaire ?
       - Que pensez-vous de ce chiffre sur sept jours ?
+      mot_cle: Capture bilan hebdo
     - numero: 5
       type: lecture
       intitule: Lire un article sur la récupération physique après un mois de marche quotidienne
@@ -783,6 +872,7 @@ defis:
       - Quel est le titre de l'article que vous avez lu ?
       - Combien de minutes a duré cette lecture ?
       - Que retenez-vous pour votre récupération ?
+      mot_cle: Article récupération
   marcher trente minutes chaque jour:
     titre: Marcher trente minutes chaque jour
     categorie: bouger
@@ -795,6 +885,7 @@ defis:
       - Quel quartier ou lieu précis avez-vous parcouru ?
       - Pendant combien de minutes avez-vous marché ?
       - Qu'avez-vous ressenti durant ce trajet ?
+      mot_cle: Marche de 10 min
     - numero: 2
       type: reponse
       intitule: Lister trois créneaux horaires possibles dans la journée pour marcher
@@ -803,6 +894,7 @@ defis:
       - Créneau du matin
       - Créneau du midi
       - Créneau du soir
+      mot_cle: 3 créneaux libres
     - numero: 3
       type: defi
       intitule: Accomplir une marche de trente minutes en continu sans consulter son téléphone
@@ -811,6 +903,7 @@ defis:
       - Dans quel endroit s'est déroulée cette marche ?
       - Avez-vous réussi à marcher 30 minutes d'affilée ?
       - Qu'a apporté cette coupure sans téléphone ?
+      mot_cle: 30 min sans écran
     - numero: 4
       type: preuve
       intitule: Prendre en photo ses chaussures de marche à la fin d'une session
@@ -819,6 +912,7 @@ defis:
       - Où avez-vous pris cette photo de vos chaussures ?
       - Combien de minutes veniez-vous de marcher ?
       - Que vous inspire cette image de vos affaires ?
+      mot_cle: Photo chaussures
     - numero: 5
       type: pause
       intitule: Effectuer cinq minutes d'étirements doux des jambes après la marche
@@ -827,6 +921,7 @@ defis:
       - Dans quel espace avez-vous fait ces étirements ?
       - Pendant combien de temps vous êtes-vous étiré ?
       - Quel bienfait cela a-t-il apporté à vos jambes ?
+      mot_cle: 5 min d'étirements
   monter les escaliers sans etre essouffle:
     titre: Monter les escaliers sans être essoufflé
     categorie: bouger
@@ -839,6 +934,7 @@ defis:
       - Quel escalier ou marche avez-vous utilisé pour cet exercice ?
       - Avez-vous réussi à tenir les trois minutes sans vous arrêter ?
       - Quelle sensation physique retenez-vous de ce rythme continu ?
+      mot_cle: Test du marchepied
     - numero: 2
       type: reponse
       intitule: Noter votre niveau d'essoufflement et le nombre de montées effectuées
@@ -846,6 +942,7 @@ defis:
       champs:
       - Nombre de montées
       - Niveau d'essoufflement de 1 à 10
+      mot_cle: Bilan et comptage
     - numero: 3
       type: lecture
       intitule: Lire un article sur les techniques de respiration pendant l'effort cardiovasculaire
@@ -854,6 +951,7 @@ defis:
       - Quel est le titre ou l'auteur de l'article que vous avez lu ?
       - Combien de temps a duré cette lecture sur la respiration ?
       - Quelle technique respiratoire retenez-vous pour vos montées ?
+      mot_cle: Astuces respiration
     - numero: 4
       type: defi
       intitule: Réaliser vingt montées de marche chaque matin pendant trois jours consécutifs
@@ -862,6 +960,7 @@ defis:
       - Dans quel lieu avez-vous fait ces montées chaque matin ?
       - Avez-vous bien complété les vingt montées durant les trois jours ?
       - Que retenez-vous de cette régularité sur votre souffle ?
+      mot_cle: Entraînement 3 jours
     - numero: 5
       type: preuve
       intitule: Enregistrer une vidéo en train de monter deux étages sans faire de pause
@@ -870,6 +969,7 @@ defis:
       - Dans quel bâtiment avez-vous filmé ces deux étages ?
       - Combien de secondes dure votre vidéo sans pause ?
       - Que pensez-vous de votre aisance respiratoire sur la vidéo ?
+      mot_cle: Vidéo de 2 étages
   nager vingt longueurs:
     titre: Nager vingt longueurs
     categorie: bouger
@@ -882,6 +982,7 @@ defis:
       - Quel équipement avez-vous vérifié et où ?
       - Combien de temps avez-vous pris ?
       - Quel est l'état de votre matériel ?
+      mot_cle: Check équipement
     - numero: 2
       type: reponse
       intitule: Inscrire trois créneaux horaires possibles pour aller à la piscine cette semaine
@@ -890,6 +991,7 @@ defis:
       - Créneau 1
       - Créneau 2
       - Créneau 3
+      mot_cle: 3 créneaux piscine
     - numero: 3
       type: action
       intitule: Nager dix longueurs sans s'arrêter lors de la première séance à la piscine
@@ -898,6 +1000,7 @@ defis:
       - Dans quelle piscine avez-vous nagé ?
       - Quel était votre temps sur ces dix longueurs ?
       - Quelles sensations conservez-vous de cet effort ?
+      mot_cle: 10 longueurs d'affilée
     - numero: 4
       type: preuve
       intitule: Prendre en photo le ticket d'entrée de la piscine après la deuxième séance
@@ -906,6 +1009,7 @@ defis:
       - Où avez-vous pris ce ticket en photo ?
       - Combien de séances affiche déjà votre compteur ?
       - Que vous inspire cette preuve écrite ?
+      mot_cle: Photo du ticket
     - numero: 5
       type: defi
       intitule: Effectuer vingt longueurs complètes lors d'une même session de natation
@@ -914,6 +1018,7 @@ defis:
       - Dans quel bassin avez-vous réussi ce défi ?
       - En combien de minutes avez-vous fait ces vingt longueurs ?
       - Que retenez-vous de cette réussite ?
+      mot_cle: 20 longueurs créées
   reprendre le sport en douceur:
     titre: Reprendre le sport en douceur
     categorie: bouger
@@ -926,6 +1031,7 @@ defis:
       - Quel endroit avez-vous choisi pour poser votre tapis ?
       - Combien de minutes exactement a duré cette séance ?
       - Quelle sensation conservez-vous après ces étirements ?
+      mot_cle: Étirements doux
     - numero: 2
       type: reponse
       intitule: Identifier deux activités physiques adaptées à son emploi du temps
@@ -933,6 +1039,7 @@ defis:
       champs:
       - Activité 1
       - Activité 2
+      mot_cle: Choix activités
     - numero: 3
       type: action
       intitule: Planifier deux créneaux de vingt minutes de marche rapide dans son agenda
@@ -941,6 +1048,7 @@ defis:
       - Dans quel agenda avez-vous inscrit ces deux créneaux ?
       - Quels jours de la semaine avez-vous bloqués ?
       - Que pensez-vous de cette nouvelle organisation ?
+      mot_cle: Agenda 2x20 min
     - numero: 4
       type: defi
       intitule: Réaliser une marche continue de trente minutes à allure modérée
@@ -949,6 +1057,7 @@ defis:
       - Où avez-vous effectué cette marche continue ?
       - Avez-vous réussi à tenir les trente minutes prévues ?
       - Quel bilan tirez-vous de cet effort à allure modérée ?
+      mot_cle: Marche 30 min
     - numero: 5
       type: reponse
       intitule: Évaluer son niveau de fatigue après les premières séances
@@ -956,6 +1065,7 @@ defis:
       champs:
       - Ressenti physique
       - Niveau d'énergie
+      mot_cle: Bilan fatigue
   tenir une planche d'une minute:
     titre: Tenir une planche d'une minute
     categorie: bouger
@@ -968,6 +1078,7 @@ defis:
       - Quel tapis et quel lieu avez-vous choisis ?
       - Combien de secondes avez-vous tenu lors de ce test ?
       - Quelles sensations physiques retenez-vous de cet essai ?
+      mot_cle: Test sur tapis
     - numero: 2
       type: reponse
       intitule: Indiquer votre temps actuel et votre objectif
@@ -975,6 +1086,7 @@ defis:
       champs:
       - Temps actuel en secondes
       - Objectif intermédiaire
+      mot_cle: Temps et objectif
     - numero: 3
       type: lecture
       intitule: Lire les règles d'alignement du corps pour la planche
@@ -983,6 +1095,7 @@ defis:
       - Quel guide ou article précis avez-vous consulté ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Quel conseil d'alignement vous semble le plus utile ?
+      mot_cle: Règles d'alignement
     - numero: 4
       type: defi
       intitule: Réaliser trois séries de trente secondes dans la journée
@@ -991,6 +1104,7 @@ defis:
       - Dans quels endroits avez-vous fait ces trois séries ?
       - Combien de secondes de repos avez-vous prises entre elles ?
       - Quel bilan tirez-vous de cet enchaînement sur la journée ?
+      mot_cle: Trois séries de 30s
     - numero: 5
       type: preuve
       intitule: Filmer un essai complet de planche d'une minute
@@ -999,6 +1113,7 @@ defis:
       - Où avez-vous posé la caméra pour vous filmer ?
       - Combien de tentatives vous a-t-il fallu pour réussir ?
       - Que retenez-vous en regardant votre posture sur la vidéo ?
+      mot_cle: Vidéo d'une minute
   toucher mes pieds sans plier les genoux:
     titre: Toucher mes pieds sans plier les genoux
     categorie: bouger
@@ -1011,6 +1126,7 @@ defis:
       - Combien de centimètres séparant vos doigts du sol avez-vous mesurés ?
       - Où avez-vous pris cette mesure et quel outil a été utilisé ?
       - Que vous inspire cet écart initial pour la suite de votre défi ?
+      mot_cle: Distance initiale
     - numero: 2
       type: reponse
       intitule: Indiquer votre point de départ pour suivre votre progression de souplesse.
@@ -1018,6 +1134,7 @@ defis:
       champs:
       - Distance sol-doigts en cm
       - Zone de tension principale
+      mot_cle: Point de départ
     - numero: 3
       type: lecture
       intitule: Lire les conseils de sécurité concernant l'étirement des ischio-jambiers.
@@ -1026,6 +1143,7 @@ defis:
       - Quel conseil de sécurité spécifique retenez-vous de cette lecture ?
       - Combien de minutes avez-vous consacrées à lire ces consignes ?
       - En quoi ces règles modifient-elles votre vision de l'étirement ?
+      mot_cle: Règles de sécurité
     - numero: 4
       type: action
       intitule: Pratiquer quotidiennement trois exercices d'étirement de la chaîne postérieure.
@@ -1034,6 +1152,7 @@ defis:
       - Quels sont les trois étirements précis que vous avez effectués ?
       - Combien de minutes a duré cette séance de pratique quotidienne ?
       - Quelles sensations physiques retenez-vous de ces exercices ?
+      mot_cle: 3 étirements par jour
     - numero: 5
       type: preuve
       intitule: Prendre une photo de votre posture en touchant vos pieds sans plier les genoux.
@@ -1042,6 +1161,7 @@ defis:
       - Dans quel lieu précis avez-vous pris cette photo de posture ?
       - Combien de secondes avez-vous tenu la position pour le cliché ?
       - Quel bilan tirez-vous en observant votre souplesse sur la photo ?
+      mot_cle: Photo du résultat
   composer une chanson simple:
     titre: Composer une chanson simple
     categorie: creer
@@ -1054,6 +1174,7 @@ defis:
       - Quelle idée avez-vous retenue parmi vos trois pistes ?
       - Combien de temps avez-vous hésité avant de choisir ?
       - Pourquoi ce sujet vous inspire-t-il le plus ?
+      mot_cle: Trois idées de thème
     - numero: 2
       type: reponse
       intitule: Définir l'idée centrale du couplet et du refrain
@@ -1061,6 +1182,7 @@ defis:
       champs:
       - Idée du couplet
       - Idée du refrain
+      mot_cle: Couplet et refrain
     - numero: 3
       type: defi
       intitule: Trouver une suite de quatre accords simples
@@ -1069,6 +1191,7 @@ defis:
       - Quels sont les quatre accords que vous jouez ?
       - Combien de fois avez-vous enchaîné cette boucle ?
       - Que pensez-vous de la sonorité de ce cycle ?
+      mot_cle: Quatre accords
     - numero: 4
       type: preuve
       intitule: Enregistrer une maquette audio brute de la chanson sur un téléphone
@@ -1077,6 +1200,7 @@ defis:
       - Dans quel endroit avez-vous capté cette maquette ?
       - Combien de prises avez-vous enregistrées ?
       - Quel est votre avis sur ce premier rendu audio ?
+      mot_cle: Maquette téléphone
     - numero: 5
       type: reponse
       intitule: Noter trois points d'amélioration pour la version finale
@@ -1085,6 +1209,7 @@ defis:
       - Point 1
       - Point 2
       - Point 3
+      mot_cle: Trois améliorations
   coudre un sac en tissu:
     titre: Coudre un sac en tissu
     categorie: creer
@@ -1097,6 +1222,7 @@ defis:
       - Quel matériel précis avez-vous réuni ?
       - Combien de temps a pris cet inventaire ?
       - Que retenez-vous de cette étape ?
+      mot_cle: Matériel disponible
     - numero: 2
       type: reponse
       intitule: Indiquer les dimensions souhaitées pour le sac
@@ -1104,6 +1230,7 @@ defis:
       champs:
       - Hauteur du sac en cm
       - Largeur du sac en cm
+      mot_cle: Dimensions du sac
     - numero: 3
       type: action
       intitule: Découper deux rectangles de tissu selon ces dimensions
@@ -1112,6 +1239,7 @@ defis:
       - Où avez-vous découpé ces rectangles ?
       - Combien de minutes a duré la découpe ?
       - Que pensez-vous du résultat obtenu ?
+      mot_cle: Découpe des tissus
     - numero: 4
       type: defi
       intitule: Assembler les pièces de tissu par une couture sur trois côtés
@@ -1120,6 +1248,7 @@ defis:
       - Quel type de point avez-vous utilisé ?
       - Combien de temps a pris l'assemblage ?
       - Que retenez-vous de cette couture ?
+      mot_cle: Couture 3 côtés
     - numero: 5
       type: preuve
       intitule: Prendre une photo du sac terminé pour valider sa confection
@@ -1128,6 +1257,7 @@ defis:
       - Dans quel lieu a été prise la photo ?
       - Combien de clichés avez-vous faits ?
       - Que pensez-vous de votre sac final ?
+      mot_cle: Photo du sac fini
   fabriquer un meuble simple en bois:
     titre: Fabriquer un meuble simple en bois
     categorie: creer
@@ -1140,6 +1270,7 @@ defis:
       - Quel endroit précis avez-vous mesuré ?
       - Combien de minutes a pris cette mesure ?
       - Que retenez-vous de cette prise de cote ?
+      mot_cle: Mesurer l'espace
     - numero: 2
       type: reponse
       intitule: Lister les dimensions souhaitées pour le projet
@@ -1148,6 +1279,7 @@ defis:
       - Hauteur souhaitée en cm
       - Largeur souhaitée en cm
       - Profondeur souhaitée en cm
+      mot_cle: Lister les dimensions
     - numero: 3
       type: lecture
       intitule: Consulter un guide pratique sur l'assemblage du bois
@@ -1156,6 +1288,7 @@ defis:
       - Quel est le titre exact de ce guide ?
       - Combien de pages avez-vous consultées ?
       - Qu'avez-vous pensé de cet assemblage ?
+      mot_cle: Guide d'assemblage
     - numero: 4
       type: action
       intitule: Acheter les planches de bois dans un magasin spécialisé
@@ -1164,6 +1297,7 @@ defis:
       - Dans quel magasin êtes-vous allé ?
       - Combien de planches avez-vous prises ?
       - Que pensez-vous du bois sélectionné ?
+      mot_cle: Achat des planches
     - numero: 5
       type: preuve
       intitule: Photographier le meuble terminé pour valider l'étape
@@ -1172,6 +1306,7 @@ defis:
       - Dans quel lieu est posé le meuble ?
       - Combien de clichés avez-vous pris ?
       - Que retenez-vous du résultat final ?
+      mot_cle: Photo du meuble
   faconner un bol en argile:
     titre: Façonner un bol en argile
     categorie: creer
@@ -1184,6 +1319,7 @@ defis:
       - Quels objets de votre quotidien avez-vous choisis ?
       - Combien de temps a pris cette recherche chez vous ?
       - Comment ces outils improvisés vous semblent-ils ?
+      mot_cle: Outils du quotidien
     - numero: 2
       type: reponse
       intitule: Lister trois ustensiles de cuisine retenus comme outils de façonnage
@@ -1192,6 +1328,7 @@ defis:
       - Outil 1
       - Outil 2
       - Outil 3
+      mot_cle: 3 ustensiles cuisine
     - numero: 3
       type: lecture
       intitule: Lire un guide pratique sur les étapes de séchage et de lissage de l'argile
@@ -1200,6 +1337,7 @@ defis:
       - Quel livre ou site précis avez-vous consulté ?
       - Combien de minutes a duré cette lecture ?
       - Qu'avez-vous retenu sur le temps de séchage ?
+      mot_cle: Guide de séchage
     - numero: 4
       type: action
       intitule: Façonner la terre en forme de bol en utilisant la technique du pincé
@@ -1208,6 +1346,7 @@ defis:
       - Où vous êtes-vous installé pour pincer la terre ?
       - Combien de minutes a demandé le façonnage ?
       - Que pensez-vous de la forme finale obtenue ?
+      mot_cle: Bol au pincé
     - numero: 5
       type: preuve
       intitule: Prendre une photo du bol terminé pour valider la forme et l'épaisseur des parois
@@ -1216,6 +1355,7 @@ defis:
       - Où avez-vous posé le bol pour le photographier ?
       - Combien de clichés avez-vous pris pour la valider ?
       - Que retenez-vous de l'épaisseur des parois ?
+      mot_cle: Photo du bol
   monter une courte video de mes vacances:
     titre: Monter une courte vidéo de mes vacances
     categorie: creer
@@ -1228,6 +1368,7 @@ defis:
       - Où avez-vous créé ce dossier et quel nom lui avez-vous donné ?
       - Combien de fichiers y avez-vous regroupés aujourd'hui ?
       - Que pensez-vous du tri préliminaire que vous avez effectué ?
+      mot_cle: Trier les médias
     - numero: 2
       type: reponse
       intitule: Identifier le titre et la musique d'accompagnement de la vidéo
@@ -1235,6 +1376,7 @@ defis:
       champs:
       - Titre de la vidéo
       - Musique choisie
+      mot_cle: Titre et musique
     - numero: 3
       type: action
       intitule: Sélectionner les 15 meilleures séquences vidéo à conserver pour le montage
@@ -1243,6 +1385,7 @@ defis:
       - Quels sont les lieux ou moments vus sur ces 15 vidéos ?
       - Combien de rushs avez-vous dû écarter pour n'en garder 15 ?
       - Selon vous, ces séquences reflètent-elles bien vos vacances ?
+      mot_cle: Top 15 séquences
     - numero: 4
       type: defi
       intitule: Assembler les séquences choisies dans un logiciel de montage en moins de 30 minutes
@@ -1251,6 +1394,7 @@ defis:
       - Quel logiciel de montage avez-vous utilisé pour cet assemblage ?
       - En combien de minutes exactement avez-vous terminé le montage ?
       - Que retenez-vous de cette contrainte de temps pour monter ?
+      mot_cle: Montage express
     - numero: 5
       type: action
       intitule: Exporter la vidéo finale au format MP4 pour la conserver et la partager
@@ -1259,6 +1403,7 @@ defis:
       - Sous quel nom et dans quel dossier avez-vous exporté ce fichier ?
       - Combien de mégaoctets ou gigaoctets pèse la vidéo finale ?
       - Que pensez-vous du rendu visuel de votre vidéo au format MP4 ?
+      mot_cle: Export en MP4
   peindre une aquarelle de mon quartier:
     titre: Peindre une aquarelle de mon quartier
     categorie: creer
@@ -1271,6 +1416,7 @@ defis:
       - Quel matériel précis avez-vous retrouvé chez vous ?
       - Combien de temps avez-vous mis pour tout installer ?
       - Que pensez-vous de la qualité de ces fournitures ?
+      mot_cle: Matériel et espace
     - numero: 2
       type: reponse
       intitule: Lister trois éléments visuels caractéristiques de votre quartier à peindre
@@ -1279,6 +1425,7 @@ defis:
       - Élément 1
       - Élément 2
       - Élément 3
+      mot_cle: 3 détails clés
     - numero: 3
       type: action
       intitule: Esquisser au crayon la perspective principale de la scène choisie
@@ -1287,6 +1434,7 @@ defis:
       - Quel élément ou lieu précis avez-vous esquissé ?
       - Combien de minutes l'esquisse vous a-t-elle pris ?
       - Qu'avez-vous pensé de la gestion des perspectives ?
+      mot_cle: Esquisse crayon
     - numero: 4
       type: defi
       intitule: Appliquer la première couche de peinture diluée sur l'ensemble du dessin en moins de vingt minutes
@@ -1295,6 +1443,7 @@ defis:
       - Quelles couleurs précises avez-vous appliquées ?
       - Avez-vous réussi à peindre en moins de 20 minutes ?
       - Que retenez-vous de ce travail dans le temps imparti ?
+      mot_cle: Aquarelle diluée
     - numero: 5
       type: preuve
       intitule: Prendre en photo l'aquarelle terminée une fois le papier entièrement sec
@@ -1303,6 +1452,7 @@ defis:
       - Depuis quel endroit précis avez-vous pris cette photo ?
       - Combien de photos avez-vous faites avant la bonne ?
       - Quel est votre avis sur le rendu final séché ?
+      mot_cle: Photo de l'œuvre
   photographier un objet par jour pendant un mois:
     titre: Photographier un objet par jour pendant un mois
     categorie: creer
@@ -1315,6 +1465,7 @@ defis:
       - Quel objet précis avez-vous photographié dans cette pièce ?
       - Combien de minutes a pris la prise de cette première photo ?
       - Que retenez-vous du rendu visuel de cet objet quotidien ?
+      mot_cle: Objet actuel
     - numero: 2
       type: reponse
       intitule: Lister trois thèmes d'objets à explorer pendant le mois
@@ -1323,6 +1474,7 @@ defis:
       - Thème 1
       - Thème 2
       - Thème 3
+      mot_cle: Trois thèmes
     - numero: 3
       type: defi
       intitule: Capturer un objet quotidien différent chaque jour pendant sept jours
@@ -1331,6 +1483,7 @@ defis:
       - Quels sont les sept objets que vous avez immortalisés ?
       - Combien de temps consacriez-vous chaque jour à ces clichés ?
       - Que pensez-vous de la variété de votre série hebdomadaire ?
+      mot_cle: Photo quotidienne
     - numero: 4
       type: lecture
       intitule: Lire un guide de composition pour varier vos angles de vue
@@ -1339,6 +1492,7 @@ defis:
       - Quel est le titre du guide de composition que vous avez lu ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Quel conseil d'angle de vue retenez-vous pour vos photos ?
+      mot_cle: Guide composition
     - numero: 5
       type: preuve
       intitule: Téléverser la mosaïque récapitulative de vos trente photos du mois
@@ -1347,6 +1501,7 @@ defis:
       - Dans quel lieu avez-vous composé et téléversé votre mosaïque ?
       - Combien de fois avez-vous réorganisé la grille finale ?
       - Quel regard portez-vous sur l'ensemble de vos trente clichés ?
+      mot_cle: Mosaïque finale
   tenir un carnet de dessin:
     titre: Tenir un carnet de dessin
     categorie: creer
@@ -1359,6 +1514,7 @@ defis:
       - Quel marque ou type de carnet et de crayon avez-vous choisi ?
       - Combien de temps avez-vous mis pour réunir ce matériel ?
       - Que pensez-vous de la qualité de ce premier équipement ?
+      mot_cle: Matériel de départ
     - numero: 2
       type: reponse
       intitule: Lister trois sujets simples que vous aimeriez dessiner cette semaine.
@@ -1367,6 +1523,7 @@ defis:
       - Sujet 1
       - Sujet 2
       - Sujet 3
+      mot_cle: 3 sujets simples
     - numero: 3
       type: defi
       intitule: Dessiner un objet du quotidien en cinq minutes chrono sans utiliser de gomme.
@@ -1375,6 +1532,7 @@ defis:
       - Quel objet de votre quotidien avez-vous choisi de dessiner ?
       - Avez-vous réussi à dessiner pendant les cinq minutes entières ?
       - Qu'avez-vous pensé de l'expérience de dessiner sans gomme ?
+      mot_cle: Objet en 5 min
     - numero: 4
       type: lecture
       intitule: Lire les conseils de base sur l'observation des formes et des ombres.
@@ -1383,6 +1541,7 @@ defis:
       - Quel livre, article ou site sur le dessin avez-vous consulté ?
       - Combien de temps a duré votre lecture sur l'observation ?
       - Quelle règle sur les formes ou les ombres retenez-vous ?
+      mot_cle: Bases des ombres
     - numero: 5
       type: preuve
       intitule: Prendre en photo la première page complétée de votre carnet de dessin.
@@ -1391,6 +1550,7 @@ defis:
       - Où étiez-vous installé quand vous avez pris cette photo ?
       - Combien de tentatives ont été nécessaires pour avoir une bonne photo ?
       - Quel est votre ressenti en regardant cette première page ?
+      mot_cle: Photo de la page
   tricoter une echarpe:
     titre: Tricoter une écharpe
     categorie: creer
@@ -1403,6 +1563,7 @@ defis:
       - Quelle écharpe avez-vous mesurée ?
       - Combien de centimètres fait-elle ?
       - Que retenez-vous de ces dimensions ?
+      mot_cle: Mesurer son modèle
     - numero: 2
       type: reponse
       intitule: Indiquer les dimensions et la couleur souhaitées pour votre future écharpe.
@@ -1411,6 +1572,7 @@ defis:
       - Longueur (cm)
       - Largeur (cm)
       - Couleur
+      mot_cle: Choix dimensions
     - numero: 3
       type: lecture
       intitule: Lire un tutoriel explicatif sur le choix de la laine et des aiguilles.
@@ -1419,6 +1581,7 @@ defis:
       - Quel tutoriel avez-vous consulté ?
       - Combien de minutes a duré cette lecture ?
       - Qu'en pensez-vous pour votre projet ?
+      mot_cle: Tuto matériel
     - numero: 4
       type: action
       intitule: Monter les premières mailles sur vos aiguilles pour démarrer le tricot.
@@ -1427,6 +1590,7 @@ defis:
       - Où avez-vous monté vos mailles ?
       - Combien de mailles avez-vous montées ?
       - Qu'avez-vous pensé de cette étape ?
+      mot_cle: Monter les mailles
     - numero: 5
       type: preuve
       intitule: Prendre en photo votre premier centimètre de tricot pour valider le début.
@@ -1435,6 +1599,7 @@ defis:
       - Où avez-vous pris cette photo ?
       - Combien de minutes cela vous a pris ?
       - Que pensez-vous de ce premier résultat ?
+      mot_cle: Photo du début
   ecrire l'histoire de ma famille pour mes petits-enfants:
     titre: Écrire l'histoire de ma famille pour mes petits-enfants
     categorie: creer
@@ -1447,6 +1612,7 @@ defis:
       - Quelles photos avez-vous choisies et où ont-elles été prises ?
       - Combien de temps avez-vous mis pour trouver ces cinq clichés ?
       - Que retenez-vous de ces images sélectionnées ?
+      mot_cle: 5 photos marquantes
     - numero: 2
       type: reponse
       intitule: Noter trois périodes clés de la vie familiale à raconter
@@ -1455,6 +1621,7 @@ defis:
       - Première période
       - Deuxième période
       - Troisième période
+      mot_cle: 3 périodes clés
     - numero: 3
       type: defi
       intitule: Rédiger le premier chapitre sur son enfance et sa jeunesse
@@ -1463,6 +1630,7 @@ defis:
       - Quel est le titre de ce chapitre sur votre jeunesse ?
       - Combien de pages ou de mots avez-vous écrits ?
       - Que pensez-vous de ce premier texte rédigé ?
+      mot_cle: Chapitre 1 enfance
     - numero: 4
       type: lecture
       intitule: Lire un guide pratique sur la structuration d'un récit de vie
@@ -1471,6 +1639,7 @@ defis:
       - Quel est le titre du guide de récit de vie consulté ?
       - Combien de chapitres ou de pages avez-vous lus ?
       - Quel conseil principal retenez-vous de cette lecture ?
+      mot_cle: Guide récit de vie
     - numero: 5
       type: preuve
       intitule: Envoyer le texte du premier chapitre à un proche pour relecture
@@ -1479,6 +1648,7 @@ defis:
       - À quel proche avez-vous envoyé ce texte et par quel moyen ?
       - Combien de jours lui laissez-vous pour cette relecture ?
       - Que pensez-vous de sa capacité à vous faire un retour utile ?
+      mot_cle: Relecture par proche
   ecrire un poeme par semaine:
     titre: Écrire un poème par semaine
     categorie: creer
@@ -1491,6 +1661,7 @@ defis:
       - Quel sujet du quotidien avez-vous choisi pour ces quatre vers ?
       - Combien de temps avez-vous mis pour composer ce poème ?
       - Qu'avez-vous pensé de l'écriture sous ce format très court ?
+      mot_cle: Premier quatrain
     - numero: 2
       type: reponse
       intitule: Lister trois thèmes inspirants pour les semaines à venir
@@ -1499,6 +1670,7 @@ defis:
       - Thème 1
       - Thème 2
       - Thème 3
+      mot_cle: 3 thèmes inspirants
     - numero: 3
       type: defi
       intitule: Écrire un poème en utilisant au moins trois métaphores différentes
@@ -1507,6 +1679,7 @@ defis:
       - Quelles sont les trois métaphores que vous avez intégrées ?
       - Combien de tentatives avez-vous faites pour les ajuster ?
       - Que retenez-vous de l'usage de ces images dans votre poème ?
+      mot_cle: Poème à métaphores
     - numero: 4
       type: lecture
       intitule: Lire deux poèmes d'un auteur classique pour analyser leur structure
@@ -1515,6 +1688,7 @@ defis:
       - Quel auteur classique et quels titres avez-vous lus ?
       - Combien de minutes avez-vous consacrées à cette analyse ?
       - Que retenez-vous de la structure de ces deux poèmes ?
+      mot_cle: Analyse de 2 poèmes
     - numero: 5
       type: preuve
       intitule: Téléverser une photo du poème manuscrit écrit cette semaine
@@ -1523,6 +1697,7 @@ defis:
       - Dans quel lieu avez-vous rédigé et photographié ce manuscrit ?
       - Combien de fois avez-vous raturé le texte avant cette photo ?
       - Que pensez-vous du rendu visuel de votre poème manuscrit ?
+      mot_cle: Photo du poème
   ecrire une nouvelle de dix pages:
     titre: Écrire une nouvelle de dix pages
     categorie: creer
@@ -1535,6 +1710,7 @@ defis:
       - Quel est le titre ou le sujet exact de votre nouvelle ?
       - Combien de minutes a pris cette rédaction ?
       - Que retenez-vous de cet exercice de synthèse ?
+      mot_cle: Sujet en 2 phrases
     - numero: 2
       type: reponse
       intitule: Lister les trois personnages principaux de l'histoire
@@ -1543,6 +1719,7 @@ defis:
       - Protagoniste
       - Obstacle ou opposant
       - Personnage secondaire
+      mot_cle: Trois personnages
     - numero: 3
       type: defi
       intitule: Écrire les deux premières pages de la nouvelle sans vous interrompre
@@ -1551,6 +1728,7 @@ defis:
       - Dans quel lieu avez-vous rédigé ces deux pages ?
       - Combien de minutes avez-vous écrit sans vous arrêter ?
       - Quel est votre avis sur ce début de texte ?
+      mot_cle: Deux pages d'un coup
     - numero: 4
       type: lecture
       intitule: Relire l'intégralité du texte rédigé pour repérer les incohérences
@@ -1559,6 +1737,7 @@ defis:
       - Quel passage précis avez-vous corrigé lors de la relecture ?
       - Combien de minutes a duré cette relecture attentive ?
       - Que pensez-vous de la cohérence globale de votre récit ?
+      mot_cle: Relecture globale
     - numero: 5
       type: preuve
       intitule: Exporter le fichier final de la nouvelle de dix pages complétée
@@ -1567,6 +1746,7 @@ defis:
       - Sous quel nom de fichier avez-vous exporté le document ?
       - Combien de versions avez-vous générées avant la finale ?
       - Que retiendrez-vous de cette étape d'exportation ?
+      mot_cle: Export du fichier
   changer de metier:
     titre: Changer de métier
     categorie: avenir
@@ -1579,6 +1759,7 @@ defis:
       - Quel papier ou outil avez-vous utilisé ?
       - Combien de temps avez-vous écrit ?
       - Que retenez-vous de vos compétences ?
+      mot_cle: Bilan de compétences
     - numero: 2
       type: reponse
       intitule: Indiquer les trois critères les plus importants pour votre futur métier
@@ -1587,6 +1768,7 @@ defis:
       - Critère 1
       - Critère 2
       - Critère 3
+      mot_cle: 3 critères clés
     - numero: 3
       type: lecture
       intitule: Consulter un répertoire de fiches métiers pour explorer trois pistes professionnelles
@@ -1595,6 +1777,7 @@ defis:
       - Quelles fiches métiers avez-vous lues ?
       - Combien de temps a duré cette lecture ?
       - Que pensez-vous de ces trois pistes ?
+      mot_cle: 3 fiches métiers
     - numero: 4
       type: defi
       intitule: Contacter un professionnel du secteur visé pour lui poser trois questions
@@ -1603,6 +1786,7 @@ defis:
       - Quel professionnel avez-vous contacté ?
       - Combien de minutes a duré l'échange ?
       - Que retenez-vous de ses réponses ?
+      mot_cle: Interview pro
     - numero: 5
       type: preuve
       intitule: Rédiger la première version de votre nouveau CV adapté au métier ciblé
@@ -1611,6 +1795,7 @@ defis:
       - Quel titre avez-vous donné à ce CV ?
       - Combien de temps a pris cette rédaction ?
       - Que pensez-vous de ce nouveau résultat ?
+      mot_cle: Nouveau CV cibli
   demander une augmentation:
     titre: Demander une augmentation
     categorie: avenir
@@ -1623,6 +1808,7 @@ defis:
       - Quels sont les trois succès retenus ?
       - Combien de temps a pris ce bilan ?
       - Que retenez-vous de vos résultats ?
+      mot_cle: Trois réussites
     - numero: 2
       type: reponse
       intitule: Inscrire le pourcentage d'augmentation visé et l'argument financier principal
@@ -1630,6 +1816,7 @@ defis:
       champs:
       - Augmentation visée
       - Argument financier
+      mot_cle: Objectif financier
     - numero: 3
       type: action
       intitule: Rédiger le courriel de demande d'entretien individuel à l'intention de votre responsable
@@ -1638,6 +1825,7 @@ defis:
       - Quel est l'objet de ce message ?
       - Quel temps a pris cette rédaction ?
       - En quoi ce texte est-il convaincant ?
+      mot_cle: Courriel d'entretien
     - numero: 4
       type: defi
       intitule: S'entraîner à voix haute à présenter vos arguments en moins de trois minutes
@@ -1646,6 +1834,7 @@ defis:
       - Où avez-vous fait cet essai ?
       - Combien de fois avez-vous répété ?
       - Que pensez-vous de votre prestation ?
+      mot_cle: Oral de 3 min
     - numero: 5
       type: preuve
       intitule: Envoyer la demande d'entretien par courriel et ajouter une capture d'écran comme confirmation
@@ -1654,6 +1843,7 @@ defis:
       - Qui est le destinataire du courriel ?
       - Combien de minutes a pris l'envoi ?
       - Quel est votre ressenti actuel ?
+      mot_cle: Envoi et preuve
   lancer une petite activite a cote de mon travail:
     titre: Lancer une petite activité à côté de mon travail
     categorie: avenir
@@ -1666,6 +1856,7 @@ defis:
       - Quelles idées avez-vous listées ?
       - Combien de temps avez-vous réfléchi ?
       - Laquelle vous semble la plus réaliste ?
+      mot_cle: 3 idées d'activités
     - numero: 2
       type: reponse
       intitule: Inscrire les deux atouts principaux de l'idée sélectionnée.
@@ -1673,6 +1864,7 @@ defis:
       champs:
       - Premier atout
       - Deuxième atout
+      mot_cle: 2 atouts majeurs
     - numero: 3
       type: lecture
       intitule: Consulter la fiche officielle sur le cumul d'emploi et de micro-entreprise.
@@ -1681,6 +1873,7 @@ defis:
       - Quel site ou fiche avez-vous consulté ?
       - Combien de temps a duré cette lecture ?
       - Qu'avez-vous retenu pour votre situation ?
+      mot_cle: Fiche cumul d'emploi
     - numero: 4
       type: defi
       intitule: Présenter son concept à deux personnes pour obtenir un premier avis.
@@ -1689,6 +1882,7 @@ defis:
       - Qui sont les deux personnes sollicitées ?
       - Combien de temps ont duré vos échanges ?
       - Que retenez-vous de leurs retours ?
+      mot_cle: Avis de 2 proches
     - numero: 5
       type: preuve
       intitule: Déposer une capture d'écran d'une première offre rédigée sur une plateforme.
@@ -1697,6 +1891,7 @@ defis:
       - Sur quelle plateforme l'avez-vous publiée ?
       - Combien de minutes pour tout rédiger ?
       - Que pensez-vous du résultat final ?
+      mot_cle: Capture offre en ligne
   mettre 50 euros de cote chaque mois:
     titre: Mettre 50 euros de côté chaque mois
     categorie: avenir
@@ -1709,6 +1904,7 @@ defis:
       - Dans quel onglet exact avez-vous trouvé les virements ?
       - Combien de temps avez-vous cherché cette rubrique ?
       - Cette rubrique vous semble-t-elle simple d'accès ?
+      mot_cle: Rubrique virements
     - numero: 2
       type: reponse
       intitule: Identifier deux dépenses récurrentes secondaires à réduire ou supprimer
@@ -1716,6 +1912,7 @@ defis:
       champs:
       - Première dépense à ajuster
       - Seconde dépense à ajuster
+      mot_cle: Réduire 2 dépenses
     - numero: 3
       type: action
       intitule: Mettre en place un virement mensuel automatique de 50 euros
@@ -1724,6 +1921,7 @@ defis:
       - Quel nom avez-vous donné à ce virement récurrent ?
       - À quelle date exacte le virement va-t-il s'exécuter ?
       - Que pensez-vous de ce montant de 50 euros ?
+      mot_cle: Virement automatique
     - numero: 4
       type: preuve
       intitule: Fournir une capture d'écran du virement mensuel récurrent configuré
@@ -1732,6 +1930,7 @@ defis:
       - Sur quelle rubrique précise l'image a-t-elle été prise ?
       - Combien de tentatives ont été utiles pour cette photo ?
       - Pensez-vous que cette preuve est bien lisible ?
+      mot_cle: Preuve du virement
     - numero: 5
       type: defi
       intitule: Consulter son solde d'épargne après le premier virement effectué
@@ -1740,6 +1939,7 @@ defis:
       - Sur quel compte d'épargne ce solde apparaît-il ?
       - Quel est le montant total affiché désormais ?
       - Quel effet vous fait la vue de cette somme ?
+      mot_cle: Vérifier l'épargne
   preparer le code de la route:
     titre: Préparer le code de la route
     categorie: avenir
@@ -1752,6 +1952,7 @@ defis:
       - Quelle application de code avez-vous choisie ?
       - Combien de temps a pris l'installation ?
       - Que pensez-vous de son ergonomie ?
+      mot_cle: Appli de révision
     - numero: 2
       type: reponse
       intitule: Identifier deux thématiques du code de la route à réviser en priorité
@@ -1759,6 +1960,7 @@ defis:
       champs:
       - Première thématique
       - Deuxième thématique
+      mot_cle: Thèmes prioritaires
     - numero: 3
       type: lecture
       intitule: Lire le chapitre consacré aux panneaux de signalisation routière
@@ -1767,6 +1969,7 @@ defis:
       - Quel panneau précis vous a le plus marqué ?
       - Combien de temps avez-vous lu ce chapitre ?
       - Que retenez-vous de cette lecture ?
+      mot_cle: Lecture panneaux
     - numero: 4
       type: quiz
       intitule: Effectuer une série d'entraînement de quarante questions
@@ -1775,6 +1978,7 @@ defis:
       - Dans quel lieu avez-vous fait ce quiz ?
       - Combien de fautes avez-vous obtenues ?
       - Que pensez-vous de votre score ?
+      mot_cle: Série 40 questions
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran d'un examen blanc réussi
@@ -1783,6 +1987,7 @@ defis:
       - Quel est le nom du site de cet examen blanc ?
       - Combien de fois avez-vous tenté l'examen ?
       - Que retenez-vous de ce résultat ?
+      mot_cle: Capture examen blanc
   preparer un entretien d'embauche:
     titre: Préparer un entretien d'embauche
     categorie: avenir
@@ -1795,6 +2000,7 @@ defis:
       - Quelles compétences clés avez-vous relevées ?
       - Combien d'exigences avez-vous notées ?
       - Qu'avez-vous appris sur le profil recherché ?
+      mot_cle: Compétences clés
     - numero: 2
       type: reponse
       intitule: Lister trois compétences clés de votre parcours adaptées au poste
@@ -1803,6 +2009,7 @@ defis:
       - Compétence 1
       - Compétence 2
       - Compétence 3
+      mot_cle: 3 atouts parcours
     - numero: 3
       type: lecture
       intitule: Consulter le site web de l'entreprise pour comprendre ses activités récentes
@@ -1811,6 +2018,7 @@ defis:
       - Quelle actualité de l'entreprise avez-vous lue ?
       - Combien de pages ou d'articles avez-vous lus ?
       - Que retenez-vous de la stratégie de l'entreprise ?
+      mot_cle: Infos entreprise
     - numero: 4
       type: defi
       intitule: S'entraîner à présenter son parcours professionnel en moins de deux minutes
@@ -1819,6 +2027,7 @@ defis:
       - Quel lieu avez-vous choisi pour vous entraîner ?
       - Combien de chronométrages avez-vous réalisés ?
       - Que pensez-vous de la fluidité de votre présentation ?
+      mot_cle: Pitch 2 minutes
     - numero: 5
       type: reponse
       intitule: Rédiger deux questions à poser au recruteur lors de l'échange
@@ -1826,6 +2035,7 @@ defis:
       champs:
       - Question 1
       - Question 2
+      mot_cle: 2 questions clés
   preparer une reconversion vers un metier manuel:
     titre: Préparer une reconversion vers un métier manuel
     categorie: avenir
@@ -1838,6 +2048,7 @@ defis:
       - Quels sont les trois métiers analysés ?
       - Combien de fiches avez-vous lues ?
       - Que retenez-vous de ces fiches ?
+      mot_cle: Fiches métiers
     - numero: 2
       type: reponse
       intitule: Indiquer les trois métiers manuels qui vous attirent le plus.
@@ -1846,6 +2057,7 @@ defis:
       - Premier métier
       - Deuxième métier
       - Troisième métier
+      mot_cle: 3 métiers attirants
     - numero: 3
       type: lecture
       intitule: Lire un article d'information sur le financement de la reconversion.
@@ -1854,6 +2066,7 @@ defis:
       - Quel est le titre de cet article ?
       - Combien de temps a duré votre lecture ?
       - Qu'en pensez-vous pour votre projet ?
+      mot_cle: Article financement
     - numero: 4
       type: defi
       intitule: Contacter un professionnel du secteur manuel pour solliciter un échange.
@@ -1862,6 +2075,7 @@ defis:
       - Quel est le nom de ce professionnel ?
       - Combien de relances ont été faites ?
       - Que retenez-vous de ce contact ?
+      mot_cle: Contact pro manuel
     - numero: 5
       type: preuve
       intitule: Soumettre une preuve de prise de rendez-vous avec un conseiller en évolution professionnelle.
@@ -1870,6 +2084,7 @@ defis:
       - Dans quel organisme va ce rendez-vous ?
       - Combien de temps a pris la démarche ?
       - Que pensez-vous de cet échange prévu ?
+      mot_cle: Preuve RDV CEP
   refaire mon cv:
     titre: Refaire mon CV
     categorie: avenir
@@ -1882,6 +2097,7 @@ defis:
       - Où étiez-vous exactement quand vous l'avez retrouvé ?
       - Combien de temps avez-vous cherché ce fichier ?
       - Que pensez-vous du contenu actuel de ce CV ?
+      mot_cle: Fichier CV actuel
     - numero: 2
       type: reponse
       intitule: Lister trois réussites professionnelles récentes à intégrer dans le CV
@@ -1890,6 +2106,7 @@ defis:
       - Réussite 1
       - Réussite 2
       - Réussite 3
+      mot_cle: Trois réussites
     - numero: 3
       type: lecture
       intitule: Lire un article sur les tendances actuelles de mise en page de CV
@@ -1898,6 +2115,7 @@ defis:
       - Quel est le titre de cet article sur les CV ?
       - Combien de minutes avez-vous passé à le lire ?
       - Que retenez-vous de ces conseils de mise en page ?
+      mot_cle: Tendances design
     - numero: 4
       type: action
       intitule: Rédiger le texte révisé du CV directement dans un modèle choisi
@@ -1906,6 +2124,7 @@ defis:
       - Dans quel logiciel ou modèle écrivez-vous ce CV ?
       - Combien de sections avez-vous déjà rédigées ?
       - Que pensez-vous de la nouvelle tournure du texte ?
+      mot_cle: Rédaction modèle
     - numero: 5
       type: preuve
       intitule: Exporter le document final révisé au format PDF
@@ -1914,6 +2133,7 @@ defis:
       - Dans quel dossier précis avez-vous enregistré ce PDF ?
       - Combien de versions avez-vous générées au total ?
       - Que pensez-vous du rendu visuel de ce PDF ?
+      mot_cle: Export en PDF
   rencontrer trois personnes qui font le metier qui m'attire:
     titre: Rencontrer trois personnes qui font le métier qui m'attire
     categorie: avenir
@@ -1926,6 +2146,7 @@ defis:
       - Quel titre avez-vous donné à ce modèle de message ?
       - Combien de temps avez-vous mis pour le rédiger ?
       - Que retenez-vous de cette phase de rédaction ?
+      mot_cle: Modèle de message
     - numero: 2
       type: reponse
       intitule: Lister trois profils de professionnels à contacter.
@@ -1934,6 +2155,7 @@ defis:
       - Nom du contact 1
       - Nom du contact 2
       - Nom du contact 3
+      mot_cle: Trois profils cibles
     - numero: 3
       type: defi
       intitule: Envoyer votre message de prise de contact aux trois personnes.
@@ -1942,6 +2164,7 @@ defis:
       - Quels sont les trois noms des personnes contactées ?
       - En combien de jours avez-vous envoyé ces trois messages ?
       - Que pensez-vous de cette démarche d'envoi ?
+      mot_cle: Envoi des messages
     - numero: 4
       type: reponse
       intitule: Formuler trois questions à poser durant vos échanges.
@@ -1950,6 +2173,7 @@ defis:
       - Question 1
       - Question 2
       - Question 3
+      mot_cle: Trois questions
     - numero: 5
       type: preuve
       intitule: Téléverser les notes résumant vos trois entretiens réalisés.
@@ -1958,6 +2182,7 @@ defis:
       - Dans quel lieu avez-vous téléversé ce document ?
       - Combien de fois avez-vous relu ces notes avant l'envoi ?
       - Que retenez-vous de principal de ces trois échanges ?
+      mot_cle: Notes d'entretiens
   savoir ce que je veux faire apres le bac:
     titre: Savoir ce que je veux faire après le bac
     categorie: avenir
@@ -1970,6 +2195,7 @@ defis:
       - Quelles sont ces trois matières que vous avez retenues ?
       - Combien de minutes avez-vous pris pour les choisir ?
       - Pourquoi ce trio a-t-il votre préférence ?
+      mot_cle: Matières préférées
     - numero: 2
       type: reponse
       intitule: Indiquer vos préférences concernant la durée des études et l'environnement
@@ -1977,6 +2203,7 @@ defis:
       champs:
       - Durée d'études souhaitée
       - Environnement idéal
+      mot_cle: Durée et cadre
     - numero: 3
       type: lecture
       intitule: Lire la fiche descriptive de trois domaines professionnels inspirants
@@ -1985,6 +2212,7 @@ defis:
       - Quels sont les trois domaines lus aujourd'hui ?
       - Combien de temps avez-vous dédié à ces lectures ?
       - Quelle information importante en retenez-vous ?
+      mot_cle: 3 fiches métiers
     - numero: 4
       type: defi
       intitule: Contacter une personne exerçant un métier attirant pour lui poser deux questions
@@ -1993,6 +2221,7 @@ defis:
       - Quel est le nom de la personne et son métier ?
       - Combien de minutes a duré cet échange ?
       - Que retenez-vous de ses deux réponses ?
+      mot_cle: Interview pro
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran de trois formations retenues sur un site d'orientation
@@ -2001,6 +2230,7 @@ defis:
       - Sur quel site avez-vous trouvé ces formations ?
       - Combien de temps ont pris vos recherches ?
       - Que pensez-vous de ces trois choix ?
+      mot_cle: Preuve de 3 choix
   soigner mon profil professionnel en ligne:
     titre: Soigner mon profil professionnel en ligne
     categorie: avenir
@@ -2013,6 +2243,7 @@ defis:
       - Quel lieu et quel fond précis avez-vous choisis pour ce cliché ?
       - Combien de prises de vue ont été nécessaires pour ce résultat ?
       - Que retenez-vous de l'image professionnelle que vous renvoyez ?
+      mot_cle: Photo nette et neutre
     - numero: 2
       type: reponse
       intitule: Rédiger trois réalisations marquantes de son parcours
@@ -2021,6 +2252,7 @@ defis:
       - Réalisation 1
       - Réalisation 2
       - Réalisation 3
+      mot_cle: 3 réalisations clés
     - numero: 3
       type: lecture
       intitule: Lire un guide synthétique sur l'optimisation des mots-clés
@@ -2029,6 +2261,7 @@ defis:
       - Quel guide spécifique ou quel auteur avez-vous lu ?
       - Combien de temps avez-vous consacré à cette lecture ?
       - Quel mot-clé retenez-vous en priorité pour votre profil ?
+      mot_cle: Guide des mots-clés
     - numero: 4
       type: defi
       intitule: Demander une recommandation écrite à un ancien collègue
@@ -2037,6 +2270,7 @@ defis:
       - À quel collègue et sur quel réseau avez-vous fait cette demande ?
       - Combien de relances ou de messages avez-vous dus envoyer ?
       - Que retenez-vous de la manière de formuler cette demande ?
+      mot_cle: Demander un avis
     - numero: 5
       type: preuve
       intitule: Transmettre le lien de son profil professionnel mis à jour
@@ -2045,6 +2279,7 @@ defis:
       - Sur quelle plateforme et à qui avez-vous transmis ce lien ?
       - Combien de personnes ont reçu le lien de votre profil mis à jour ?
       - Que retenez-vous du résultat final de votre profil en ligne ?
+      mot_cle: Partager le profil
   trouver un stage dans mon domaine:
     titre: Trouver un stage dans mon domaine
     categorie: avenir
@@ -2057,6 +2292,7 @@ defis:
       - Quel titre exact avez-vous choisi pour votre CV ?
       - Combien de minutes a pris cette mise à jour ?
       - Que pensez-vous du rendu final de votre en-tête ?
+      mot_cle: Mise à jour du CV
     - numero: 2
       type: reponse
       intitule: Lister trois entreprises de son secteur à cibler en priorité
@@ -2065,6 +2301,7 @@ defis:
       - Entreprise 1
       - Entreprise 2
       - Entreprise 3
+      mot_cle: 3 entreprises cibles
     - numero: 3
       type: lecture
       intitule: Lire un article sur les bonnes pratiques pour rédiger un e-mail de candidature
@@ -2073,6 +2310,7 @@ defis:
       - Quel est le titre de l'article que vous avez lu ?
       - Combien de temps avez-vous passé sur cette lecture ?
       - Quelle leçon principale en retenez-vous ?
+      mot_cle: Astuces mail stage
     - numero: 4
       type: defi
       intitule: Envoyer cinq candidatures spontanées ou réponses à des offres dans la semaine
@@ -2081,6 +2319,7 @@ defis:
       - Dans quelles entreprises avez-vous postulé ?
       - Combien d'offres ciblées avez-vous envoyées ?
       - Que retenez-vous de cette session d'envois ?
+      mot_cle: 5 candidatures
     - numero: 5
       type: preuve
       intitule: Téléverser une capture d'écran du tableau de suivi de ses candidatures
@@ -2089,6 +2328,7 @@ defis:
       - Quel outil ou lieu montre cette capture d'écran ?
       - Combien de candidatures y sont répertoriées ?
       - Que pensez-vous de la clarté de votre suivi ?
+      mot_cle: Tableau de suivi
   cuisiner un vrai repas par semaine:
     titre: Cuisiner un vrai repas par semaine
     categorie: chez-soi
@@ -2101,6 +2341,7 @@ defis:
       - Quels ustensiles et condiments clés avez-vous identifiés ?
       - Combien de temps avez-vous passé à faire cet inventaire ?
       - Que retenez-vous de l'état actuel de vos placards ?
+      mot_cle: Inventaire cuisine
     - numero: 2
       type: reponse
       intitule: Lister deux recettes simples à tester ce mois-ci
@@ -2108,6 +2349,7 @@ defis:
       champs:
       - Recette 1
       - Recette 2
+      mot_cle: Deux recettes
     - numero: 3
       type: action
       intitule: Acheter les ingrédients nécessaires pour la première recette
@@ -2116,6 +2358,7 @@ defis:
       - Dans quel commerce êtes-vous allé faire vos achats ?
       - Combien de temps a duré cette course aux ingrédients ?
       - Que pensez-vous de la disponibilité des produits trouvés ?
+      mot_cle: Achat ingrédients
     - numero: 4
       type: defi
       intitule: Cuisiner le repas choisi en suivant la recette étape par étape
@@ -2124,6 +2367,7 @@ defis:
       - Quel est le nom précis du plat que vous avez cuisiné ?
       - Combien de temps a pris la préparation de ce repas ?
       - Que retenez-vous de cette expérience en cuisine ?
+      mot_cle: Cuisiner le repas
     - numero: 5
       type: preuve
       intitule: Prendre en photo le plat cuisiné pour valider l'objectif hebdomadaire
@@ -2132,6 +2376,7 @@ defis:
       - Où avez-vous installé votre plat pour le photographier ?
       - Combien de clichés avez-vous pris avant de valider ?
       - Que pensez-vous du rendu visuel de votre réalisation ?
+      mot_cle: Photo du plat
   demarrer un compost:
     titre: Démarrer un compost
     categorie: chez-soi
@@ -2144,6 +2389,7 @@ defis:
       - Quel récipient précis avez-vous choisi pour votre cuisine ?
       - Combien de jours par semaine comptez-vous l'utiliser ?
       - Que pensez-vous de l'aspect pratique de ce choix ?
+      mot_cle: Bac de cuisine
     - numero: 2
       type: reponse
       intitule: Lister trois déchets organiques produits quotidiennement chez soi
@@ -2152,6 +2398,7 @@ defis:
       - Déchet 1
       - Déchet 2
       - Déchet 3
+      mot_cle: Lister 3 déchets
     - numero: 3
       type: lecture
       intitule: Lire les règles élémentaires sur l'équilibre entre matière verte et matière brune
@@ -2160,6 +2407,7 @@ defis:
       - Quel guide ou site sur le compost avez-vous consulté ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Qu'avez-vous retenu sur le dosage entre vert et brun ?
+      mot_cle: Règles vert et brun
     - numero: 4
       type: action
       intitule: Installer le bac à compost extérieur dans une zone ombragée du jardin
@@ -2168,6 +2416,7 @@ defis:
       - Dans quel coin précis du jardin l'avez-vous placé ?
       - Combien de temps a pris le montage de ce bac ?
       - Que pensez-vous de la praticité de cet emplacement ?
+      mot_cle: Bac extérieur ombre
     - numero: 5
       type: preuve
       intitule: Téléverser une photo du premier dépôt de déchets dans le composteur
@@ -2176,6 +2425,7 @@ defis:
       - Quels déchets précis apparaissent sur votre photo ?
       - Combien de kilos ou litres représente ce premier dépôt ?
       - Que retenez-vous de ce tout premier geste de tri ?
+      mot_cle: Photo premier dépôt
   faire mon pain moi-meme:
     titre: Faire mon pain moi-même
     categorie: chez-soi
@@ -2188,6 +2438,7 @@ defis:
       - Quel type de farine avez-vous trouvé dans vos placards ?
       - Combien de paquets de levure avez-vous comptés ?
       - Que pensez-vous de l'état de vos réserves d'ingrédients ?
+      mot_cle: Stock d'ingrédients
     - numero: 2
       type: reponse
       intitule: Lister deux ustensiles de cuisine nécessaires à la préparation
@@ -2195,6 +2446,7 @@ defis:
       champs:
       - Ustensile 1
       - Ustensile 2
+      mot_cle: 2 ustensiles
     - numero: 3
       type: lecture
       intitule: Lire les étapes d'une recette de pain maison sans pétrissage
@@ -2203,6 +2455,7 @@ defis:
       - Sur quel site ou livre avez-vous lu cette recette ?
       - Combien de minutes a pris la lecture de cette méthode ?
       - Que retenez-vous de cette technique sans pétrissage ?
+      mot_cle: Recette sans pétrir
     - numero: 4
       type: action
       intitule: Mélanger la farine, l'eau, le sel et la levure dans un saladier
@@ -2211,6 +2464,7 @@ defis:
       - Dans quel grand récipient avez-vous fait ce mélange ?
       - Combien de temps avez-vous remué les ingrédients ?
       - Que pensez-vous de la texture obtenue dans le saladier ?
+      mot_cle: Mélange de la pâte
     - numero: 5
       type: preuve
       intitule: Prendre en photo le pain cuit à sa sortie du four
@@ -2219,6 +2473,7 @@ defis:
       - Où avez-vous posé votre pain cuit pour le photographier ?
       - Combien de clichés avez-vous pris sous cet éclairage ?
       - Que pensez-vous de l'aspect visuel de votre pain ?
+      mot_cle: Photo du pain cuit
   faire pousser des herbes aromatiques sur mon balcon:
     titre: Faire pousser des herbes aromatiques sur mon balcon
     categorie: chez-soi
@@ -2231,6 +2486,7 @@ defis:
       - Quel endroit du balcon avez-vous choisi ?
       - Combien d'heures de soleil avez-vous comptées ?
       - Que retenez-vous de cette exposition ?
+      mot_cle: Analyse du balcon
     - numero: 2
       type: reponse
       intitule: Lister trois herbes aromatiques adaptées à vos goûts
@@ -2239,6 +2495,7 @@ defis:
       - Herbe 1
       - Herbe 2
       - Herbe 3
+      mot_cle: Choix de 3 herbes
     - numero: 3
       type: action
       intitule: Acheter le terreau, les pots et les plants d'herbes aromatiques
@@ -2247,6 +2504,7 @@ defis:
       - Dans quel magasin avez-vous tout acheté ?
       - Combien de pots et de plants avez-vous pris ?
       - Que pensez-vous de la qualité du terreau ?
+      mot_cle: Achat du matériel
     - numero: 4
       type: preuve
       intitule: Rempoter les herbes aromatiques et prendre une photo du résultat
@@ -2255,6 +2513,7 @@ defis:
       - Où avez-vous installé les pots rempotés ?
       - Combien de temps a pris le rempotage ?
       - Quel est votre avis sur le résultat visuel ?
+      mot_cle: Rempotage et photo
     - numero: 5
       type: defi
       intitule: Arroser les herbes aromatiques selon leurs besoins pendant une semaine
@@ -2263,6 +2522,7 @@ defis:
       - Quelles herbes aromatiques avez-vous arrosées ?
       - Combien de fois avez-vous arrosé cette semaine ?
       - Que retenez-vous de l'hydratation des plants ?
+      mot_cle: Arrosage 7 jours
   preparer mes repas de la semaine le dimanche:
     titre: Préparer mes repas de la semaine le dimanche
     categorie: chez-soi
@@ -2275,6 +2535,7 @@ defis:
       - Quel type de boîte avez-vous compté ?
       - Combien de conteneurs sont prêts ?
       - Ce stock est-il suffisant pour la semaine ?
+      mot_cle: Inventaire boîtes
     - numero: 2
       type: reponse
       intitule: Lister trois repas simples à préparer pour les déjeuners de la semaine
@@ -2283,6 +2544,7 @@ defis:
       - Repas 1
       - Repas 2
       - Repas 3
+      mot_cle: 3 repas simples
     - numero: 3
       type: lecture
       intitule: Lire un guide rapide sur la conservation des aliments cuits au réfrigérateur
@@ -2291,6 +2553,7 @@ defis:
       - Quel guide sur la chaîne du froid avez-vous consulté ?
       - Combien de minutes a duré cette lecture ?
       - Quelle règle de conservation retenez-vous ?
+      mot_cle: Guide conservation
     - numero: 4
       type: action
       intitule: Acheter les ingrédients nécessaires pour les recettes planifiées
@@ -2299,6 +2562,7 @@ defis:
       - Dans quel magasin avez-vous fait ces achats ?
       - Combien d'ingrédients avez-vous trouvés ?
       - Que pensez-vous du coût de votre panier ?
+      mot_cle: Achat ingrédients
     - numero: 5
       type: preuve
       intitule: Prendre une photo des repas préparés et rangés dans le réfrigérateur
@@ -2307,6 +2571,7 @@ defis:
       - Dans quel coin du frigo est prise la photo ?
       - Combien de plats y voyez-vous alignés ?
       - Quel effet vous fait cette vue organisée ?
+      mot_cle: Photo des repas
   ranger une piece que je repousse depuis des mois:
     titre: Ranger une pièce que je repousse depuis des mois
     categorie: chez-soi
@@ -2319,6 +2584,7 @@ defis:
       - Quels sont les 5 objets jetés ?
       - Combien de temps avez-vous pris ?
       - Que retenez-vous de ce tri ?
+      mot_cle: Jeter 5 inutiles
     - numero: 2
       type: reponse
       intitule: Identifier trois zones distinctes à traiter progressivement dans cette pièce
@@ -2327,6 +2593,7 @@ defis:
       - Première zone
       - Deuxième zone
       - Troisième zone
+      mot_cle: Cibler 3 zones
     - numero: 3
       type: action
       intitule: Trier l'intégralité des objets situés dans la première zone
@@ -2335,6 +2602,7 @@ defis:
       - Quelle zone avez-vous triée ?
       - Combien d'objets contient-elle ?
       - Qu'en pensez-vous maintenant ?
+      mot_cle: Trier zone 1
     - numero: 4
       type: defi
       intitule: Ranger tous les objets de la deuxième zone en un maximum de quinze minutes
@@ -2343,6 +2611,7 @@ defis:
       - Où se situe cette deuxième zone ?
       - Quel est votre chrono exact ?
       - Quel est votre ressenti final ?
+      mot_cle: Ranger zone 2 en 15m
     - numero: 5
       type: preuve
       intitule: Photographier la pièce une fois le rangement complètement terminé
@@ -2351,6 +2620,7 @@ defis:
       - Dans quel coin précis est la photo ?
       - Combien de photos avez-vous prises ?
       - Que pensez-vous du résultat ?
+      mot_cle: Photo pièce finie
   recoudre un bouton et faire un ourlet:
     titre: Recoudre un bouton et faire un ourlet
     categorie: chez-soi
@@ -2363,6 +2633,7 @@ defis:
       - Où avez-vous trouvé le fil et le bouton ?
       - Combien de fils différents avez-vous sortis ?
       - Que pensez-vous de ce matériel réuni ?
+      mot_cle: Matériel de couture
     - numero: 2
       type: reponse
       intitule: Identifier le vêtement qui a besoin d'un bouton et celui qui nécessite un ourlet
@@ -2370,6 +2641,7 @@ defis:
       champs:
       - Vêtement avec bouton à recoudre
       - Vêtement avec ourlet à faire
+      mot_cle: Choix des vêtements
     - numero: 3
       type: action
       intitule: Recoudre le bouton tombé ou manquant sur le premier vêtement
@@ -2378,6 +2650,7 @@ defis:
       - Sur quel vêtement exact avez-vous recousu ce bouton ?
       - Combien de passages de fil avez-vous faits ?
       - Que retenez-vous de cette couture ?
+      mot_cle: Coudre le bouton
     - numero: 4
       type: preuve
       intitule: Prendre en photo le bouton solidement recousu sur le vêtement
@@ -2386,6 +2659,7 @@ defis:
       - Dans quel endroit précis avez-vous pris cette photo ?
       - Combien de clichés avez-vous pris avant le bon ?
       - Que pensez-vous du rendu sur ce cliché ?
+      mot_cle: Photo du bouton
     - numero: 5
       type: action
       intitule: Réaliser l'ourlet à la main ou à la machine sur le second vêtement
@@ -2394,6 +2668,7 @@ defis:
       - Quel vêtement avez-vous choisi pour cet ourlet ?
       - Combien de minutes a duré la couture ?
       - Que retenez-vous de cette technique d'ourlet ?
+      mot_cle: Faire l'ourlet
   repeindre une piece:
     titre: Repeindre une pièce
     categorie: chez-soi
@@ -2406,6 +2681,7 @@ defis:
       - Quel outil précis avez-vous utilisé pour prendre vos mesures ?
       - Combien de temps avez-vous mis pour tout mesurer ?
       - Quelle difficulté avez-vous rencontrée durant la prise de cote ?
+      mot_cle: Mesurer la surface
     - numero: 2
       type: reponse
       intitule: Renseigner la couleur souhaitée et le budget prévisionnel
@@ -2413,6 +2689,7 @@ defis:
       champs:
       - Couleur choisie
       - Budget disponible
+      mot_cle: Couleur et budget
     - numero: 3
       type: action
       intitule: Poser une bâche de protection sur l'ensemble du sol
@@ -2421,6 +2698,7 @@ defis:
       - Dans quelle pièce et sur quel sol avez-vous étalé la bâche ?
       - Combien de bâches et de minutes ont été nécessaires ?
       - Que pensez-vous de la qualité de votre protection ?
+      mot_cle: Bâche sur le sol
     - numero: 4
       type: preuve
       intitule: Téléverser une photo des murs prêts avec le ruban adhésif posé
@@ -2429,6 +2707,7 @@ defis:
       - Quel endroit précis de la pièce voit-on sur cette photo ?
       - Combien de rouleaux de ruban adhésif avez-vous posés ?
       - Que retenez-vous de cette étape de préparation ?
+      mot_cle: Photo des masquages
     - numero: 5
       type: action
       intitule: Appliquer la première couche de peinture sur tous les murs
@@ -2437,6 +2716,7 @@ defis:
       - Quelle couleur et quelle marque de peinture avez-vous choisies ?
       - Combien d'heures a pris l'application de cette première couche ?
       - Quel est votre avis sur le rendu visuel après séchage ?
+      mot_cle: Première couche
   reduire mes dechets de moitie:
     titre: Réduire mes déchets de moitié
     categorie: chez-soi
@@ -2449,6 +2729,7 @@ defis:
       - Quel déchet y était le plus présent ?
       - Combien de temps a duré l'inspection ?
       - Que retenez-vous de cet inventaire ?
+      mot_cle: Trois gros déchets
     - numero: 2
       type: reponse
       intitule: Lister les trois objets jetables les plus fréquents observés dans la poubelle.
@@ -2457,6 +2738,7 @@ defis:
       - Objet jetable 1
       - Objet jetable 2
       - Objet jetable 3
+      mot_cle: Objets jetables
     - numero: 3
       type: defi
       intitule: Remplacer un produit jetable de la cuisine par une alternative réutilisable pendant sept jours.
@@ -2465,6 +2747,7 @@ defis:
       - Quel produit jetable avez-vous remplacé ?
       - Combien de jours l'avez-vous utilisé ?
       - Que pensez-vous de cette alternative ?
+      mot_cle: Cuisine zéro jetable
     - numero: 4
       type: lecture
       intitule: Lire un guide synthétique sur la mise en place du compostage des déchets organiques.
@@ -2473,6 +2756,7 @@ defis:
       - Quel est le titre précis du guide lu ?
       - En combien de minutes l'avez-vous lu ?
       - Que retenez-vous pour votre compost ?
+      mot_cle: Guide du compost
     - numero: 5
       type: preuve
       intitule: Prendre en photo sa zone de tri domestique réorganisée avec ses nouveaux bacs d'apport.
@@ -2481,6 +2765,7 @@ defis:
       - Dans quel lieu précis est cette zone ?
       - Combien de bacs y avez-vous installés ?
       - Que pensez-vous de ce nouveau tri ?
+      mot_cle: Zone de tri photo
   reparer ce qui traine depuis des mois a la maison:
     titre: Réparer ce qui traîne depuis des mois à la maison
     categorie: chez-soi
@@ -2493,6 +2778,7 @@ defis:
       - Quels objets cassés avez-vous repérés dans vos pièces ?
       - Pendant combien de minutes avez-vous cherché ?
       - Quel constat faites-vous sur l'état général ?
+      mot_cle: Inspecter le logement
     - numero: 2
       type: reponse
       intitule: Lister les trois objets à réparer en priorité dans le logement.
@@ -2501,6 +2787,7 @@ defis:
       - Premier objet
       - Deuxième objet
       - Troisième objet
+      mot_cle: 3 objets prioritaires
     - numero: 3
       type: defi
       intitule: Consacrer une heure complète sans distraction à la réparation du premier objet.
@@ -2509,6 +2796,7 @@ defis:
       - Quel objet précis avez-vous réussi à réparer ?
       - Combien de temps cette réparation a-t-elle pris ?
       - Qu'avez-vous pensé de cette session de travail ?
+      mot_cle: 1h de réparation
     - numero: 4
       type: preuve
       intitule: Prendre une photo de l'objet réparé pour attester de sa remise en état.
@@ -2517,6 +2805,7 @@ defis:
       - Dans quel endroit avez-vous photographié l'objet ?
       - Combien de clichés avez-vous pris sous cet angle ?
       - Quel effet cela vous fait-il de voir cette preuve ?
+      mot_cle: Photo du résultat
     - numero: 5
       type: pause
       intitule: Accorder vingt minutes de pause pour savourer le travail accompli.
@@ -2525,6 +2814,7 @@ defis:
       - Dans quel endroit précis avez-vous pris cette pause ?
       - Pendant combien de minutes vous êtes-vous détendu ?
       - Que retenez-vous de ce moment de satisfaction ?
+      mot_cle: 20 min de pause
   trier mes papiers une fois pour toutes:
     titre: Trier mes papiers une fois pour toutes
     categorie: chez-soi
@@ -2537,6 +2827,7 @@ defis:
       - Où avez-vous trouvé cette boîte et où l'avez-vous posée ?
       - Combien de pièces avez-vous fouillées pour tout regrouper ?
       - Que ressentez-vous devant ce tas désormais réuni ?
+      mot_cle: Boîte unique
     - numero: 2
       type: reponse
       intitule: Identifier trois catégories principales pour classer les documents
@@ -2545,6 +2836,7 @@ defis:
       - Catégorie 1
       - Catégorie 2
       - Catégorie 3
+      mot_cle: 3 catégories
     - numero: 3
       type: defi
       intitule: Jeter ou recycler vingt documents périmés en moins de quinze minutes
@@ -2553,6 +2845,7 @@ defis:
       - Quels types de documents avez-vous jetés en priorité ?
       - Combien de minutes exactes a duré ce tri express ?
       - Quel effet cela fait-il de vous libérer de ces papiers ?
+      mot_cle: 20 papiers jetés
     - numero: 4
       type: lecture
       intitule: Consulter la liste officielle des durées légales de conservation des documents
@@ -2561,6 +2854,7 @@ defis:
       - Sur quel site ou document avez-vous lu ces durées ?
       - Combien de temps avez-vous passé à consulter cette liste ?
       - Quelle durée de conservation vous a le plus surpris ?
+      mot_cle: Durées légales
     - numero: 5
       type: preuve
       intitule: Envoyer une photo de votre système de classement finalisé
@@ -2569,6 +2863,7 @@ defis:
       - Quel nom avez-vous donné à votre nouveau système ?
       - Combien de dossiers composent votre classement final ?
       - Que pensez-vous du résultat visuel de votre rangement ?
+      mot_cle: Photo du classement
   vider ma cave ou mon garage:
     titre: Vider ma cave ou mon garage
     categorie: chez-soi
@@ -2581,6 +2876,7 @@ defis:
       - Quels objets cassés avez-vous jetés ?
       - En combien de temps avez-vous jeté ces cinq objets ?
       - Que retenez-vous de ce premier tri ?
+      mot_cle: 5 objets jetés
     - numero: 2
       type: reponse
       intitule: Lister les trois zones principales à traiter dans la pièce
@@ -2589,6 +2885,7 @@ defis:
       - Zone 1
       - Zone 2
       - Zone 3
+      mot_cle: 3 zones clés
     - numero: 3
       type: defi
       intitule: Vider entièrement une zone définie en moins de quarante-cinq minutes
@@ -2597,6 +2894,7 @@ defis:
       - Quelle zone exacte avez-vous entièrement vidée ?
       - Combien de minutes vous a pris ce vidage ?
       - Que pensez-vous du résultat obtenu dans cette zone ?
+      mot_cle: 1 zone vidée
     - numero: 4
       type: preuve
       intitule: Prendre une photo de l'espace désencombré et des sacs prêts à être évacués
@@ -2605,6 +2903,7 @@ defis:
       - Dans quel coin de la pièce avez-vous pris cette photo ?
       - Combien de sacs voyez-vous sur votre photo ?
       - Que ressentez-vous en regardant cet espace dégagé ?
+      mot_cle: Photo du tri
     - numero: 5
       type: action
       intitule: Déposer les sacs et objets triés à la déchetterie ou dans des points de collecte
@@ -2613,6 +2912,7 @@ defis:
       - Dans quelle déchetterie avez-vous déposé vos affaires ?
       - Combien d'allers-retours avez-vous effectués ?
       - Que retenez-vous de cette étape d'évacuation ?
+      mot_cle: Dépôt déchetterie
   appeler mes parents chaque semaine:
     titre: Appeler mes parents chaque semaine
     categorie: lien
@@ -2625,6 +2925,7 @@ defis:
       - Sur quelle application avez-vous configuré ce rappel ?
       - Combien de rappels avez-vous programmés chaque semaine ?
       - Que pensez-vous de ce nouveau créneau dans votre agenda ?
+      mot_cle: Rappel récurrent
     - numero: 2
       type: reponse
       intitule: Lister deux moments propices dans la semaine pour effectuer cet appel
@@ -2632,6 +2933,7 @@ defis:
       champs:
       - Moment 1
       - Moment 2
+      mot_cle: Deux créneaux
     - numero: 3
       type: action
       intitule: Passer un premier appel téléphonique à ses parents pendant ce créneau
@@ -2640,6 +2942,7 @@ defis:
       - Où vous trouviez-vous exactement lors de cet appel ?
       - Combien de minutes avez-vous discuté avec eux ?
       - Que retenez-vous de ce tout premier échange ?
+      mot_cle: Premier appel
     - numero: 4
       type: preuve
       intitule: Ajouter une capture d'écran du journal d'appels pour valider l'échange
@@ -2648,6 +2951,7 @@ defis:
       - Quel est le nom de l'application de téléphonie utilisée ?
       - Combien de tentatives d'appel la capture montre-t-elle ?
       - Que pensez-vous du résultat visible sur cette image ?
+      mot_cle: Capture du journal
     - numero: 5
       type: reponse
       intitule: Noter deux sujets de discussion à aborder lors du prochain appel
@@ -2655,6 +2959,7 @@ defis:
       champs:
       - Sujet 1
       - Sujet 2
+      mot_cle: Deux sujets futurs
   apprendre a ecouter sans couper la parole:
     titre: Apprendre à écouter sans couper la parole
     categorie: lien
@@ -2667,6 +2972,7 @@ defis:
       - Quels sont les trois moments notés ?
       - Combien de temps avez-vous réfléchi ?
       - Que retenez-vous de ces réflexions ?
+      mot_cle: Trois interruptions
     - numero: 2
       type: reponse
       intitule: Noter trois phrases d'attente à se dire mentalement avant de prendre la parole.
@@ -2675,6 +2981,7 @@ defis:
       - Phrase d'attente 1
       - Phrase d'attente 2
       - Phrase d'attente 3
+      mot_cle: Phrases d'attente
     - numero: 3
       type: defi
       intitule: Observer une conversation de dix minutes sans intervenir avant la fin complète d'une idée exprimée.
@@ -2683,6 +2990,7 @@ defis:
       - Où s'est déroulée cette observation ?
       - Pendant combien de minutes avez-vous tû ?
       - Qu'avez-vous pensé de cette expérience ?
+      mot_cle: Observation 10 min
     - numero: 4
       type: lecture
       intitule: Lire une synthèse sur la technique du silence de trois secondes avant de répondre.
@@ -2691,6 +2999,7 @@ defis:
       - Quel est le titre de la synthèse lue ?
       - Combien de minutes a duré la lecture ?
       - Que retenez-vous de cette technique ?
+      mot_cle: Silence 3 secondes
     - numero: 5
       type: preuve
       intitule: Rapporter le résumé d'un feedback obtenu auprès d'un proche concernant votre qualité d'écoute.
@@ -2699,6 +3008,7 @@ defis:
       - Qui est le proche qui vous a répondu ?
       - Combien de retours avez-vous collectés ?
       - Que pensez-vous de ce feedback reçu ?
+      mot_cle: Feedback d'un proche
   dire merci a quelqu'un chaque jour:
     titre: Dire merci à quelqu'un chaque jour
     categorie: lien
@@ -2711,6 +3021,7 @@ defis:
       - Quel est le prénom de ce proche et qu'avez-vous écrit ?
       - Combien de temps avez-vous pris pour rédiger ces trois raisons ?
       - Qu'avez-vous ressenti en posant ces mots sur le papier ?
+      mot_cle: 3 raisons merci
     - numero: 2
       type: reponse
       intitule: Lister trois moments de la journée propices pour dire merci
@@ -2719,6 +3030,7 @@ defis:
       - Moment 1
       - Moment 2
       - Moment 3
+      mot_cle: Moments propices
     - numero: 3
       type: defi
       intitule: Exprimer de la gratitude de vive voix à une personne aujourd'hui
@@ -2727,6 +3039,7 @@ defis:
       - À qui vous êtes-vous adressé et dans quel lieu précis ?
       - Combien de temps a duré cet échange de vive voix ?
       - Comment la personne a-t-elle réagi à vos remerciements ?
+      mot_cle: Merci de vive voix
     - numero: 4
       type: lecture
       intitule: Lire un texte explicatif sur la création d'une habitude quotidienne
@@ -2735,6 +3048,7 @@ defis:
       - Quel est le titre du texte que vous venez de lire ?
       - Combien de minutes a duré cette lecture sur l'habitude ?
       - Quelle idée principale retenez-vous pour votre quotidien ?
+      mot_cle: Texte habitude
     - numero: 5
       type: preuve
       intitule: Capturer une preuve de votre premier message de remerciement envoyé
@@ -2743,6 +3057,7 @@ defis:
       - À qui ce premier message de remerciement était-il destiné ?
       - Combien de phrases comporte ce message pris en photo ?
       - Que retenez-vous de l'envoi de ce tout premier mot ?
+      mot_cle: Preuve du message
   donner un peu de temps a une association:
     titre: Donner un peu de temps à une association
     categorie: lien
@@ -2755,6 +3070,7 @@ defis:
       - Quelle mission de bénévolat avez-vous repérée ?
       - Combien d'offres avez-vous analysées ?
       - Que pensez-vous des missions proposées ?
+      mot_cle: Missions JeVeuxAider
     - numero: 2
       type: reponse
       intitule: Indiquer deux compétences personnelles à mettre au service d'une association
@@ -2762,6 +3078,7 @@ defis:
       champs:
       - Compétence 1
       - Compétence 2
+      mot_cle: Deux compétences
     - numero: 3
       type: lecture
       intitule: Lire la charte des bénévoles pour connaître les droits et devoirs liés à l'engagement
@@ -2770,6 +3087,7 @@ defis:
       - Quel point retenez-vous de cette charte ?
       - Combien de temps a pris cette lecture ?
       - Que pensez-vous des devoirs demandés ?
+      mot_cle: Charte des bénévoles
     - numero: 4
       type: action
       intitule: Envoyer un message de prise de contact à l'association retenue
@@ -2778,6 +3096,7 @@ defis:
       - À quelle association avez-vous écrit ?
       - Combien de messages avez-vous envoyés ?
       - Que retenez-vous de cette démarche ?
+      mot_cle: Prise de contact
     - numero: 5
       type: defi
       intitule: Fixer un premier rendez-vous avec l'équipe de l'association
@@ -2786,6 +3105,7 @@ defis:
       - Dans quel lieu se tiendra ce rendez-vous ?
       - Combien de créneaux avez-vous proposés ?
       - Que pensez-vous de ce premier échange ?
+      mot_cle: Premier rendez-vous
   faire la paix avec quelqu'un:
     titre: Faire la paix avec quelqu'un
     categorie: lien
@@ -2798,6 +3118,7 @@ defis:
       - Où avez-vous posé ce papier et quel titre lui avez-vous donné ?
       - Combien de temps avez-vous écrit pour clarifier ces raisons ?
       - Qu'avez-vous retenu d'essentiel en posant ces mots sur le papier ?
+      mot_cle: Raisons par écrit
     - numero: 2
       type: reponse
       intitule: Identifier deux points positifs de la relation passée
@@ -2805,6 +3126,7 @@ defis:
       champs:
       - Premier point positif
       - Second point positif
+      mot_cle: Deux points positifs
     - numero: 3
       type: lecture
       intitule: Lire un guide court sur l'écoute active avant de reprendre contact
@@ -2813,6 +3135,7 @@ defis:
       - Quel guide sur l'écoute active avez-vous lu exactement ?
       - Combien de minutes avez-vous consacrées à cette lecture ?
       - Quelle règle d'écoute retenez-vous pour votre futur échange ?
+      mot_cle: Guide écoute active
     - numero: 4
       type: defi
       intitule: Envoyer un message neutre à la personne pour lui proposer un moment d'échange
@@ -2821,6 +3144,7 @@ defis:
       - Via quel canal et depuis quel lieu avez-vous envoyé ce message ?
       - Combien de relances ou d'essais ont été nécessaires avant l'envoi ?
       - Que pensez-vous de la neutralité du texte que vous avez rédigé ?
+      mot_cle: Message de contact
     - numero: 5
       type: preuve
       intitule: Prendre une capture d'écran du message envoyé pour valider la démarche
@@ -2829,6 +3153,7 @@ defis:
       - Dans quel dossier ou application avez-vous sauvegardé cette image ?
       - Combien de captures avez-vous faites pour avoir le bon cadrage ?
       - Que ressentez-vous en regardant cette preuve matérielle de votre geste ?
+      mot_cle: Capture du message
   jouer a un jeu de societe en famille chaque semaine:
     titre: Jouer à un jeu de société en famille chaque semaine
     categorie: lien
@@ -2841,6 +3166,7 @@ defis:
       - Quel jeu oublié avez-vous retrouvé dans vos placards ?
       - Combien de jeux au total avez-vous comptés chez vous ?
       - Lequel de ces jeux vous semble le plus adapté ?
+      mot_cle: Inventaire des jeux
     - numero: 2
       type: reponse
       intitule: Sélectionner trois jeux adaptés à l'ensemble de la famille
@@ -2849,6 +3175,7 @@ defis:
       - Premier jeu
       - Deuxième jeu
       - Troisième jeu
+      mot_cle: Choix de 3 jeux
     - numero: 3
       type: defi
       intitule: Sonder les membres de la famille pour choisir un jour fixe
@@ -2857,6 +3184,7 @@ defis:
       - Qui dans la famille a proposé le jour retenu ?
       - Combien de personnes ont donné leur avis pour ce choix ?
       - Que pensez-vous de la date finalement retenue ?
+      mot_cle: Sondage du jour
     - numero: 4
       type: action
       intitule: Fixer le rendez-vous hebdomadaire dans l'agenda familial
@@ -2865,6 +3193,7 @@ defis:
       - Dans quel outil précis avez-vous noté ce créneau ?
       - Pour combien de semaines avez-vous bloqué ce rendez-vous ?
       - Pensez-vous que ce rythme sera facile à tenir ?
+      mot_cle: Rendez-vous agenda
     - numero: 5
       type: preuve
       intitule: Partager une photo du plateau de jeu lors de la première soirée
@@ -2873,6 +3202,7 @@ defis:
       - Dans quelle pièce avez-vous installé cette table de jeu ?
       - Combien de minutes a duré cette toute première partie ?
       - Quel souvenir majeur gardez-vous de cette soirée ?
+      mot_cle: Photo de soirée
   organiser un repas avec les voisins:
     titre: Organiser un repas avec les voisins
     categorie: lien
@@ -2885,6 +3215,7 @@ defis:
       - Quelles sont les deux dates précises retenues ?
       - Combien de temps a pris la vérification des calendriers ?
       - Que retenez-vous de ces créneaux choisis ?
+      mot_cle: Choix des dates
     - numero: 2
       type: reponse
       intitule: Saisir les options de dates et la formule de repas retenues
@@ -2893,6 +3224,7 @@ defis:
       - Option de date 1
       - Option de date 2
       - Format du repas
+      mot_cle: Saisie des formules
     - numero: 3
       type: defi
       intitule: Distribuer l'invitation dans les boîtes aux lettres des voisins
@@ -2901,6 +3233,7 @@ defis:
       - Dans quel bâtiment ou rue avez-vous distribué le mot ?
       - Combien de boîtes aux lettres avez-vous fournies ?
       - Que pensez-vous du rendu final de cette invitation ?
+      mot_cle: Envoi d'invitations
     - numero: 4
       type: reponse
       intitule: Noter les confirmations de présence reçues et l'organisation finale
@@ -2909,6 +3242,7 @@ defis:
       - Nombre d'invités
       - Lieu exact
       - Plats à prévoir
+      mot_cle: Suivi des réponses
     - numero: 5
       type: action
       intitule: Mettre en place l'espace d'accueil le jour du repas partagé
@@ -2917,6 +3251,7 @@ defis:
       - Dans quel lieu exact avez-vous installé l'espace ?
       - Combien de minutes l'installation a-t-elle duré ?
       - Que retenez-vous de la disposition choisie ?
+      mot_cle: Accueil des voisins
   proposer mon aide a un voisin age:
     titre: Proposer mon aide à un voisin âgé
     categorie: lien
@@ -2929,6 +3264,7 @@ defis:
       - Quel texte exact avez-vous rédigé sur votre mot ?
       - Combien de minutes avez-vous pris pour l'écrire ?
       - Qu'avez-vous pensé de cet exercice de rédaction ?
+      mot_cle: Mot de proposition
     - numero: 2
       type: reponse
       intitule: Lister trois tâches concrètes que vous êtes en mesure de réaliser régulièrement
@@ -2937,6 +3273,7 @@ defis:
       - Tâche 1
       - Tâche 2
       - Tâche 3
+      mot_cle: 3 tâches simples
     - numero: 3
       type: defi
       intitule: Déposer la lettre de proposition d'aide directement dans la boîte aux lettres du voisin
@@ -2945,6 +3282,7 @@ defis:
       - Chez quel voisin précis avez-vous mis ce mot ?
       - Combien de tentatives vous a-t-il fallu ?
       - Qu'avez-vous ressenti devant sa boîte aux lettres ?
+      mot_cle: Dépôt de la lettre
     - numero: 4
       type: lecture
       intitule: Lire un guide pratique sur les meilleures façons d'accompagner une personne âgée au quotidien
@@ -2953,6 +3291,7 @@ defis:
       - Quel est le titre du guide que vous avez lu ?
       - Combien de pages avez-vous parcourues ?
       - Quel conseil principal en retenez-vous ?
+      mot_cle: Guide d'accompagnement
     - numero: 5
       type: preuve
       intitule: Télécharger une photo de la première action d'aide réalisée pour valider cet objectif
@@ -2961,6 +3300,7 @@ defis:
       - Quelle tâche précise montre cette photo ?
       - Combien de temps a duré cette première aide ?
       - Que retenez-vous de ce premier service rendu ?
+      mot_cle: Photo de l'action
   rendre visite a une personne isolee:
     titre: Rendre visite à une personne isolée
     categorie: lien
@@ -2973,6 +3313,7 @@ defis:
       - Qui avez-vous identifié comme personne isolée ?
       - Depuis combien de temps ne l'avez-vous pas vue ?
       - Qu'est-ce qui vous fait penser qu'elle a besoin de visite ?
+      mot_cle: Personne à cibler
     - numero: 2
       type: reponse
       intitule: Lister deux moyens de contacter cette personne pour lui proposer une visite
@@ -2980,6 +3321,7 @@ defis:
       champs:
       - Premier moyen de contact
       - Second moyen de contact
+      mot_cle: Moyens de contact
     - numero: 3
       type: action
       intitule: Envoyer un message à la personne pour lui proposer un créneau de visite
@@ -2988,6 +3330,7 @@ defis:
       - Quel canal avez-vous utilisé pour écrire à cette personne ?
       - Combien de créneaux lui avez-vous proposés ?
       - Comment appréhendez-vous sa réponse à votre message ?
+      mot_cle: Message de visite
     - numero: 4
       type: lecture
       intitule: Lire un guide court sur les bonnes pratiques de l'écoute active lors d'une visite
@@ -2996,6 +3339,7 @@ defis:
       - Quel est le titre du guide d'écoute active que vous avez lu ?
       - Combien de minutes la lecture vous a-t-elle prises ?
       - Que retenez-vous de principal pour votre prochaine visite ?
+      mot_cle: Guide écoute active
     - numero: 5
       type: preuve
       intitule: Partager une photo du trajet ou du lieu après avoir effectué la visite
@@ -3004,6 +3348,7 @@ defis:
       - Quel lieu ou élément du trajet montre votre photo ?
       - Combien de minutes a duré votre rencontre ?
       - Que retenez-vous de plus précieux de ce moment ?
+      mot_cle: Photo de visite
   reprendre contact avec un ami perdu de vue:
     titre: Reprendre contact avec un ami perdu de vue
     categorie: lien
@@ -3016,6 +3361,7 @@ defis:
       - Sur quel réseau ou site avez-vous retrouvé cet ami ?
       - Combien de minutes ont été nécessaires pour cette recherche ?
       - Qu'avez-vous ressenti en retrouvant sa trace ?
+      mot_cle: Trouver les infos
     - numero: 2
       type: reponse
       intitule: Identifier deux raisons principales qui motivent cette reprise de contact
@@ -3023,6 +3369,7 @@ defis:
       champs:
       - Première raison
       - Deuxième raison
+      mot_cle: Deux motivations
     - numero: 3
       type: defi
       intitule: Envoyer un premier message court et chaleureux à cet ami
@@ -3031,6 +3378,7 @@ defis:
       - Quel canal avez-vous utilisé pour ce premier mot ?
       - Combien de phrases votre message comportait-il ?
       - Que retenez-vous de la rédaction de ce texte ?
+      mot_cle: Premier message
     - numero: 4
       type: pause
       intitule: Accorder un délai de quelques jours pour laisser la personne répondre à son rythme
@@ -3039,6 +3387,7 @@ defis:
       - Où avez-vous consigné cette date limite d'attente ?
       - Pendant combien de jours avez-vous patienté ?
       - Comment avez-vous vécu cette période sans réponse ?
+      mot_cle: Attente patiente
     - numero: 5
       type: action
       intitule: Proposer un appel vocal ou un rendez-vous si l'ami exprime un intérêt
@@ -3047,6 +3396,7 @@ defis:
       - Dans quel lieu ou sur quelle application vous projetez-vous ?
       - Combien de créneaux avez-vous proposés pour ce moment ?
       - Que pensez-vous de la tournure de cet échange ?
+      mot_cle: Rendez-vous vocal
   transmettre une recette ou un savoir-faire a mes enfants:
     titre: Transmettre une recette ou un savoir-faire à mes enfants
     categorie: lien
@@ -3059,6 +3409,7 @@ defis:
       - Quelle recette ou savoir-faire avez-vous sélectionné ?
       - Combien d'options avez-vous comparées avant de choisir ?
       - Pourquoi cette transmission vous tient-elle à cœur ?
+      mot_cle: Recette à transmettre
     - numero: 2
       type: reponse
       intitule: Lister les trois étapes principales de ce savoir-faire
@@ -3067,6 +3418,7 @@ defis:
       - Étape 1
       - Étape 2
       - Étape 3
+      mot_cle: Trois étapes clés
     - numero: 3
       type: defi
       intitule: Bloquer un créneau de 1 heure avec ses enfants cette semaine
@@ -3075,6 +3427,7 @@ defis:
       - Quel jour et à quel endroit ce créneau a-t-il été fixé ?
       - Combien de minutes exactement avez-vous réservées ?
       - Comment vos enfants ont-ils réagi à cette invitation ?
+      mot_cle: Créneau de 1 heure
     - numero: 4
       type: reponse
       intitule: Définir deux éléments clés que les enfants doivent retenir
@@ -3082,6 +3435,7 @@ defis:
       champs:
       - Élément 1
       - Élément 2
+      mot_cle: Deux points à retenir
     - numero: 5
       type: preuve
       intitule: Partager une photo du résultat obtenu ensemble lors de l'activité
@@ -3090,6 +3444,7 @@ defis:
       - Quel plat ou objet précis voyez-vous sur votre photo ?
       - Combien de prises avez-vous faites pour réussir ce cliché ?
       - Quel souvenir principal gardez-vous de cette réalisation ?
+      mot_cle: Photo du résultat
   ecrire une lettre a quelqu'un qui a compte:
     titre: Écrire une lettre à quelqu'un qui a compté
     categorie: lien
@@ -3102,6 +3457,7 @@ defis:
       - Qui avez-vous choisi d'éclairer dans cette lettre ?
       - Combien de temps avez-vous hésité entre vos proches ?
       - Pourquoi cette personne s'est-elle imposée à vous ?
+      mot_cle: Choix du destinataire
     - numero: 2
       type: reponse
       intitule: Lister trois moments forts partagés avec cette personne
@@ -3110,6 +3466,7 @@ defis:
       - Premier moment
       - Deuxième moment
       - Troisième moment
+      mot_cle: 3 moments forts
     - numero: 3
       type: action
       intitule: Écrire le premier brouillon de la lettre
@@ -3118,6 +3475,7 @@ defis:
       - Quel titre ou premier mot avez-vous posé sur la page ?
       - Combien de minutes a duré cette écriture spontanée ?
       - Qu'avez-vous ressenti en posant ces mots précieux ?
+      mot_cle: Premier brouillon
     - numero: 4
       type: pause
       intitule: Observer une pause avant la relecture du texte
@@ -3126,6 +3484,7 @@ defis:
       - Dans quel endroit calme avez-vous déposé votre texte ?
       - Combien d'heures va durer votre temps de recul ?
       - Que vous apporte ce moment d'attente nécessaire ?
+      mot_cle: Pause relecture
     - numero: 5
       type: preuve
       intitule: Poster la lettre rédigée à son destinataire
@@ -3134,3 +3493,4 @@ defis:
       - Auprès de quel bureau de poste l'avez-vous déposée ?
       - Combien de timbres avez-vous collés sur l'enveloppe ?
       - Que retenez-vous de ce geste d'envoi définitif ?
+      mot_cle: Envoi de la lettre

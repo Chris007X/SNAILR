@@ -11,7 +11,7 @@ module CatalogueDecoupe
 
     entry["etapes"].map do |e|
       { position: e["numero"], title: e["intitule"], duration_min: e["duree_min"], kind: e["type"],
-        champs: (e["type"] == "reponse" ? e["champs"] : e["questions"]) }
+        champs: (e["type"] == "reponse" ? e["champs"] : e["questions"]), mot_cle: e["mot_cle"] }
     end
   end
 
@@ -96,6 +96,33 @@ module CatalogueDecoupe
               save!
             end
             yield(entry["titre"], !questions.nil?) if block_given?
+          end
+        end
+      end
+    end
+    workers.each(&:join)
+    count
+  end
+
+  # Les mots-clés de l'aperçu du parcours (30 octobre), pour les étapes du catalogue qui n'en ont pas : un appel par défi.
+  # Un chat neuf par défi, comme pour les questions. force: true refait tous les mots-clés.
+  def self.mots_cles!(concurrency: 3, force: false, chat_factory: -> { ObjectiveSplitter.chat_rapide })
+    entries.each_value { |e| e["etapes"].each { |et| et.delete("mot_cle") } } if force
+    todo = entries.select { |_, e| e["etapes"].any? { |et| et["mot_cle"].blank? } }
+    queue = Queue.new
+    todo.each { |key, e| queue << [key, e] }
+    lock = Mutex.new
+
+    workers = Array.new([concurrency, 1].max) do
+      Thread.new do
+        while ((key, entry) = (queue.pop(true) rescue nil))
+          mots = MotsClesRedacteur.new(entry["titre"], entry["etapes"], chat: chat_factory.call).call
+          lock.synchronize do
+            if mots
+              entry["etapes"].each { |et| et["mot_cle"] = mots[et["numero"]] if mots[et["numero"]] }
+              save!
+            end
+            yield(entry["titre"], mots) if block_given?
           end
         end
       end

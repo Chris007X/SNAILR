@@ -57,6 +57,25 @@ class Step < ApplicationRecord
   }.freeze
   QUESTIONS_DEFAUT = ["Qu'avez-vous fait, concrètement ?", "Combien de temps ça a pris ?", "Qu'en pensez-vous ?"].freeze
 
+  # Le mot-clé de l'étape, dans la légende de l'aperçu (30 octobre) : celui de l'IA ou du catalogue, sinon tiré de l'intitulé
+  MOT_CLE_LONGUEUR = 2..22
+  MOTS_VIDES = %w[un une des le la les de du d l au aux à a en pour par sur sous avec sans son sa ses votre vos mon ma mes
+                  ton ta tes leur leurs ce cet cette ces qui que dans et ou se s y chaque].freeze
+
+  def mot_cle_affiche
+    mot_cle.presence || self.class.mot_cle_de(title)
+  end
+
+  # « Lister trois raisons personnelles de… » → « Trois raisons » : le verbe et les petits mots ôtés, deux mots gardés
+  def self.mot_cle_de(titre)
+    mots = titre.to_s.gsub(/[«»"“”().,:;!?]/, " ").split.drop(1)
+    mots = mots.map { |m| m.sub(/\A[cdjlmnst]['’]/i, "") }.reject { |m| m.empty? || MOTS_VIDES.include?(m.downcase) }
+    cle = mots.first(2).join(" ")
+    cle = mots.first.to_s if cle.length > MOT_CLE_LONGUEUR.max
+    cle = cle[0, MOT_CLE_LONGUEUR.max]
+    cle.present? ? cle[0].upcase + cle[1..] : nil
+  end
+
   def champs_list
     return champs if champs.is_a?(Array) && champs.any?
     return ["Votre réponse"] if reponse?

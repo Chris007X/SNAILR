@@ -18,20 +18,30 @@ export default class extends Controller {
     "timer", "timerTime", "timerHint", "startButton", "doneButton", "stopButton", "closingPoints",
     "closingCheck", "closingTrophee", "closingMot", "closingBilan", "closingPiste", "closingText", "closingLink",
     "closingGain", "closingRecompenses", "closingProchain",
-    "helpButton", "helpPanel", "fiche", "ressources"
+    "helpButton", "helpPanel", "fiche", "ressources", "arrivee", "depart", "legende"
   ]
-  static values = { currentId: Number, dessin: Boolean }
+  static values = { currentId: Number, dessin: Boolean, apercu: Boolean, attente: Boolean, cle: String }
 
   static BUBBLE_KEY = "snailr_bulle_chemin"
   static EMAIL_KEY = "snailr_email_plus_tard"
   static TIMER_KEY = "snailr_minuteur"
   static LAST_DONE_KEY = "snailr_derniere_etape_at"
-  static DESSIN_KEY = "snailr_spirale_dessinee_"
-  static DESSIN_MS = 2400
+  // Le tracé de la spirale (30 octobre) : une horloge par spirale et par onglet, de l'attente du découpage à la spirale finie.
+  // 2,8 s, que la spirale attende l'IA (qui répond en deux à trois secondes) ou vienne du catalogue
+  static TRACE_KEY = "snailr_trace_"
+  static DESSIN_MS = 2800
+  // L'aperçu du parcours (30 octobre) : une fois par défi et par navigateur ; chaque étape reste allumée le temps de la lire
+  static APERCU_KEY = "snailr_apercu_vu_"
+  static APERCU_ETAPE_MS = 1600
+  static APERCU_ARRIVEE_MS = 2800
 
   connect() {
     this.steps = JSON.parse(this.containerTarget.dataset.steps || "[]")
     this.renderSpiral()
+    this.listenForResize()
+    // L'attente du découpage (30 octobre) : la même spirale, qui se trace, sans étapes à ouvrir ni actions
+    if (this.attenteValue) return
+    if (this.trace) this.debutAnimation()
     this.listenForPinch()
     this.listenForModals()
     if (this.steps.some(s => s.done)) this.maybeShowBubble()
@@ -228,6 +238,9 @@ export default class extends Controller {
 
   disconnect() {
     if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
+    this.apercuFini = true // on quitte la page : l'aperçu en cours s'arrête sans rien noter
+    this.resizeObserver?.disconnect()
+    if (this.resizeFrame) cancelAnimationFrame(this.resizeFrame)
     this.element.removeEventListener("show.bs.modal", this.onModalShow)
     this.element.removeEventListener("hidden.bs.modal", this.onModalHidden)
     const c = this.containerTarget
@@ -239,8 +252,27 @@ export default class extends Controller {
 
   // --- La spirale existante, inchangée : courbe logarithmique et un point par étape
 
+  // La zone change de taille (fenêtre, rotation, page qui s'élargit) : le trait et les points sont recalculés ensemble.
+  // Avant (30 octobre), le canvas s'étirait et les points restaient à leur ancienne place.
+  listenForResize() {
+    if (!("ResizeObserver" in window)) return
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this.resizeFrame) cancelAnimationFrame(this.resizeFrame)
+      this.resizeFrame = requestAnimationFrame(() => {
+        this.resizeFrame = null
+        const c = this.containerTarget
+        const [w, h] = this.renderedSize || [0, 0]
+        if (Math.abs(c.offsetWidth - w) > 1 || Math.abs(c.offsetHeight - h) > 1) this.renderSpiral()
+      })
+    })
+    this.resizeObserver.observe(this.containerTarget)
+  }
+
   renderSpiral() {
     const container = this.containerTarget
+    // Un nouveau tracé garde les étapes allumées par l'aperçu en cours
+    const allumees = [...container.querySelectorAll(".is-apercu-on, .is-apercu-vu")]
+      .map(el => [Number(el.dataset.stepId), el.classList.contains("is-apercu-on") ? "is-apercu-on" : "is-apercu-vu"])
     container.querySelectorAll(".fib-point").forEach(el => el.remove())
     if (this.drawFrame) cancelAnimationFrame(this.drawFrame)
 
@@ -256,6 +288,7 @@ export default class extends Controller {
       return
     }
     this.renderTries = 0
+    this.renderedSize = [W, H]
     canvas.width = W
     canvas.height = H
 
@@ -276,11 +309,14 @@ export default class extends Controller {
     }
 
     const dots = this.placePoints(pathSamples, cumLen)
+    allumees.forEach(([id, classe]) => this.dot(id)?.classList.add(classe))
 
-    // Un défi tout neuf (29 octobre) : la spirale se dessine du centre vers l'extérieur, les étapes apparaissent quand le trait
-    // les atteint, l'étape 1 en dernier. Une fois par défi et par onglet, jamais si la personne réduit les animations.
-    if (this.shouldDraw()) this.animateDraw(ctx, geo, cumLen, dots)
+    // Le tracé se choisit au premier dessin ; un redessin (la zone change de taille) reprend le tracé en cours au même point
+    if (!this.traceChoisie) { this.traceChoisie = true; this.trace = this.choisirTrace() }
+    if (this.trace) this.tracer(ctx, geo, cumLen, dots)
     else this.paintSpiral(ctx, geo, geo.stepsCount)
+    if (this.attenteValue && !this.trace) container.classList.add("is-respire")
+    if (!this.attenteValue) this.preparerApercu(!!this.trace)
   }
 
   spiralPoint(geo, i, scale) {
@@ -289,7 +325,8 @@ export default class extends Controller {
     return { x: geo.cx + r * Math.cos(geo.rotationOffset - t), y: geo.cy + r * Math.sin(geo.rotationOffset - t) }
   }
 
-  // Le halo et les deux traits (le principal et son écho plus fin), jusqu'à l'échantillon « upto »
+  // Le halo et les deux traits : le principal jusqu'à l'échantillon « upto », son écho plus fin en entier, dès le début,
+  // comme un guide que le trait suit en se traçant (30 octobre : l'attente et la spirale finie se dessinent pareil)
   paintSpiral(ctx, geo, upto) {
     ctx.clearRect(0, 0, geo.W, geo.H)
     const grd = ctx.createRadialGradient(geo.cx, geo.cy, 0, geo.cx, geo.cy, geo.W * 0.5)
@@ -302,9 +339,9 @@ export default class extends Controller {
     ctx.fillStyle = grd
     ctx.fillRect(0, 0, geo.W, geo.H)
 
-    ;[[1, 0.35, 1.2], [0.85, 0.12, 0.6]].forEach(([scale, opacity, lineWidth]) => {
+    ;[[1, 0.35, 1.2, upto], [0.85, 0.12, 0.6, geo.stepsCount]].forEach(([scale, opacity, lineWidth, jusqua]) => {
       ctx.beginPath()
-      for (let i = 0; i <= upto; i++) {
+      for (let i = 0; i <= jusqua; i++) {
         const { x, y } = this.spiralPoint(geo, i, scale)
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
       }
@@ -314,37 +351,79 @@ export default class extends Controller {
     })
   }
 
-  shouldDraw() {
-    if (!this.dessinValue || this.steps.length === 0) return false
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
-    const key = this.constructor.DESSIN_KEY + (this.steps[0]?.id || "")
-    try {
-      if (sessionStorage.getItem(key)) return false
-      sessionStorage.setItem(key, "1")
-    } catch (_) {}
-    return true
+  // --- Le tracé (30 octobre) : une seule horloge par spirale, de l'attente du découpage jusqu'à la spirale finie.
+  //     Pendant que l'IA réfléchit, pas de phrases : la spirale se trace en 2,8 s et ses cinq étapes éclosent quand le trait
+  //     les atteint, puis elle respire. Quand les étapes arrivent, la spirale finie reprend le même trait au même point et à la
+  //     même vitesse ; s'il était fini, l'aperçu des étapes part tout de suite. Rien ne repart du centre, rien ne saute.
+  //     Un défi du catalogue se trace pareil. Une fois par spirale et par onglet ; jamais si la personne réduit les animations.
+
+  choisirTrace() {
+    const etat = this.lireTrace()
+    // La spirale finie qui remplace l'attente reprend son horloge à son compte
+    if (!this.attenteValue && etat?.attente) this.noterTrace(etat.fini ? { fini: true } : { debut: etat.debut })
+    if (this.steps.length === 0 || etat?.fini || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null
+    if (!etat && !this.attenteValue && !this.dessinValue) return null
+    const debut = etat?.debut ?? Date.now()
+    if (!etat) this.noterTrace(this.attenteValue ? { debut, attente: true } : { debut })
+    return { t0: performance.now() - (Date.now() - debut), duree: this.constructor.DESSIN_MS }
   }
 
-  // Le trait avance à vitesse visuelle constante (par longueur, pas par angle), en ralentissant à la fin
-  animateDraw(ctx, geo, cumLen, dots) {
+  // La part du trait tracée à l'instant « now », de 0 à 1
+  fractionTracee(trace, now) {
+    return this.constructor.courbe(Math.min(1, Math.max(0, (now - trace.t0) / trace.duree)))
+  }
+
+  tracer(ctx, geo, cumLen, dots) {
+    const trace = this.trace
     const total = cumLen[cumLen.length - 1]
-    dots.forEach(d => d.classList.add("is-waiting"))
-    const start = performance.now()
-    const frame = (now) => {
-      const p = Math.min(1, (now - start) / this.constructor.DESSIN_MS)
-      const len = (1 - Math.pow(1 - p, 3)) * total
+    const jusqua = (f) => {
+      if (f >= 1) return geo.stepsCount
       let lo = 0, hi = cumLen.length - 1
       while (lo < hi - 1) {
         const mid = Math.floor((lo + hi) / 2)
-        cumLen[mid] < len ? lo = mid : hi = mid
+        cumLen[mid] < f * total ? lo = mid : hi = mid
       }
-      const upto = p >= 1 ? geo.stepsCount : hi
+      return hi
+    }
+    // Les points déjà atteints sont là d'emblée : après l'attente, ceux qu'on voyait ne disparaissent pas pour réapparaître
+    const atteint = jusqua(this.fractionTracee(trace, performance.now()))
+    dots.forEach(d => { if (Number(d.dataset.sample) > atteint) d.classList.add("is-waiting") })
+
+    const frame = (now) => {
+      const f = this.fractionTracee(trace, now)
+      const upto = jusqua(f)
       this.paintSpiral(ctx, geo, upto)
       dots.forEach(d => { if (Number(d.dataset.sample) <= upto) d.classList.remove("is-waiting") })
-      if (p < 1) this.drawFrame = requestAnimationFrame(frame)
-      else this.drawFrame = null
+      if (f < 1) { this.drawFrame = requestAnimationFrame(frame); return }
+      this.drawFrame = null
+      this.trace = null
+      this.noterTrace(this.attenteValue ? { attente: true, fini: true } : { fini: true })
+      // L'attente tracée en entier respire jusqu'à l'arrivée des étapes ; la spirale finie lance son aperçu, ou s'arrête là
+      if (this.attenteValue) { this.containerTarget.classList.add("is-respire"); return }
+      if (this.apresDessin) { const suite = this.apresDessin; this.apresDessin = null; suite() }
+      else this.finAnimation()
     }
-    this.drawFrame = requestAnimationFrame(frame)
+    // Une première image tout de suite : la spirale qui remplace l'attente est déjà tracée au même point
+    frame(performance.now())
+  }
+
+  lireTrace() {
+    try { return JSON.parse(sessionStorage.getItem(this.constructor.TRACE_KEY + this.cleValue) || "null") } catch (_) { return null }
+  }
+
+  noterTrace(etat) {
+    try { sessionStorage.setItem(this.constructor.TRACE_KEY + this.cleValue, JSON.stringify(etat)) } catch (_) {}
+  }
+
+  // cubic-bezier(0.35, 0, 0.25, 1) : lent au départ, vif au milieu, doux à l'arrivée
+  static courbe(x) {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    const bx = (t) => 3 * (1 - t) * (1 - t) * t * 0.35 + 3 * (1 - t) * t * t * 0.25 + t * t * t
+    let lo = 0, hi = 1
+    for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; bx(mid) < x ? lo = mid : hi = mid }
+    const t = (lo + hi) / 2
+    return 3 * (1 - t) * t * t + t * t * t
   }
 
   placePoints(pathSamples, cumLen) {
@@ -372,11 +451,15 @@ export default class extends Controller {
       dot.dataset.sample = hi
       dot.style.left = x + "px"
       dot.style.top = y + "px"
-      dot.setAttribute("data-bs-toggle", "modal")
-      dot.setAttribute("data-bs-target", `#stepModal-${step.id}`)
-      dot.setAttribute("role", "button")
-      dot.setAttribute("aria-label", `Étape ${step.position}`)
       dot.innerHTML = `<div class="point-ring">${step.position}</div>`
+      // Pendant l'attente, les points n'ouvrent rien : les étapes n'existent pas encore
+      if (this.attenteValue) dot.setAttribute("aria-hidden", "true")
+      else {
+        dot.setAttribute("data-bs-toggle", "modal")
+        dot.setAttribute("data-bs-target", `#stepModal-${step.id}`)
+        dot.setAttribute("role", "button")
+        dot.setAttribute("aria-label", step.mot_cle ? `Étape ${step.position} : ${step.mot_cle}` : `Étape ${step.position}`)
+      }
       container.appendChild(dot)
       return dot
     })
@@ -384,10 +467,157 @@ export default class extends Controller {
 
   // Où placer chaque étape sur le trait, en part de longueur depuis le centre.
   // Cinq étapes : 1 à gauche, 2 en haut, 3 en bas à droite, 4 en bas à gauche, 5 au centre (demande du 29 octobre).
-  // Même table que ApplicationHelper#loading_spiral, pour que l'attente se fonde dans la spirale.
+  // Même table que ApplicationHelper#loading_spiral (l'écran de bienvenue).
   static fractions(n) {
     if (n === 5) return [1, 0.75, 0.5, 0.4, 0]
     return Array.from({ length: n }, (_, i) => n > 1 ? (n - 1 - i) / (n - 1) : 0.5)
+  }
+
+  // --- L'aperçu du parcours (30 octobre, premier test utilisateur : on veut voir la finalité et les étapes avant d'agir).
+  //     Les étapes s'allument de 1 à 5 avec leur mot-clé, l'arrivée s'affiche, puis tout revient au 1, qui pulse en vert,
+  //     et une carte propose de commencer. Toucher la spirale passe l'aperçu. Pas de rose : le rose veut dire « fait ».
+
+  preparerApercu(dessine) {
+    if (!this.apercuValue || this.apercuPrepare || this.steps.length === 0) return
+    this.apercuPrepare = true
+    if (this.apercuDejaVu()) return
+    this.marquerApercuVu()
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { this.finirApercu(true); return }
+    this.debutAnimation()
+    if (dessine) this.apresDessin = () => this.lancerApercu()
+    else setTimeout(() => this.lancerApercu(), 300)
+  }
+
+  // L'animation de la spirale (tracé, aperçu des étapes, arrivée) : la jauge et son compteur s'effacent le temps qu'elle dure,
+  // et reviennent en fondu à la fin (30 octobre) ; le bouton « Revoir » aussi
+  debutAnimation() {
+    this.enAnimation = true
+    this.element.classList.add("is-anime")
+  }
+
+  finAnimation() {
+    this.enAnimation = false
+    this.element.classList.remove("is-anime")
+  }
+
+  // « Revoir l'animation » (30 octobre) : la spirale se retrace depuis le centre, puis les étapes s'allument de 1 à 5 et
+  // l'arrivée s'affiche, comme à la première visite ; un défi pas encore commencé retrouve sa carte « Prêt pour l'étape 1 ? »
+  rejouer() {
+    if (this.enAnimation) return
+    this.track("animation_rejouee", { etapes: this.steps.length, faites: this.steps.filter(s => s.done).length })
+    if (this.hasDepartTarget) this.departTarget.hidden = true
+    const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.element.closest(".device-screen")?.scrollTo({ top: 0, behavior: doux ? "smooth" : "auto" })
+    window.scrollTo({ top: 0, behavior: doux ? "smooth" : "auto" })
+    this.apercuFini = false
+    this.apercuRejoue = true
+    this.debutAnimation()
+    if (!doux) { this.finirApercu(true); return }
+    this.trace = { t0: performance.now(), duree: this.constructor.DESSIN_MS }
+    this.apresDessin = () => this.lancerApercu()
+    this.renderSpiral()
+  }
+
+  async lancerApercu() {
+    if (this.apercuFini) return
+    this.element.classList.add("is-apercu")
+    this.passerApercu = () => this.finirApercu(false)
+    this.containerTarget.addEventListener("click", this.passerApercu)
+
+    // Une seule légende sous la spirale, qui change d'étape en étape : au centre, les points sont trop serrés
+    // pour porter chacun son mot-clé sans se chevaucher (30 octobre)
+    const ordre = [...this.steps].sort((a, b) => a.position - b.position)
+    let precedent = null
+    for (const step of ordre) {
+      if (this.apercuFini) return
+      // Les points sont retrouvés par leur étape : un redessin de la spirale les remplace
+      if (precedent) this.dot(precedent)?.classList.replace("is-apercu-on", "is-apercu-vu")
+      precedent = step.id
+      this.dot(step.id)?.classList.add("is-apercu-on")
+      this.legende(`Étape ${step.position}`, step.mot_cle)
+      await this.wait(this.constructor.APERCU_ETAPE_MS)
+    }
+    if (this.apercuFini) return
+    if (this.hasLegendeTarget) this.legendeTarget.hidden = true
+    if (this.hasArriveeTarget) this.arriveeTarget.hidden = false
+    await this.wait(this.constructor.APERCU_ARRIVEE_MS)
+    this.finirApercu(true)
+  }
+
+  // Fin de l'aperçu, entier ou passé : retour au 1, la carte « Prêt pour l'étape 1 ? »
+  finirApercu(complet) {
+    if (this.apercuFini) return
+    this.apercuFini = true
+    if (this.passerApercu) this.containerTarget.removeEventListener("click", this.passerApercu)
+    this.element.classList.remove("is-apercu")
+    this.containerTarget.querySelectorAll(".is-apercu-on, .is-apercu-vu").forEach(d => d.classList.remove("is-apercu-on", "is-apercu-vu"))
+    if (this.hasLegendeTarget) this.legendeTarget.hidden = true
+    if (this.hasArriveeTarget) this.arriveeTarget.hidden = true
+    this.finAnimation()
+    if (this.hasDepartTarget) {
+      this.departTarget.hidden = false
+      // La carte arrive sous la spirale : on la fait venir à l'écran, doucement, en ne défilant que le nécessaire
+      // (au centre, le titre et le haut de la spirale passaient sous l'encoche)
+      const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      this.departTarget.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "nearest" })
+    }
+    this.track("apercu_vu", { complet: complet, etapes: this.steps.length, rejoue: !!this.apercuRejoue })
+  }
+
+  legende(numero, motCle) {
+    if (!this.hasLegendeTarget) return
+    const el = this.legendeTarget
+    el.innerHTML = `<span class="spiral-legende-num">${this.escape(numero)}</span>` + (motCle ? ` · ${this.escape(motCle)}` : "")
+    el.hidden = false
+    // Relance le fondu à chaque étape
+    el.classList.remove("is-nouvelle")
+    void el.offsetWidth
+    el.classList.add("is-nouvelle")
+  }
+
+  // « Je commence » : la fenêtre de l'étape en cours s'ouvre d'un coup, et la carte s'en va derrière elle
+  commencer() {
+    this.ouvrirDirectement(this.currentIdValue, () => { if (this.hasDepartTarget) this.departTarget.hidden = true })
+  }
+
+  // Ouvrir une étape sans transition (30 octobre) : la fenêtre paraît à l'image suivante, sans délai ni fondu, et dans
+  // cette même image la page derrière se range (« ranger ») et remonte sur la spirale. On passe de la carte à la fenêtre
+  // sans rien voir bouger entre les deux ; en se refermant, la fenêtre laisse la spirale, comme pour toute étape.
+  ouvrirDirectement(stepId, ranger) {
+    const modal = document.getElementById(`stepModal-${stepId}`)
+    const dot = this.dot(stepId)
+    if (!modal || !dot) { ranger(); return }
+
+    const racine = document.documentElement
+    racine.classList.add("ouverture-directe")
+    const fin = () => racine.classList.remove("ouverture-directe")
+    modal.addEventListener("shown.bs.modal", fin, { once: true })
+    setTimeout(fin, 1000) // au cas où la fenêtre ne s'ouvrirait pas
+
+    // Bootstrap affiche la fenêtre un instant après le toucher : la page se range au moment exact où elle devient visible,
+    // avant que l'écran se redessine
+    const guet = new MutationObserver(() => {
+      if (!modal.classList.contains("show")) return
+      guet.disconnect()
+      ranger()
+      this.remonter()
+    })
+    guet.observe(modal, { attributes: true, attributeFilter: ["class"] })
+    dot.click()
+  }
+
+  // Le haut de la page, d'un coup : dans le cadre de téléphone c'est l'écran qui défile, sinon la page
+  remonter() {
+    this.element.closest(".device-screen")?.scrollTo({ top: 0, behavior: "instant" })
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }
+
+  apercuDejaVu() {
+    try { return localStorage.getItem(this.constructor.APERCU_KEY + this.steps[0].id) === "1" } catch (_) { return false }
+  }
+
+  marquerApercuVu() {
+    try { localStorage.setItem(this.constructor.APERCU_KEY + this.steps[0].id, "1") } catch (_) {}
   }
 
   // --- Les actions de l'étape en cours vivent dans sa fenêtre (29 octobre) : toucher son point l'ouvre,
@@ -405,6 +635,8 @@ export default class extends Controller {
       if (!e.target.classList.contains("step-modal")) return
       if (this.actionsTarget.closest(".modal") === e.target) this.actionsHolderTarget.appendChild(this.actionsTarget)
       this.closeHelp()
+      // L'étape en cours ouverte en touchant son point plutôt que « Je commence » : la carte de départ s'en va à la fermeture
+      if (this.hasDepartTarget && Number(e.target.dataset.stepId) === this.currentIdValue) this.departTarget.hidden = true
     }
     this.element.addEventListener("show.bs.modal", this.onModalShow)
     this.element.addEventListener("hidden.bs.modal", this.onModalHidden)
@@ -746,6 +978,14 @@ export default class extends Controller {
   skipIntention() {
     this.intentionFormTarget.hidden = true
     this.maybeShowBubble()
+  }
+
+  // « Maintenant, c'est parti » (30 octobre) : pas de lieu ni de moment, la fenêtre de l'étape suivante s'ouvre tout de suite,
+  // comme en touchant son point. Pas de bulle « Voir tout le chemin » par-dessus.
+  maintenant() {
+    this.track("intention_maintenant", { etape_id: this.intentionStepId })
+    // Comme « Je commence » : la fenêtre s'ouvre d'un coup, le formulaire s'en va derrière elle
+    this.ouvrirDirectement(this.intentionStepId, () => { this.intentionFormTarget.hidden = true })
   }
 
   async saveIntention(event) {

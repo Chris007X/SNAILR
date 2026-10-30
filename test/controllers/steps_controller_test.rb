@@ -290,7 +290,9 @@ class StepsControllerTest < ActionDispatch::IntegrationTest
 
     get step_path(@steps[0])
     assert_response :success
-    assert_select ".loading-text", "Je redécoupe cette étape"
+    # L'attente : la sous-spirale se trace avec son horloge, sans phrases à l'écran (30 octobre)
+    assert_select ".spiral-loading .spiral-attente[data-spiral-cle-value=?]", "etape-#{@steps[0].id}"
+    assert_select ".spiral-loading .visually-hidden[role=status]", "Je redécoupe cette étape"
     assert_select "a", "Retour à la spirale"
 
     subs = (1..2).map { |n| @steps[0].substeps.create!(objective: @objective, position: n, title: "Sous-gamme numéro #{n}", duration_min: 5, kind: "action") }

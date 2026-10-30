@@ -81,9 +81,9 @@ module Indicators
     QUERIES.transform_values { |sql| ActiveRecord::Base.connection.select_value(sql) }
   end
 
-  # Le mode nuit (30 octobre) : les mêmes indicateurs, thème clair (par défaut) contre mode nuit choisi (users.theme_ui)
+  # Le mode nuit (30 octobre) : les mêmes indicateurs, mode nuit (par défaut) contre thème clair choisi (users.theme_ui)
   PERSONNES_THEME = <<~SQL.freeze
-    select count(*) from users where coalesce(theme_ui, 'clair') = :theme
+    select count(*) from users where coalesce(theme_ui, 'nuit') = :theme
   SQL
 
   RETOUR_7_JOURS_THEME = <<~SQL.freeze
@@ -91,7 +91,7 @@ module Indicators
       select e.user_id, min(e.created_at) as j0
       from events e
       join users u on u.id = e.user_id
-      where e.name = 'session_ouverte' and coalesce(u.theme_ui, 'clair') = :theme
+      where e.name = 'session_ouverte' and coalesce(u.theme_ui, 'nuit') = :theme
       group by e.user_id
     )
     select
@@ -114,7 +114,7 @@ module Indicators
       from steps s
       join objectives o on o.id = s.objective_id
       join users u on u.id = o.user_id
-      where s.parent_id is null and coalesce(u.theme_ui, 'clair') = :theme
+      where s.parent_id is null and coalesce(u.theme_ui, 'nuit') = :theme
     )
     select count(*) filter (where done_at is not null)::float / nullif(count(*), 0) as valeur
     from en_cours
@@ -125,7 +125,7 @@ module Indicators
     select percentile_cont(0.5) within group (order by (e.properties->>'duree_s')::int) as valeur
     from events e
     join users u on u.id = e.user_id
-    where e.name = 'session_fermee' and (e.properties->>'duree_s')::int > 5 and coalesce(u.theme_ui, 'clair') = :theme
+    where e.name = 'session_fermee' and (e.properties->>'duree_s')::int > 5 and coalesce(u.theme_ui, 'nuit') = :theme
   SQL
 
   QUERIES_THEME = {

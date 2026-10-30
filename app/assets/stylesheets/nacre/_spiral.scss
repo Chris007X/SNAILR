@@ -79,7 +79,7 @@
     color: $ink-soft;
     line-height: 1;
     transition: transform 0.25s ease, width 0.8s ease-out, height 0.8s ease-out,
-                background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+                background 0.3s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.5s ease;
 
     // L'onde qui part du point en cours : un anneau vert franc et un voile clair, bien visibles sur la nacre (29 octobre)
     &::after {
@@ -126,43 +126,13 @@
 }
 
 // Attente et échec du découpage
+// La spirale d'attente est dessinée par le même code que la spirale finie (30 octobre) : mêmes traits, mêmes points,
+// même place ; quand les étapes arrivent, le trait continue au lieu de repartir du centre
 .spiral-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-
-  .loading-spiral { width: 100%; height: 100%; display: block; overflow: visible; }
-
-  // Mêmes couleurs que le canvas de la spirale
-  .loading-path-faint { fill: none; stroke: rgba($pomme-sombre, 0.12); stroke-width: 0.6; }
-
-  // Le trait se trace en 10 s, la durée moyenne du découpage, puis respire jusqu'à l'arrivée de la spirale
-  .loading-path {
-    fill: none;
-    stroke: rgba($pomme-sombre, 0.35);
-    stroke-width: 1.2;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: draw-spiral 10s cubic-bezier(0.35, 0, 0.25, 1) forwards, breathe 2.4s ease-in-out 10s infinite;
-  }
-
-  // Les points ont la taille et le style de ceux de la spirale : 32 px, l'étape 1 à 52 px
-  .loading-dot {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pop-dot 0.5s ease-out forwards;
-
-    circle { fill: color-mix(in srgb, var(--lumiere) 85%, transparent); stroke: $line; stroke-width: 1.5; }
-    text { font-family: $font; font-size: 13px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
-
-    &.is-first {
-      circle { fill: var(--opaque); stroke: $accent; stroke-width: 2; }
-      text { font-size: 16px; fill: $accent; }
-    }
-  }
 
   .loading-text {
     font-size: 1.0625rem;
@@ -171,21 +141,36 @@
     text-align: center;
     min-height: 1.6em;
   }
-
-  .loading-sub { font-size: 0.875rem; color: $ink-soft; }
 }
-
-@keyframes draw-spiral { to { stroke-dashoffset: 0; } }
+.spiral-attente {
+  width: 100%;
+  .fib-point { cursor: default; pointer-events: none; }
+}
+// Le trait de l'attente, tracé en entier, respire jusqu'à l'arrivée des étapes
+#spiral-container.is-respire #spiral-canvas { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-@keyframes pop-dot {
-  0%   { opacity: 0; transform: scale(0.2); }
-  70%  { opacity: 1; transform: scale(1.2); }
-  100% { opacity: 1; transform: scale(1); }
+
+// Pendant l'animation de la spirale (tracé, aperçu des étapes, arrivée), la jauge et son compteur « 0 sur 5 étapes »
+// s'effacent (30 octobre) ; ils reviennent en fondu à la fin. Leur place reste réservée : rien ne bouge en dessous.
+.spiral-sous { position: relative; }
+.spiral-sous > .gauge { transition: opacity 0.6s ease, visibility 0.6s ease; }
+.spiral-wrap.is-anime .spiral-sous > .gauge { opacity: 0; visibility: hidden; transition: none; }
+
+// « Revoir l'animation » (30 octobre) : un petit bouton rond dans le coin de la spirale, absent pendant qu'elle s'anime
+.btn-round.spiral-rejouer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 7;
+  width: 36px;
+  height: 36px;
+  transition: opacity 0.4s ease, color 0.15s ease;
+  &:active { transform: scale(0.94); }
 }
+.spiral-wrap.is-anime .spiral-rejouer { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .spiral-loading .loading-path { stroke-dashoffset: 0; animation: none; }
-  .spiral-loading .loading-dot { opacity: 1; animation: none; }
+  #spiral-container.is-respire #spiral-canvas { animation: none; }
 }
 
 @keyframes spin-ring { to { transform: rotate(360deg); } }
@@ -242,6 +227,8 @@
   gap: 12px;
 
   .intention-title { font-size: 1.125rem; font-weight: 600; color: $ink; }
+  .intention-maintenant { width: 100%; }
+  .intention-ou { margin: 0; text-align: center; font-size: 0.875rem; color: $ink-soft; }
   .intention-fields { display: flex; flex-wrap: wrap; gap: 10px; }
 
   .intention-field {
@@ -565,4 +552,94 @@
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
   .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $accent; }
   .help-option-text { font-size: 0.9375rem; color: $ink-soft; line-height: 1.35; }
+}
+
+// L'aperçu du parcours (30 octobre, premier test utilisateur) : les étapes s'allument de 1 à 5 (une lueur verte, jamais
+// le rose, qui veut dire « fait ») avec une seule légende sous la spirale, puis l'arrivée, puis la carte de départ.
+// Pas de mot-clé sous chaque point : au centre, les points sont trop serrés et les mots se chevauchaient.
+// La légende (30 octobre) : sous la spirale, à la place de la jauge effacée, au-dessus de « Voir tout le chemin » ;
+// la spirale reste entièrement dégagée pendant l'aperçu
+.spiral-legende {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--fenetre-forte);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-family: $font;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: $ink;
+  pointer-events: none;
+  &.is-nouvelle { animation: apercu-legende 0.4s ease; }
+  .spiral-legende-num { color: $accent; font-weight: 700; }
+}
+@keyframes apercu-legende { from { opacity: 0; transform: translate(-50%, calc(-50% + 4px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+.spiral-wrap.is-apercu .fib-point { pointer-events: none; }
+.spiral-wrap.is-apercu #spiral-container { cursor: pointer; }
+// L'étape allumée brille ; celles déjà vues gardent un simple cercle vert. Rien ne grossit : au centre, ça se toucherait.
+.fib-point.is-apercu-on .point-ring {
+  border-color: $accent;
+  color: $accent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.fib-point.is-apercu-vu .point-ring { border-color: $accent; }
+
+.spiral-arrivee {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: 92%;
+  max-width: 22rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 18px;
+  text-align: center;
+  @include glass($radius-card);
+  background: var(--fenetre-forte); // opaque : rien de la spirale ne se lit au travers
+  position: absolute; // le style verre pose « relative » : la carte doit flotter sur la spirale
+  animation: apercu-arrivee 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  .spiral-arrivee-emoji { font-size: 2rem; line-height: 1.1; }
+  .spiral-arrivee-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
+  .spiral-arrivee-titre { font-family: $font-display; font-size: 1.125rem; font-weight: 700; color: $accent; line-height: 1.25; }
+  .spiral-arrivee-meta { font-size: 0.875rem; color: $ink-soft; }
+}
+@keyframes apercu-arrivee { from { opacity: 0; transform: translate(-50%, -44%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%); } }
+// Pendant l'arrivée, la spirale s'efface derrière la carte
+.spiral-stage:has(.spiral-arrivee:not([hidden])) .fib-point { opacity: 0.2; }
+// La carte de départ porte déjà « Voir tout le chemin » : le lien du bas se retire tant qu'elle est là
+.spiral-wrap:has(.apercu-depart:not([hidden])) > .btn-outline { display: none; }
+
+.apercu-depart {
+  gap: 6px;
+  // Quand l'écran la fait venir, la carte s'arrête au-dessus de la barre d'onglets, pas dessous
+  scroll-margin-bottom: calc(124px + env(safe-area-inset-bottom));
+  animation: apercu-arrivee-carte 0.4s ease;
+  .apercu-depart-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+}
+@keyframes apercu-arrivee-carte { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+// « Je commence » et « Maintenant, c'est parti » (30 octobre) : la fenêtre de l'étape s'ouvre d'un coup, sans délai, fondu
+// ni glissé ; la page derrière se range dans la même image. Elle se referme ensuite comme les autres, en fondu.
+html.ouverture-directe {
+  .modal, .modal-dialog, .modal-backdrop { transition: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral-arrivee, .apercu-depart { animation: none; }
 }
