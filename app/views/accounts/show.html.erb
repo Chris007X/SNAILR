@@ -37,6 +37,15 @@
         </label>
       <% end %>
 
+      <%# Le mode nuit (30 octobre) : fond noir mat, texte blanc ; clair par défaut %>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title">Mode nuit</span>
+          <span class="setting-hint">Fond noir et texte blanc, plus doux pour les yeux le soir.</span>
+        </span>
+        <%= f.check_box :theme_ui, { class: "switch", role: "switch", checked: current_user.theme_nuit? }, "nuit", "clair" %>
+      </label>
+
       <%= f.button "Enregistrer", type: :submit, class: "btn-primary settings-save" %>
     <% end %>
   </section>

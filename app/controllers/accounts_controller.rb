@@ -15,7 +15,7 @@ class AccountsController < ApplicationController
 
   def account_params
     # La variante ne se règle plus ici (29 octobre) : B par défaut, A pour une personne mineure ; ?version= reste pour les essais
-    permitted = params.expect(user: [:majeur, :offres_ok])
+    permitted = params.expect(user: [:majeur, :offres_ok, :theme_ui])
     # Jamais d'offres pour une personne mineure (US17)
     permitted[:offres_ok] = false unless permitted.fetch(:majeur, current_user.majeur? ? "1" : "0") == "1"
     permitted

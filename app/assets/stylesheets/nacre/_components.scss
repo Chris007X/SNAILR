@@ -30,7 +30,7 @@
   background: $lift-primary;
   -webkit-backdrop-filter: blur($glass-blur) saturate(1.3);
   backdrop-filter: blur($glass-blur) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid color-mix(in srgb, var(--lumiere) 35%, transparent);
   color: #FFFFFF;
   text-shadow: 0 1px 1px rgba(30, 60, 0, 0.35);
   box-shadow: $shadow-primary, $inset-primary;
@@ -41,7 +41,7 @@
     position: absolute;
     inset: 1px 1px 50% 1px;
     border-radius: #{$radius-l} #{$radius-l} 40% 40% #{'/'} #{$radius-l} #{$radius-l} 30% 30%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lumiere) 34%, transparent) 0%, color-mix(in srgb, var(--lumiere) 6%, transparent) 100%);
     pointer-events: none;
   }
 
@@ -57,7 +57,7 @@
   background: $lift-raised;
   box-shadow: $shadow-raised, $inset-raised;
 
-  &:hover { background: rgba(255, 255, 255, 0.9); color: $ink; }
+  &:hover { background: color-mix(in srgb, var(--lumiere) 90%, transparent); color: $ink; }
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
 }
 
@@ -90,7 +90,7 @@
   color: $ink-soft;
   cursor: pointer;
   background: $lift-raised;
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
   transition: color 0.15s ease, box-shadow 0.15s ease;
 
   svg { display: block; }
@@ -123,7 +123,7 @@
   box-shadow: $shadow-raised, $inset-raised;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 
-  &:hover { background: rgba(255, 255, 255, 0.9); }
+  &:hover { background: color-mix(in srgb, var(--lumiere) 90%, transparent); }
   &:active { transform: none; box-shadow: $inset-neu-sm; background: $nacre-bg; }
 
   &.is-selected,
@@ -181,7 +181,7 @@
   padding: 0 14px;
   border: 1px solid $line;
   border-radius: $radius-s;
-  background: rgba(255, 255, 255, 0.8);
+  background: color-mix(in srgb, var(--lumiere) 80%, transparent);
   font-family: $font;
   font-size: 1rem;
   color: $ink;
@@ -212,7 +212,7 @@
     resize: none;
     padding: 0;
 
-    &::placeholder { color: rgba(75, 71, 99, 0.6); }
+    &::placeholder { color: color-mix(in srgb, var(--ink-soft) 60%, transparent); }
     &:focus { outline: none; }
     &[aria-invalid="true"] { text-decoration: underline wavy $amber; }
   }
@@ -260,7 +260,7 @@
     -webkit-appearance: none;
     appearance: none;
 
-    &::placeholder { color: rgba(75, 71, 99, 0.6); }
+    &::placeholder { color: color-mix(in srgb, var(--ink-soft) 60%, transparent); }
     &::-webkit-search-cancel-button { -webkit-appearance: none; }
   }
 
@@ -290,8 +290,8 @@
 
   .search-results {
     @include glass($radius-card);
-    box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    background: rgba(255, 255, 255, 0.92);
+    box-shadow: $shadow-popup, inset 0 1px 0 color-mix(in srgb, var(--lumiere) 95%, transparent);
+    background: var(--fenetre);
     list-style: none;
     margin: 0;
     padding: 8px;
@@ -336,8 +336,8 @@
   color: $accent;
   text-decoration: none;
   background: $lift-raised;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--lumiere) 80%, transparent);
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
   transition: box-shadow 0.15s ease;
 
   &:hover { color: $accent; }
@@ -377,8 +377,8 @@
   height: 14px;
   border: none;
   border-radius: 7px;
-  background: #E4E7EF;
-  box-shadow: inset 3px 3px 6px rgba(141, 148, 182, 0.55), inset -3px -3px 6px rgba(255, 255, 255, 0.95);
+  background: var(--creux-fond);
+  box-shadow: inset 3px 3px 6px color-mix(in srgb, var(--ombre) 55%, transparent), inset -3px -3px 6px color-mix(in srgb, var(--lumiere) 95%, transparent);
   overflow: hidden;
 }
 
@@ -387,7 +387,7 @@
   height: 100%;
   border-radius: 7px;
   background: linear-gradient(180deg, $amber-light 0%, $amber 60%, $amber-deep 100%);
-  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(120, 10, 60, 0.25);
+  box-shadow: inset 0 2px 1px color-mix(in srgb, var(--lumiere) 45%, transparent), inset 0 -1px 1px rgba(120, 10, 60, 0.25);
   transition: width 0.6s ease-out;
 }
 
@@ -468,12 +468,12 @@
 
 // Fenêtre (Bootstrap) habillée en verre
 // Le texte ne repose jamais sur le verre seul : fond de secours presque opaque
-.modal-backdrop { --bs-backdrop-bg: #{$accent}; --bs-backdrop-opacity: 0.3; }
+.modal-backdrop { --bs-backdrop-bg: var(--voile); --bs-backdrop-opacity: var(--voile-opacite); }
 
 .modal-content {
   @include glass($radius-popup);
-  box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.92);
+  box-shadow: $shadow-popup, inset 0 1px 0 color-mix(in srgb, var(--lumiere) 95%, transparent);
+  background: var(--fenetre);
   padding: 8px;
   color: $ink;
 }
@@ -575,7 +575,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
   // À la souris, la carte s'attrape
   @media (hover: hover) and (pointer: fine) { cursor: grab; &.is-dragging { cursor: grabbing; } }
 
-  &.is-lifted { transform: scale(1.03); box-shadow: 18px 18px 40px rgba(141, 148, 182, 0.55), -6px -6px 16px rgba(255, 255, 255, 0.85), $neu-contour; }
+  &.is-lifted { transform: scale(1.03); box-shadow: 18px 18px 40px color-mix(in srgb, var(--ombre) 55%, transparent), -6px -6px 16px color-mix(in srgb, var(--lumiere) 85%, transparent), $neu-contour; }
   &.is-ghost { opacity: 0.35; box-shadow: $inset-neu; }
   &.is-dragging { opacity: 0.95; }
 }
@@ -635,14 +635,14 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
     backdrop-filter: none;
     color: $ink-soft;
 
-    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+    &:hover { background: color-mix(in srgb, var(--ombre) 12%, transparent); color: $ink; }
   }
 
   .objective-more {
     position: relative;
     margin-left: auto;
 
-    &[open] .objective-more-toggle { background: rgba(141, 148, 182, 0.14); color: $ink; }
+    &[open] .objective-more-toggle { background: color-mix(in srgb, var(--ombre) 14%, transparent); color: $ink; }
   }
 
   .objective-more-toggle {
@@ -657,7 +657,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
     list-style: none;
 
     &::-webkit-details-marker { display: none; }
-    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+    &:hover { background: color-mix(in srgb, var(--ombre) 12%, transparent); color: $ink; }
   }
 
   // Le menu s'ouvre au-dessus du bouton, aligné à droite
@@ -669,7 +669,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
     min-width: 190px;
     padding: 6px;
     border-radius: $radius-m;
-    background: #FFFFFF; // opaque : rien de la carte ne se lit au travers
+    background: var(--opaque); // opaque : rien de la carte ne se lit au travers
     box-shadow: $shadow-popup;
 
     form { display: block; }
@@ -689,7 +689,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
     text-align: left;
     cursor: pointer;
 
-    &:hover { background: rgba(141, 148, 182, 0.12); color: $ink; }
+    &:hover { background: color-mix(in srgb, var(--ombre) 12%, transparent); color: $ink; }
   }
   .btn-share[aria-pressed="true"] { background: $accent; border-color: $accent; color: #FFFFFF; }
   .btn-icon { position: relative; width: 48px; padding: 0; justify-content: center; }
@@ -725,7 +725,7 @@ html.is-sorting, html.is-sorting .device-screen { scroll-snap-type: none !import
   gap: 0;
 
   li { list-style: none; }
-  li + li { border-top: 1px solid rgba(138, 132, 163, 0.18); }
+  li + li { border-top: 1px solid color-mix(in srgb, var(--separateur) 18%, transparent); }
 
   .explorer-item {
     @extend %button-base;
@@ -812,9 +812,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     flex-direction: column;
     padding: 18px 16px 20px;
     border-radius: 28px;
-    background: linear-gradient(145deg, #F5F7FB 0%, #E9ECF3 100%);
-    box-shadow: 18px 18px 38px rgba(141, 148, 182, 0.45), -6px -6px 18px rgba(255, 255, 255, 0.85), $neu-contour,
-                inset 2px 2px 0 rgba(255, 255, 255, 0.8), inset -2px -3px 0 rgba(141, 148, 182, 0.14);
+    background: var(--carte-idees);
+    box-shadow: 18px 18px 38px color-mix(in srgb, var(--ombre) 45%, transparent), -6px -6px 18px color-mix(in srgb, var(--lumiere) 85%, transparent), $neu-contour,
+                inset 2px 2px 0 color-mix(in srgb, var(--lumiere) 80%, transparent), inset -2px -3px 0 color-mix(in srgb, var(--ombre) 14%, transparent);
   }
 
   // Le logo seul, centré dans l'espace libre du haut (29 octobre) ; le bloc central prend le reste, un peu au-dessus du milieu
@@ -892,7 +892,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       -webkit-appearance: none;
       appearance: none;
 
-      &::placeholder { color: rgba(75, 71, 99, 0.55); }
+      &::placeholder { color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
       &::-webkit-search-cancel-button { -webkit-appearance: none; }
     }
 
@@ -907,21 +907,21 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       border: none;
       background: transparent;
       // Plus discret (29 octobre) : le micro en transparence, pleinement visible quand il enregistre
-      color: rgba(31, 27, 51, 0.38);
+      color: color-mix(in srgb, var(--ink) 38%, transparent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
 
-      &:hover { background: rgba($pomme-sombre, 0.08); color: rgba(31, 27, 51, 0.6); }
+      &:hover { background: rgba($pomme-sombre, 0.08); color: color-mix(in srgb, var(--ink) 60%, transparent); }
       &.is-recording { background: $amber; color: #FFFFFF; }
     }
 
     // Les suggestions flottent sous le champ, par-dessus la suite de la page ; le tri en haut, la liste défile dessous (30 octobre)
     .search-panel {
       @include glass($radius-card);
-      box-shadow: $shadow-popup, inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      background: rgba(255, 255, 255, 0.96);
+      box-shadow: $shadow-popup, inset 0 1px 0 color-mix(in srgb, var(--lumiere) 95%, transparent);
+      background: var(--fenetre-forte);
       position: absolute;
       left: 0;
       right: 0;
@@ -939,7 +939,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       flex-wrap: wrap;
       gap: 6px;
       padding: 2px 2px 8px;
-      border-bottom: 1px solid rgba(141, 148, 182, 0.2);
+      border-bottom: 1px solid color-mix(in srgb, var(--ombre) 20%, transparent);
 
       &[hidden] { display: none; }
     }
@@ -948,7 +948,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
       flex: 0 0 auto;
       padding: 7px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(141, 148, 182, 0.28);
+      border: 1px solid color-mix(in srgb, var(--ombre) 28%, transparent);
       background: transparent;
       font-family: $font;
       font-size: 0.875rem;
@@ -1015,14 +1015,14 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     // Un léger relief (29 octobre), bien moins marqué que la carte : petite ombre en bas à droite, lumière en haut à gauche ;
     // touchée, la catégorie s'enfonce. Choisie, elle reste violette.
     .chip:not(.is-selected) {
-      background: linear-gradient(145deg, #F8F9FC 0%, #ECEFF5 100%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: var(--puce);
+      border: 1px solid color-mix(in srgb, var(--lumiere) 70%, transparent);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
-      box-shadow: 3px 3px 8px rgba(141, 148, 182, 0.36), -3px -3px 8px rgba(255, 255, 255, 0.95);
+      box-shadow: 3px 3px 8px color-mix(in srgb, var(--ombre) 36%, transparent), -3px -3px 8px color-mix(in srgb, var(--lumiere) 95%, transparent);
 
-      &:hover { background: linear-gradient(145deg, #FBFCFE 0%, #EEF1F6 100%); }
-      &:active { background: #E7EAF2; box-shadow: inset 2px 2px 5px rgba(141, 148, 182, 0.35), inset -2px -2px 5px #FFFFFF; }
+      &:hover { background: var(--puce-survol); }
+      &:active { background: var(--puce-active); box-shadow: inset 2px 2px 5px color-mix(in srgb, var(--ombre) 35%, transparent), inset -2px -2px 5px var(--reflet); }
     }
   }
 }
@@ -1107,7 +1107,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     border-radius: 50%;
     flex-shrink: 0;
     border: 1.5px solid $line;
-    background: rgba(255, 255, 255, 0.8);
+    background: color-mix(in srgb, var(--lumiere) 80%, transparent);
     font-weight: 700;
     color: $ink-soft;
   }
@@ -1190,7 +1190,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
     color: $ink-soft;
     text-decoration: none;
 
-    &.is-active { color: $accent; background: $lift-raised; box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF; }
+    &.is-active { color: $accent; background: $lift-raised; box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet); }
   }
 }
 
@@ -1248,7 +1248,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 0.9375rem; font-weight: 600;
   color: $accent;
   text-decoration: none;
   background: $lift-raised;
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
 
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
 }
@@ -1382,7 +1382,7 @@ details.explorer-block {
   font-weight: 700;
   color: #FFFFFF;
   background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 62%, white) 0%, var(--brand) 100%);
-  box-shadow: 6px 6px 14px color-mix(in srgb, var(--brand) 35%, transparent), -4px -4px 12px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: 6px 6px 14px color-mix(in srgb, var(--brand) 35%, transparent), -4px -4px 12px color-mix(in srgb, var(--lumiere) 85%, transparent), inset 0 1px 0 color-mix(in srgb, var(--lumiere) 50%, transparent);
 
   &--small { width: 44px; height: 44px; font-size: 1.125rem; border-radius: 14px; }
 
@@ -1479,7 +1479,7 @@ details.explorer-block {
   .welcome-dot {
     circle { fill: $surface; stroke: $line; stroke-width: 1.5; }
     text { font-family: $font; font-size: 12px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
-    &.is-first { circle { fill: #FFFFFF; stroke: $accent; stroke-width: 2; } text { font-size: 15px; fill: $accent; } }
+    &.is-first { circle { fill: var(--opaque); stroke: $accent; stroke-width: 2; } text { font-size: 15px; fill: $accent; } }
   }
   .welcome-text { font-size: 1.125rem; font-weight: 600; color: $ink; line-height: 1.45; max-width: 30ch; }
   .welcome-why { max-width: 32ch; }
@@ -1507,7 +1507,7 @@ details.explorer-block {
   color: $ink-soft;
   text-decoration: none;
   background: $lift-raised;
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
 
   strong { color: $ink; }
   &:active { box-shadow: $inset-neu-sm; }
@@ -1532,7 +1532,7 @@ details.explorer-block {
   position: relative;
   width: 24px;
   height: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid color-mix(in srgb, var(--lumiere) 85%, transparent);
 
   svg { width: 12px; height: 12px; }
   // Une zone de toucher un peu plus large, vers le haut et la droite seulement : la pastille reste un lien
@@ -1549,7 +1549,7 @@ details.explorer-block {
 .progress-note { font-size: 0.875rem; line-height: 1.45; color: $ink-soft; margin: 6px 0 0; }
 
 .defis-soutenus { gap: 8px; margin-top: 6px; }
-.defi-soutenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgba(138, 132, 163, 0.18); }
+.defi-soutenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--separateur) 18%, transparent); }
 .defi-soutenu-titre { font-size: 1rem; color: $ink; flex: 1 1 auto; min-width: 0; }
 .defi-soutenu form { flex-shrink: 0; }
 .defi-etat { font-size: 0.9375rem; font-weight: 700; color: $ink-soft; white-space: nowrap; &.is-done { color: $amber; } }
@@ -1595,7 +1595,7 @@ details.explorer-block {
   justify-content: space-between;
   gap: 16px;
   padding: 16px 0;
-  border-bottom: 1px solid rgba(138, 132, 163, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--separateur) 20%, transparent);
   cursor: pointer;
 
   .setting-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1626,7 +1626,7 @@ details.explorer-block {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #FFFFFF;
+    background: var(--opaque);
     box-shadow: 0 2px 6px rgba($pomme-sombre, 0.28);
     transition: transform 0.2s ease;
   }

@@ -1,19 +1,21 @@
 // Design system « Nacre » (planche A de la maquette Figma, 28 octobre 2026)
 // Blanc cassé nacré, verre clair, lumière douce. Polices Sora et Manrope.
 
-$nacre-bg: #EDEFF5;        // fond de page (29 octobre : nacre froide, pour que le relief se lise), base des contrastes
-$surface: #F2F4F9;         // surface des éléments en relief, à peine plus claire que le fond
-$ink: #1F1B33;             // texte principal, 15,2:1 sur le fond
-$ink-soft: #4B4763;        // texte secondaire, 8,0:1
+// Fond, texte, accent et relief sont des variables CSS (30 octobre) : le mode nuit (fond noir mat,
+// texte blanc, choisi dans Compte) les redéfinit sous html.theme-nuit, voir _themes.scss. Les valeurs claires y sont celles d'avant.
+$nacre-bg: var(--nacre-bg); // fond de page (29 octobre : nacre froide, pour que le relief se lise), base des contrastes
+$surface: var(--surface);  // surface des éléments en relief, à peine plus claire que le fond
+$ink: var(--ink);          // texte principal, 15,2:1 sur le fond
+$ink-soft: var(--ink-soft); // texte secondaire, 8,0:1
 // Vert pomme (29 octobre, à la place de l'indigo) : un dégradé clair à soutenu pour les boutons, un vert foncé pour le texte
 $pomme-clair: #B4E05A;     // haut des dégradés
 $pomme: #86C232;           // milieu des dégradés
 $pomme-sombre: #5F9B16;    // bas des dégradés, teinte des ombres colorées
-$accent: #3F6E0A;          // textes d'accent, liens, anneau de focus : vert pomme foncé, 5,3:1 sur le fond
+$accent: var(--accent);    // textes d'accent, liens, anneau de focus : vert pomme foncé, 5,3:1 sur le fond
 $amber: #F0268A;           // jauge, progression, points faits : rose vif (29 octobre), 3,9:1 en blanc dessus, réservé aux grands aplats
 $amber-light: #FF6FB7;     // haut des dégradés roses
 $amber-deep: #B8125F;      // bas des dégradés et ombres
-$line: #8A8D96;            // bords, jauge, 3,2:1 (gris neutre, 29 octobre)
+$line: var(--line);        // bords, jauge, 3,2:1 (gris neutre, 29 octobre)
 
 $glass-bg: rgba(255, 255, 255, 0.62);
 $glass-border: rgba(255, 255, 255, 0.85);
@@ -23,27 +25,27 @@ $glass-blur: 12px;
 // surfaces de la couleur du fond, états enfoncés en creux.
 // 30 octobre : la lueur blanche du haut à gauche est plus courte et plus douce (elle blanchissait la marge et effaçait
 // le bord gauche des cartes) ; un contour fin et une ombre de contact dessinent chaque bord, sur les quatre côtés.
-$neu-dark: rgba(141, 148, 182, 0.42);
-$neu-light: rgba(255, 255, 255, 0.8);
-$neu-contour: 0 0 0 1px rgba(141, 148, 182, 0.1), 0 1px 3px rgba(141, 148, 182, 0.2);
+$neu-dark: var(--neu-dark);
+$neu-light: var(--neu-light);
+$neu-contour: 0 0 0 1px var(--contour), 0 1px 3px var(--contour-ombre);
 $shadow-neu: 10px 10px 24px $neu-dark, -5px -5px 14px $neu-light, $neu-contour;
 $shadow-neu-sm: 6px 6px 14px $neu-dark, -3px -3px 9px $neu-light, $neu-contour;
-$shadow-neu-xs: 3px 3px 8px $neu-dark, -2px -2px 6px $neu-light, 0 0 0 1px rgba(141, 148, 182, 0.08);
-$inset-neu: inset 6px 6px 12px rgba(141, 148, 182, 0.32), inset -6px -6px 12px rgba(255, 255, 255, 0.9);
-$inset-neu-sm: inset 3px 3px 7px rgba(141, 148, 182, 0.32), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+$shadow-neu-xs: 3px 3px 8px $neu-dark, -2px -2px 6px $neu-light, 0 0 0 1px var(--contour);
+$inset-neu: inset 6px 6px 12px var(--creux-sombre), inset -6px -6px 12px var(--creux-clair);
+$inset-neu-sm: inset 3px 3px 7px var(--creux-sombre), inset -3px -3px 7px var(--creux-clair);
 
 $shadow-glass: $shadow-neu;
-$shadow-primary: 8px 8px 20px rgba($pomme-sombre, 0.38), -6px -6px 16px rgba(255, 255, 255, 0.85);
-$shadow-popup: 14px 14px 36px rgba(141, 148, 182, 0.5), -6px -6px 18px rgba(255, 255, 255, 0.85), $neu-contour;
-$shadow-chip: 6px 6px 14px rgba($pomme-sombre, 0.30), -4px -4px 12px rgba(255, 255, 255, 0.85);
+$shadow-primary: 8px 8px 20px rgba($pomme-sombre, 0.38), -6px -6px 16px var(--neu-light);
+$shadow-popup: 14px 14px 36px var(--ombre-popup), -6px -6px 18px var(--neu-light), $neu-contour;
+$shadow-chip: 6px 6px 14px rgba($pomme-sombre, 0.30), -4px -4px 12px var(--neu-light);
 
 $lift-primary: linear-gradient(135deg, $pomme-clair 0%, $pomme 50%, $pomme-sombre 100%);
 // Le dégradé des grands titres (défi, accueil, palier) : du vert foncé au vert pomme clair
 $titre-degrade: linear-gradient(100deg, $accent 0%, #6FAE1F 60%, #96CF3E 100%);
 $inset-primary: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(31, 27, 51, 0.16);
 $shadow-raised: $shadow-neu-sm;
-$inset-raised: inset 0 1px 0 rgba(255, 255, 255, 1);
-$lift-raised: linear-gradient(135deg, #FAFBFE 0%, $surface 100%);
+$inset-raised: inset 0 1px 0 var(--reflet);
+$lift-raised: linear-gradient(135deg, var(--relief-haut) 0%, $surface 100%);
 
 $radius-s: 12px;
 $radius-m: 20px;
@@ -59,12 +61,12 @@ $font-display: "Sora", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
 @mixin glass($radius: $radius-card) {
   position: relative;
   // Une surface un rien plus claire que le fond (30 octobre) : la carte se détache aussi par sa couleur
-  background: rgba(247, 248, 252, 0.92);
+  background: var(--verre);
   -webkit-backdrop-filter: blur($glass-blur);
   backdrop-filter: blur($glass-blur);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--verre-bord);
   border-radius: $radius;
-  box-shadow: $shadow-neu, inset 0 1px 0 rgba(255, 255, 255, 1);
+  box-shadow: $shadow-neu, inset 0 1px 0 var(--reflet);
 }
 
 // Creux : un champ ou une piste enfoncés dans la surface

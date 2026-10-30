@@ -66,13 +66,13 @@
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid color-mix(in srgb, var(--lumiere) 80%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     background: $lift-raised;
-    box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+    box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
     font-family: $font;
     font-size: 0.8125rem;
     font-weight: 700;
@@ -105,7 +105,7 @@
     border: 2px solid $accent;
     background: $lift-raised;
     color: $accent;
-    box-shadow: $shadow-neu-sm, inset 0 1px 0 #FFFFFF;
+    box-shadow: $shadow-neu-sm, inset 0 1px 0 var(--reflet);
 
     &::after { opacity: 1; animation: pulse-ring 2.4s ease-out infinite; }
   }
@@ -113,9 +113,9 @@
   // Les étapes faites : remplies d'ambre, jamais retirées
   &.done .point-ring {
     background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
-    border-color: rgba(255, 255, 255, 0.5);
+    border-color: color-mix(in srgb, var(--lumiere) 50%, transparent);
     color: #FFFFFF;
-    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.8);
+    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px color-mix(in srgb, var(--lumiere) 80%, transparent);
   }
 }
 
@@ -155,11 +155,11 @@
     transform-origin: center;
     animation: pop-dot 0.5s ease-out forwards;
 
-    circle { fill: rgba(255, 255, 255, 0.85); stroke: $line; stroke-width: 1.5; }
+    circle { fill: color-mix(in srgb, var(--lumiere) 85%, transparent); stroke: $line; stroke-width: 1.5; }
     text { font-family: $font; font-size: 13px; font-weight: 700; fill: $ink-soft; text-anchor: middle; }
 
     &.is-first {
-      circle { fill: #FFFFFF; stroke: $accent; stroke-width: 2; }
+      circle { fill: var(--opaque); stroke: $accent; stroke-width: 2; }
       text { font-size: 16px; fill: $accent; }
     }
   }
@@ -258,7 +258,7 @@
       padding: 8px 12px;
       border: 1px solid $line;
       border-radius: $radius-s;
-      background: rgba(255, 255, 255, 0.8);
+      background: color-mix(in srgb, var(--lumiere) 80%, transparent);
       font-family: $font;
       font-size: 1rem;
       font-weight: 400;
@@ -336,7 +336,7 @@
       padding: 8px 12px;
       border: 1px solid $line;
       border-radius: $radius-s;
-      background: rgba(255, 255, 255, 0.85);
+      background: color-mix(in srgb, var(--lumiere) 85%, transparent);
       font-family: $font;
       font-size: 1.0625rem;
       font-weight: 400;
@@ -344,7 +344,7 @@
       color: $ink;
       resize: vertical;
 
-      &[readonly] { background: rgba(255, 255, 255, 0.5); }
+      &[readonly] { background: color-mix(in srgb, var(--lumiere) 50%, transparent); }
     }
   }
 
@@ -470,7 +470,7 @@
     font-weight: 700;
     color: #FFFFFF;
     background: linear-gradient(135deg, $amber-light 0%, $amber 100%);
-    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px rgba(255, 255, 255, 0.8);
+    box-shadow: 4px 4px 10px rgba(240, 38, 138, 0.35), -3px -3px 8px color-mix(in srgb, var(--lumiere) 80%, transparent);
   }
 
   .spiral-closing-points { font-family: $font-display; font-size: 1.25rem; font-weight: 700; color: $amber; }
@@ -553,14 +553,14 @@
   gap: 2px;
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid color-mix(in srgb, var(--lumiere) 80%, transparent);
   border-radius: 16px;
   text-align: left;
   text-decoration: none;
   font-family: $font;
   cursor: pointer;
   background: $lift-raised;
-  box-shadow: $shadow-neu-xs, inset 0 1px 0 #FFFFFF;
+  box-shadow: $shadow-neu-xs, inset 0 1px 0 var(--reflet);
 
   &:active { box-shadow: $inset-neu-sm; background: $nacre-bg; }
   .help-option-title { font-size: 1.0625rem; font-weight: 700; color: $accent; }

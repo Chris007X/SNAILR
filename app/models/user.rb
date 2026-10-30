@@ -37,6 +37,9 @@ class User < ApplicationRecord
   validates :display_name, presence: true, unless: :anonymous?
   validates :total_xp, numericality: { greater_than_or_equal_to: 0 }
   validates :variante, inclusion: { in: VARIANTS = %w[A B].freeze }
+  # Le thème d'interface (30 octobre) : « clair », par défaut, ou « nuit » (fond noir mat, texte blanc), choisi dans Compte
+  THEMES_UI = %w[clair nuit].freeze
+  validates :theme_ui, inclusion: { in: THEMES_UI }, allow_nil: true
 
   def anonymous?
     anonymous_token.present?
@@ -54,6 +57,15 @@ class User < ApplicationRecord
 
   def variant_b?
     variant == "B"
+  end
+
+  # Le thème servi : clair tant que la personne n'a pas choisi le mode nuit
+  def theme
+    theme_ui.presence || "clair"
+  end
+
+  def theme_nuit?
+    theme_ui == "nuit"
   end
 
   protected

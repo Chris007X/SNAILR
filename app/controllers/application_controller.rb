@@ -5,13 +5,14 @@ class ApplicationController < ActionController::Base
   # Pas de compte obligatoire : chaque visiteur reçoit un identifiant anonyme à sa première visite.
   before_action :ensure_visitor, unless: :devise_controller?
   before_action :apply_variant_param, unless: :devise_controller?
+  before_action :apply_theme_ui, unless: :devise_controller?
   before_action :track_session, unless: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :tracking_session, :current_variant
+  helper_method :tracking_session, :current_variant, :theme_nuit?
 
   ANONYMOUS_COOKIE = :snailr_uid
   SESSION_GAP = 30.minutes
@@ -49,6 +50,17 @@ class ApplicationController < ActionController::Base
     current_user.update(variante: wanted)
   end
 
+  # Le mode nuit (30 octobre) : choisi dans Compte, clair par défaut ; « ?theme=nuit » ou « ?theme=clair » dans l'adresse
+  # le règle aussi, pour tester ou présenter.
+  def apply_theme_ui
+    voulu = params[:theme].to_s.downcase
+    current_user.update_column(:theme_ui, voulu) if User::THEMES_UI.include?(voulu) && voulu != current_user.theme_ui
+  end
+
+  def theme_nuit?
+    current_user&.theme_nuit? || false
+  end
+
   # Une session s'ouvre à la première requête, ou après 30 minutes sans activité (US06).
   def track_session
     last_seen = session[:snailr_last_seen_at]
@@ -57,7 +69,7 @@ class ApplicationController < ActionController::Base
     if last_seen.nil? || Time.at(last_seen) < SESSION_GAP.ago
       session[:snailr_session_id] = SecureRandom.hex(8)
       session[:snailr_session_started_at] = now
-      Event.track(current_user, "session_ouverte", session_id: session[:snailr_session_id], variante: current_variant)
+      Event.track(current_user, "session_ouverte", session_id: session[:snailr_session_id], variante: current_variant, theme: current_user.theme)
     end
 
     session[:snailr_last_seen_at] = now
