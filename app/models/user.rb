@@ -68,6 +68,32 @@ class User < ApplicationRecord
     theme_ui == "nuit"
   end
 
+  # L'inscription (30 octobre) : le visiteur anonyme devient un compte, le même enregistrement, avec tout son chemin
+  def inscrire(prenom:, email:, password:, nouvelles_ok: false, source: nil)
+    jeton = anonymous_token
+    assign_attributes(first_name: prenom.to_s.strip, display_name: prenom.to_s.strip, email: email.to_s.strip.downcase,
+                      password: password, anonymous_token: nil, inscrit_at: Time.current, source_inscription: source.presence,
+                      nouvelles_ok: nouvelles_ok, nouvelles_ok_at: (nouvelles_ok ? Time.current : nil))
+    return true if save
+
+    self.anonymous_token = jeton # l'inscription a échoué : la personne reste le visiteur qu'elle était
+    false
+  end
+
+  # Connexion sur un appareil où la personne avait commencé sans compte : ses défis et son historique rejoignent le compte.
+  # Un seul défi principal par personne : celui du compte reste principal s'il en a un.
+  def rattacher!(anonyme)
+    return if anonyme.nil? || anonyme == self || !anonyme.anonymous?
+
+    transaction do
+      anonyme.objectives.update_all(principal: false) if objectives.principal.exists?
+      anonyme.objectives.update_all(user_id: id)
+      anonyme.events.update_all(user_id: id)
+      update!(total_xp: total_xp.to_i + anonyme.total_xp.to_i, majeur: majeur? || anonyme.majeur?,
+              theme_ui: theme_ui || anonyme.theme_ui, onboarded_at: onboarded_at || anonyme.onboarded_at)
+    end
+  end
+
   protected
 
   def password_required?

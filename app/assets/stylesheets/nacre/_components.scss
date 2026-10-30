@@ -1649,3 +1649,32 @@ details.explorer-block {
   background: $nacre-bg;
   box-shadow: $inset-neu-sm;
 }
+
+// Les écrans de compte (30 octobre) : inscription, connexion, mot de passe oublié ; des champs en creux, un seul bouton
+.auth-intro { font-size: 1.0625rem; color: $ink-soft; line-height: 1.5; }
+.auth-card { gap: 16px; }
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  color: $ink;
+
+  input[type="text"], input[type="email"], input[type="password"] {
+    @include sunken($radius-m);
+    width: 100%;
+    min-height: $touch;
+    padding: 0 16px;
+    font: inherit;
+    font-weight: 500;
+    color: $ink;
+
+    &::placeholder { color: color-mix(in srgb, var(--ink-soft) 60%, transparent); }
+    &:focus { outline: 2px solid $accent; outline-offset: 2px; }
+  }
+}
+.auth-hint { font-size: 0.875rem; font-weight: 500; color: $ink-soft; }
+.auth-errors { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.auth-remember { display: flex; align-items: center; gap: 10px; font-weight: 500; color: $ink-soft; }
+.auth-switch { text-align: center; color: $ink-soft; a { color: $accent; font-weight: 700; } }
+.auth-links { display: flex; justify-content: center; a { color: $accent; font-weight: 600; } }

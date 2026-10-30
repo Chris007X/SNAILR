@@ -14,6 +14,25 @@
     <p class="notice account-notice" role="status"><%= notice %></p>
   <% end %>
 
+  <%# Le compte (30 octobre) : le créer garde le chemin et le fait suivre d'un appareil à l'autre %>
+  <section class="account-section" aria-labelledby="compte-title">
+    <h2 class="screen-kicker" id="compte-title">Votre compte</h2>
+    <% if current_user.anonymous? %>
+      <div class="card account-invite">
+        <p class="card-title">Gardez votre chemin</p>
+        <p class="card-text">Créez votre compte : vos défis vous suivent sur tous vos appareils, et rien ne se perd.</p>
+        <%= link_to "Créer mon compte", new_user_registration_path(depuis: "compte"), class: "btn-primary" %>
+        <p class="auth-switch">Déjà un compte ? <%= link_to "Se connecter", new_user_session_path %></p>
+      </div>
+    <% else %>
+      <div class="card account-identity">
+        <p class="card-title"><%= current_user.first_name.presence || current_user.display_name %></p>
+        <p class="card-text"><%= current_user.email %></p>
+        <%= button_to "Se déconnecter", destroy_user_session_path, method: :delete, class: "btn-text", form: { data: { turbo: false } } %>
+      </div>
+    <% end %>
+  </section>
+
   <section class="account-section" aria-labelledby="reglages-title">
     <h2 class="screen-kicker" id="reglages-title">Réglages</h2>
     <%= form_with model: current_user, url: compte_path, method: :patch, class: "card settings-card" do |f| %>
@@ -34,6 +53,17 @@
             <span class="setting-hint">Les cadeaux des marques, débloqués quand vous terminez un défi qu'elles soutiennent. Rien n'est jamais inventé.</span>
           </span>
           <%= f.check_box :offres_ok, class: "switch", role: "switch" %>
+        </label>
+      <% end %>
+
+      <%# Les nouvelles par e-mail (30 octobre) : pour une personne inscrite, l'accord se donne et se retire ici %>
+      <% unless current_user.anonymous? %>
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-title">Recevoir des nouvelles</span>
+            <span class="setting-hint">Les nouveautés de SnailR et des idées de défis, par e-mail.</span>
+          </span>
+          <%= f.check_box :nouvelles_ok, class: "switch", role: "switch" %>
         </label>
       <% end %>
 
@@ -62,7 +92,4 @@
     </div>
   </section>
 
-  <% if user_signed_in? %>
-    <p class="note"><%= current_user.email %> · <%= link_to "Se déconnecter", destroy_user_session_path, data: { turbo_method: :delete } %></p>
-  <% end %>
 </div>

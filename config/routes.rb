@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  devise_for :users
+  # Les comptes (30 octobre) : l'inscription transforme le visiteur en compte, la connexion rattache ce qui a été fait sans compte
+  devise_for :users, controllers: { registrations: "users/registrations", sessions: "users/sessions" }
+  devise_scope :user do
+    get "inscription", to: "users/registrations#new", as: :inscription
+    get "connexion", to: "users/sessions#new", as: :connexion
+  end
   root to: "objectives#home"
   # Accueil (US26) : saisie, recherche et accès à Mes objectifs, depuis le mot SnailR sur chaque écran
   get "accueil", to: "objectives#new", as: :accueil

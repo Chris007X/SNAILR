@@ -12,14 +12,14 @@ class MagicLinksTest < ActionDispatch::IntegrationTest
     @steps = (1..2).map { |n| @objective.steps.create!(position: n, title: "Jouer la gamme numéro #{n}") }
   end
 
-  test "l'invitation à laisser son e-mail n'apparaît qu'après la première étape faite" do
+  test "l'invitation à créer son compte n'apparaît qu'après la première étape faite (30 octobre)" do
     get objective_path(@objective)
     assert_select ".email-invite[hidden]", 1
 
     @steps[0].complete!
     get objective_path(@objective)
-    assert_select ".email-invite:not([hidden]) .card-title", "Retrouver votre chemin ailleurs ?"
-    assert_select ".email-invite button", "Me relancer"
+    assert_select ".email-invite:not([hidden]) .card-title", "Gardez votre chemin"
+    assert_select ".email-invite a", "Créer mon compte"
     assert_select ".email-invite button", "Plus tard"
   end
 
@@ -38,7 +38,8 @@ class MagicLinksTest < ActionDispatch::IntegrationTest
     assert_match "/r/#{@user.relance_token}/ouvrir", mail.body.to_s
 
     get objective_path(@objective)
-    assert_select ".email-invite", 0, "plus d'invitation une fois l'e-mail laissé"
+    # Laisser son e-mail pour la relance ne crée pas de compte : l'invitation à en créer un reste (30 octobre)
+    assert_select ".email-invite .card-title", "Gardez votre chemin"
 
     # Un autre appareil : le lien remet le visiteur sur sa spirale
     reset!
