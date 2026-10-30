@@ -284,9 +284,9 @@ html { font-size: clamp(16px, 4.25vw, 19px); }
   }
 }
 
-// Le cadre d'un smartphone, comme un prototype (29 octobre). Facultatif depuis le 30 octobre : par défaut, l'app
-// s'adapte à la fenêtre ; « ?cadre=1 » dans l'adresse l'affiche sur un grand écran (retenu par le navigateur),
-// « ?cadre=0 » le retire. Sur un téléphone, jamais de cadre.
+// Le cadre d'un smartphone, comme un prototype (29 octobre), pour présenter l'app sur un grand écran.
+// Là par défaut à partir de 760 px ; « ?cadre=0 » dans l'adresse le retire (retenu par le navigateur), « ?cadre=1 » le remet.
+// Sous 760 px, téléphone ou mode appareil de l'inspecteur, jamais de cadre : l'app s'adapte à la largeur.
 @media (min-width: 760px) {
 html.avec-cadre {
   background: #D7DAE4;
