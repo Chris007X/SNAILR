@@ -1,28 +1,29 @@
-# Déploiement sur Render (partie 15.2 du dossier), tout en offre gratuite (29 octobre) :
+# Déploiement sur Render (partie 15.2 du dossier), en offres payantes à Francfort (21 décembre 2026) :
 # un service web Rails qui fait aussi tourner les tâches de fond (Solid Queue dans Puma), une base Postgres.
+# Francfort plutôt qu'Oregon : données des testeurs en Europe (RGPD) et temps de réponse plus courts en France.
+# Offres payantes : le service ne s'endort plus (relances à l'heure, mesure de J7 fiable) et la base n'expire plus.
 # Les clés se renseignent dans le tableau de bord Render, jamais ici.
-#
-# Limites de l'offre gratuite : le service s'endort après quinze minutes sans visite (une trentaine de secondes
-# pour se réveiller, et les relances horaires ne partent que s'il est réveillé) ; la base gratuite est supprimée
-# au bout de trente jours (une base Neon gratuite, en DATABASE_URL, n'a pas cette limite).
 databases:
-  - name: snailr-db
-    plan: free
+  - name: snailr-db-fr
+    region: frankfurt
+    plan: 0.1c-256mb       # la plus petite offre payante (0,1 CPU, 256 Mo)
+    diskSizeGB: 1          # 1 Go suffit pour les tests (7 % utilisés en Oregon le 21 déc.)
     databaseName: snailr
     user: snailr
 
 services:
   - type: web
-    name: snailr
+    name: snailr-fr
+    region: frankfurt
     runtime: ruby
-    plan: free
+    plan: 0.5c-512mb       # Starter : 0,5 CPU, 512 Mo, pas de mise en veille
     buildCommand: ./bin/render-build.sh
     startCommand: bundle exec puma -C config/puma.rb
     healthCheckPath: /up
     envVars:
       - key: DATABASE_URL
         fromDatabase:
-          name: snailr-db
+          name: snailr-db-fr
           property: connectionString
       - key: RAILS_ENV
         value: production
@@ -36,7 +37,7 @@ services:
         value: "1"
       - key: SECRET_KEY_BASE
         generateValue: true
-      - key: APP_HOST            # l'adresse publique, pour les liens des e-mails : snailr.onrender.com
+      - key: APP_HOST            # l'adresse publique, pour les liens des e-mails : l'adresse onrender.com du service, ou le domaine
         sync: false
       - key: GEMINI_API_KEY      # découpage, « + simple », sous-étapes, aide aux réponses
         sync: false
