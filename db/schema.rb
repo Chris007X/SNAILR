@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -301,7 +301,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_160000) do
     t.string "last_name"
     t.datetime "last_relance_at"
     t.bigint "last_relance_step_id"
-    t.boolean "majeur", default: false, null: false
+    t.boolean "majeur", default: true, null: false
     t.boolean "nouvelles_ok", default: false, null: false
     t.datetime "nouvelles_ok_at"
     t.boolean "offres_ok", default: false, null: false

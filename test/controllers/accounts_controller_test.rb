@@ -2,9 +2,11 @@ require "test_helper"
 
 # Interrupteur A ou B (US12)
 class AccountsControllerTest < ActionDispatch::IntegrationTest
-  test "l'entrée passe avant la saisie : la promesse, puis l'âge, et la version avec points pour les majeurs" do
+  test "arrivée directe sur l'accueil, majeur par défaut ; l'entrée reste joignable à la main" do
     get root_path
-    assert_redirected_to bienvenue_path, "une nouvelle personne commence par l'entrée"
+    assert_response :success, "une nouvelle personne arrive directement sur l'accueil (30 déc. 2026)"
+    assert_select "h1.home-title"
+    assert User.last.majeur?, "majeur par défaut, sans question d'âge"
 
     get bienvenue_path
     assert_response :success

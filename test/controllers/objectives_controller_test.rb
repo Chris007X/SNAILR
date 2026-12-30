@@ -43,11 +43,7 @@ class ObjectivesControllerTest < ActionDispatch::IntegrationTest
     assert_difference("User.count", 1) do
       get new_objective_path
     end
-    assert_redirected_to bienvenue_path, "la première fois, l'entrée passe avant la saisie"
-
-    passer_bienvenue
-    get new_objective_path
-    assert_response :success
+    assert_response :success, "arrivée directe sur la saisie, sans passer par l'entrée (30 déc. 2026)"
     assert_select "label[for=objective-search]", "Mon défi, en une phrase"
     assert_select "button[type=submit]", "Je me lance"
     assert User.last.anonymous?

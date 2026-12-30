@@ -8,7 +8,7 @@ class EventsTest < ActionDispatch::IntegrationTest
     get root_path
     assert_equal 1, Event.where(name: "session_ouverte").count
     event = Event.last
-    assert_equal "A", event.properties["variante"]
+    assert_equal "B", event.properties["variante"], "majeur par défaut depuis le 30 déc. 2026 : version avec points"
     assert event.properties["session_id"].present?
 
     get root_path

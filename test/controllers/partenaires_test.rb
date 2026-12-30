@@ -6,6 +6,7 @@ class PartenairesTest < ActionDispatch::IntegrationTest
   setup do
     get root_path
     @user = User.last
+    @user.update!(majeur: false) # majeur par défaut depuis le 30 déc. 2026 : ces tests partent d'une personne mineure
   end
 
   test "l'autocomplétion ne joint une marque qu'aux défis soutenus, jamais pour une personne mineure" do

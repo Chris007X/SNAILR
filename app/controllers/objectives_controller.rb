@@ -31,7 +31,6 @@ class ObjectivesController < ApplicationController
     end
   end
 
-  before_action :bienvenue_first, only: [:home, :new]
 
   # Au retour (US05, Q1) : la spirale du défi principal s'il est ouvert,
   # sinon la saisie, avec « Défi terminé. Un autre ? » si le principal est fini.
@@ -41,6 +40,7 @@ class ObjectivesController < ApplicationController
     if principal&.open?
       redirect_to objective_path(principal)
     else
+      # Arrivée directe sur l'accueil (30 déc. 2026) : plus de passage par /bienvenue
       @objective = current_user.objectives.new
       @principal_completed = principal&.completed?
       render :new
@@ -112,13 +112,6 @@ class ObjectivesController < ApplicationController
 
   private
 
-  # L'entrée (29 octobre) : la première fois, la promesse et l'âge passent avant la saisie.
-  # Sauf si la personne arrive par un lien partagé avec un défi déjà écrit, ou a déjà un défi.
-  def bienvenue_first
-    return if current_user.onboarded_at.present? || params[:objectif].present? || current_user.objectives.exists?
-
-    redirect_to bienvenue_path
-  end
 
   def set_objective
     @objective = current_user.objectives.find(params[:id])
